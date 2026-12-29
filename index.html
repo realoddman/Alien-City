@@ -57,14 +57,26 @@ button{font:inherit;color:inherit;background:transparent;border:2px solid var(--
 #foe{position:fixed;z-index:1;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 76px);min-height:32px;padding:5px 10px;border:0;border-radius:12px;font-size:13px;display:flex;align-items:center;gap:6px}
 #foe::after{content:"";position:absolute;inset:-6px}#backs{display:flex;gap:2px}#backs i{width:10px;height:14px;border-radius:2px;background:#d8463c;border:1.5px solid #ffd9cf}#backs:empty::after{content:"none"}
 #news{position:fixed;z-index:1;left:0;right:0;margin:auto;width:fit-content;max-width:min(340px,calc(100% - 24px));bottom:max(64px,calc(env(safe-area-inset-bottom,0px) + 50px));padding:9px 14px;font-size:14px;line-height:1.35;text-align:center;background:rgba(10,17,26,.78);pointer-events:none}
-body:has(#cards:not([hidden]),#pusher:not([hidden]),#reach:not([hidden]),#painter:not([hidden]),#aimer:not([hidden]),#tray:not([hidden])) #news{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 120px)}
-#deal{position:fixed;z-index:2;left:0;right:0;margin:auto;width:min(330px,calc(100% - 24px));top:calc(env(safe-area-inset-top,0px) + 118px);padding:12px;border:0;color:#fff;background:rgba(10,17,26,.82);text-align:center}
-#deal p{margin:0 0 10px;font-size:16px;font-weight:700}#deal div:not(.card){display:flex;gap:10px;justify-content:center}#deal small{display:block;margin-top:9px;font-size:13px}#deal small+div{margin-top:12px}#deal.in .card{animation:turn .5s ease-out both}#deal.in .card+.card{animation-delay:.35s}@keyframes turn{from{transform:rotateY(90deg)}}
+body:has(#pusher:not([hidden]),#reach:not([hidden]),#painter:not([hidden]),#aimer:not([hidden]),#tray:not([hidden])) #news{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 120px)}
+#deal{position:fixed;z-index:2;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 116px);width:fit-content;max-width:min(236px,calc(100% - 90px));min-height:0;padding:6px 10px 6px 6px;border:0;color:#fff;background:rgba(10,17,26,.82);text-align:left;font-size:12.5px;line-height:1.28;display:flex;align-items:flex-start;gap:8px}
+#deal canvas{width:38px;height:38px;flex:none;image-rendering:pixelated;background:#dcead2;border:2px solid #f1e6c8;border-radius:5px}#deal div{min-width:0}#deal p{margin:0;font-size:13px;font-weight:700}#deal small{display:block;font-size:12px;opacity:.9}#deal:not(:has(canvas)){padding-left:10px}
+@media(prefers-reduced-motion:no-preference){#deal.in{animation:news_ .27s cubic-bezier(.2,.9,.3,1.2) both;transform-origin:70% -20px}#deal.in canvas{animation:turn .33s .08s ease-out both}}@keyframes news_{from{transform:translateY(-26px) scale(.3);opacity:0}}@keyframes turn{from{transform:rotateY(180deg) scale(.5)}}
+#deal.theirs{border-left:4px solid #d8463c}[data-side="city"] #deal.theirs{border-color:#6fbf4f}
 .card,.glass button.card{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;flex:1;min-width:0;max-width:150px;height:auto;padding:8px 6px;border:2px solid #f1e6c8;border-radius:8px;background:#fbf4de;color:#23301f;font-size:13px;line-height:1.25;text-shadow:none;text-align:center}
 .card canvas{width:60px;height:60px;image-rendering:pixelated;background:#dcead2;border-radius:4px}.card b{font-weight:700}
-#cards{position:absolute;right:0;left:0;bottom:46px;padding:8px;background:rgba(10,17,26,.78)}#cards div{display:flex;gap:6px}#cards .card{max-width:84px;padding:5px 3px;font-size:12px;border-width:3px}#cards .card.on{border-color:var(--pick);background:#fff}#cards .card canvas{width:48px;height:48px}
-#cards p{margin:8px 4px 2px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}#cards p button{padding:0 14px;margin-left:auto}
-#hand b{min-width:18px;padding:0 4px;border-radius:9px;background:#fbf4de;color:#23301f;font-size:12px;line-height:18px;text-shadow:none}#armed{position:absolute;top:2px;right:2px;min-width:15px;padding:0 3px;border-radius:8px;background:#fbf4de;color:#23301f;font-size:10px;line-height:15px;text-shadow:none}@media(max-width:385px){body[data-ui="5"] #right button,body[data-ui="5"] #left button{min-width:36px;padding:0 6px}}@media(max-width:340px){body[data-ui="5"] #right button,body[data-ui="5"] #left button{min-width:30px;padding:0 3px}}.glass button:disabled{opacity:.45}
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}@media(min-width:560px) and (min-height:560px){:is([data-ui="4"],[data-ui="5"]) #dock{max-width:760px}}
+#fan{position:fixed;z-index:1;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}#fan[hidden]{display:none}
+.hcard{position:fixed;z-index:1;left:0;top:0;width:184px;height:200px;transform-origin:92px 138px;min-height:0;box-sizing:border-box;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;border:5px solid #d9c68f;border-radius:16px;background:#fbf4de;color:#23301f;font-size:13.5px;line-height:1.26;text-align:center;box-shadow:0 3px 14px rgba(0,0,0,.55);pointer-events:none;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+.hcard>*{pointer-events:none}.hcard canvas{width:104px;height:104px;flex:none;image-rendering:pixelated;background:#dcead2;border-radius:10px}.hcard b{font-size:30px;line-height:1.02;font-weight:700}.hcard span,.hcard em{display:none}
+.hcard.big,.hcard.pickme,.hcard.gone{height:276px}.hcard.big{border-width:3px;border-radius:12px;pointer-events:auto}.hcard.big canvas{width:64px;height:64px;border-radius:6px}.hcard.big b{font-size:18px;line-height:1.15}.hcard.big span{display:block}.hcard.big em{display:block;margin:auto -8px -10px;align-self:stretch;padding:6px;border-radius:0 0 9px 9px;background:#2f7a28;color:#fff;font-style:normal;font-weight:700;font-size:13px}
+.hcard.front{z-index:5}.hcard.up{cursor:grabbing}.hcard.armed{border-color:var(--pick);box-shadow:0 0 0 4px rgba(255,191,31,.45),0 6px 22px rgba(0,0,0,.6)}.hcard.tiny{opacity:.88}.hcard.gone{z-index:6;pointer-events:none}.hcard:focus-visible{outline:4px solid var(--pick)}
+.hcard.no{background:#a9aea9;border-color:#7f8781;color:#3a433d}.hcard.no canvas{filter:grayscale(1) brightness(.8);background:#b9c0b8}.hcard.no.big em{background:#8d3226}
+.dragging .hcard{opacity:.3}:is([data-ui="4"],[data-ui="5"]) .bar{background:rgba(10,17,26,.9)}.handed #news{bottom:calc(var(--hand,120px) + 12px)}
+.hcard.pickme{z-index:2;border-color:var(--pick);pointer-events:none}.hcard.pickme.front{z-index:5}.hcard.pickme:not(.big) canvas{width:150px;height:150px}.hcard.pickme:not(.big){gap:12px}.hcard.back{background:#2f5c49;border-color:#d9c68f}.hcard.back>*{visibility:hidden}
+#offer{position:fixed;z-index:3;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}#offer[hidden]{display:none}#offer p{margin:0;height:25px;box-sizing:border-box;padding:3px 10px 0;border-radius:9px;overflow:hidden;position:relative;background:rgba(10,17,26,.86);color:#fff;font-size:13px;font-weight:600;text-align:center;white-space:nowrap}#clock_{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--pick);transform-origin:left}#clock_.late{background:#ff7a5a}
+.offered.offered #news{bottom:calc(var(--hand,120px) + 158px)}@media(min-width:560px) and (min-height:560px){.offered.offered #news{bottom:calc(var(--hand,120px) + 192px)}}.dragging #offer,.dragging .pickme{opacity:.3}
+.carded #nix{display:none!important}
+#armed{position:absolute;top:2px;right:2px;min-width:15px;padding:0 3px;border-radius:8px;background:#fbf4de;color:#23301f;font-size:10px;line-height:15px;text-shadow:none}@media(max-width:385px){body[data-ui="5"] #right button,body[data-ui="5"] #left button{min-width:36px;padding:0 6px}}@media(max-width:340px){body[data-ui="5"] #right button,body[data-ui="5"] #left button{min-width:30px;padding:0 3px}}.glass button:disabled{opacity:.45}
 :is([data-ui="4"],[data-ui="5"]) #right button{min-width:42px;padding:0 9px}[data-side="city"] #backs i{background:#3f8f35;border-color:#d8f5b8}[data-side="city"] #pts{color:#ffd98a}#pusher span{min-width:0;line-height:1.25}#pusher button{white-space:nowrap}#pusher.wide{flex-wrap:wrap;padding:8px}#pusher.wide span{flex:1 0 100%;padding:0 4px}#pusher.wide button{flex:1;padding:0 8px}#pusher button[hidden],#armed[hidden]{display:none}
 #wheel{position:fixed;left:0;top:0;width:0;height:0;z-index:3}#wheel[hidden],.spoke[hidden]{display:none}
 .spoke{position:absolute;width:84px;margin:-30px 0 0 -42px;padding:0;min-height:0;border:0;display:grid;justify-items:center;gap:0;color:#fff;font-size:12.5px;line-height:1.2;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
@@ -79,7 +91,7 @@ body:has(#cards:not([hidden]),#pusher:not([hidden]),#reach:not([hidden]),#painte
 .sited #aimer,.sited #pusher:not(.wide),.sited #grow,.sited #calloff,.sited #where{display:none}
 @media(prefers-reduced-motion:no-preference){.spoke.pop{animation:pop .22s ease-out both}}@keyframes pop{from{transform:scale(.4);opacity:0}}
 #title{max-width:350px}.pick_{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:10px 12px;text-align:left;font-size:14px;line-height:1.35;touch-action:manipulation}.pick_ canvas{width:42px;height:42px;flex:none;image-rendering:pixelated}.pick_ b{display:block;font-size:17px;margin-bottom:2px}.pick_ b.goal{font-size:14px;margin:3px 0 0}#playcity{background:#a83a32;color:#fff;border-color:#a83a32}#title h1,#end h1{margin:0 0 10px;font-size:24px;line-height:1.1}#title p{margin:0 0 10px;font-size:15px;line-height:1.4}#title div{margin-top:16px}#play,#again{background:#2f7a28;color:#fff;border-color:#2f7a28}#again{font-weight:700}
-@media(prefers-reduced-motion:reduce){.alarm,#deal.in .card{animation:none}.alarm{background:#d8463c!important}}
+@media(prefers-reduced-motion:reduce){.alarm{animation:none}.alarm{background:#d8463c!important}}
 dialog{max-width:300px;padding:18px;background:var(--bg);color:var(--fg);border:2px solid var(--fg);border-radius:10px}
 dialog::backdrop{background:rgba(7,11,22,.55)}dialog p{margin:0 0 16px}dialog div{display:flex;flex-wrap:wrap;gap:8px}
 </style>
@@ -88,8 +100,8 @@ dialog::backdrop{background:rgba(7,11,22,.55)}dialog p{margin:0 0 16px}dialog di
 <output id="status" class="glass"><span id="info">Tap a tile</span></output><div id="folk" class="glass" aria-live="off"><span id="people">Population 0</span><b id="toll" hidden></b></div>
 <div id="sun" class="glass" hidden><button id="home" class="home"><canvas id="disc" width="30" height="30"></canvas></button><div><b id="dayno">Day 1</b><span id="sky">Calm day</span></div><div id="tally"><b id="pts">50</b><span>points</span></div></div>
 <button id="foe" class="glass" hidden>City’s cards <span id="backs"></span></button><div id="news" class="glass" role="status" hidden></div><button id="deal" class="glass" aria-live="polite" hidden></button>
-<div id="wheel" role="group" aria-label="What this can do" hidden></div><div id="nix" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg><span>Let go to cancel</span></div><div id="tag" role="status" hidden></div><div id="sure" class="glass" hidden><span id="sure_" role="status"></span><div><button id="no" aria-label="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="yes" class="on">Drop</button></div></div><div id="ball" class="glass"></div><div id="dock"><div id="cards" class="glass" hidden></div><div id="pusher" class="glass" hidden><span id="where">Tap where to grow</span><button id="calloff">Cancel</button><button id="swap" hidden>New silo</button><button id="grow" class="on">Grow</button></div><div id="reach" class="glass" hidden><span id="reach_" role="status"></span><button id="better" hidden>Upgrade</button><button id="unreach">Close</button></div><div id="tray" class="glass" hidden></div><div id="aimer" class="glass" hidden><span id="aiming_">Tap or drag to aim</span><button id="hold">Cancel</button><button id="drop" class="on">Drop</button></div><div id="painter" class="glass" hidden><span id="brushing_">Drag to paint, hold to thicken</span><button id="size">Medium</button><button id="done" class="on">Done</button></div><div id="left" class="bar glass"></div><div id="right" class="bar glass"></div></div>
-<div id="spare" hidden><button id="silo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 3 3.5 6 3.5 9v5h-7v-5c0-3 .5-6 3.5-9zM8.5 12L5 16v3l3.5-2M15.5 12l3.5 4v3l-3.5-2M12 18v4"/></svg><span>Missiles</span><b id="armed">0</b></button><button id="pave_"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3L4 21M15 3l5 18M12 4v3M12 11v3M12 18v3"/></svg><span>Build road</span></button><button id="stake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V11l5-4v14M10 21V4h8v17M13 8h2M13 12h2M13 16h2"/></svg><span>City brush</span></button><button id="torch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9zM12 20c-2-2-2-4 0-6 2 2 2 4 0 6"/></svg><span>Paint fire</span></button><button id="push"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c2-8 5-9 9-9s6-3 7-8M15 4h5v5M9 13c-3-1-4-3-4-6 3 0 5 2 4 6M13 12c1 3 3 4 6 4 0-3-2-5-6-4"/></svg><span>Grow tendril</span></button><button id="hand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11v14H9zM9 17l-3 1L3 6l9-2"/></svg><span>Cards</span><b id="count">0</b></button><button id="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span>Zoom out</span></button><button id="in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span>Zoom in</span></button><button id="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg><span>Globe</span></button><button id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10h6v11M9 21V4h6v8M3 21h9M19 14v8M15 18h8"/></svg><span>Add city</span></button><button id="bomb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-6-2-7-8-3-12 2-2 4-2 6 0 4 4 3 10-3 12zM12 8V4M12 5c1-3 4-3 6-2-1 3-3 4-6 2"/></svg><span>Seed bomb</span></button><button id="brush"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6M12 3l5 7h-3l4 5H6l4-5H7z"/></svg><span>Tree brush</span></button><button id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8.5 8.5h.01M15.5 15.5h.01M15.5 8.5h.01M8.5 15.5h.01"/></svg><span>Random city</span></button><button id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pause</span></button><button id="rate" aria-label="Normal speed"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M3 6l5 6-5 6"/><path d="M9 6l5 6-5 6"/><path d="M15 6l5 6-5 6"/><path d="M21 6l5 6-5 6"/><path d="M27 6l5 6-5 6"/></svg></button><button id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg><span>New map</span></button><button id="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>More</span></button><output id="mem"></output></div>
+<div id="wheel" role="group" aria-label="What this can do" hidden></div><div id="nix" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg><span>Let go to cancel</span></div><div id="tag" role="status" hidden></div><div id="sure" class="glass" hidden><span id="sure_" role="status"></span><div><button id="no" aria-label="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="yes" class="on">Drop</button></div></div><div id="ball" class="glass"></div><div id="hands" role="group" aria-label="Your cards"></div><div id="fan" hidden></div><div id="offer" role="group" aria-label="Choose a card" hidden><p><span role="status">Tap a card to keep it. Hold to read</span><i id="clock_"></i></p></div><div id="dock"><div id="pusher" class="glass" hidden><span id="where">Tap where to grow</span><button id="calloff">Cancel</button><button id="swap" hidden>New silo</button><button id="grow" class="on">Grow</button></div><div id="reach" class="glass" hidden><span id="reach_" role="status"></span><button id="better" hidden>Upgrade</button><button id="unreach">Close</button></div><div id="tray" class="glass" hidden></div><div id="aimer" class="glass" hidden><span id="aiming_">Tap or drag to aim</span><button id="hold">Cancel</button><button id="drop" class="on">Drop</button></div><div id="painter" class="glass" hidden><span id="brushing_">Drag to paint, hold to thicken</span><button id="size">Medium</button><button id="done" class="on">Done</button></div><div id="left" class="bar glass"></div><div id="right" class="bar glass"></div></div>
+<div id="spare" hidden><button id="silo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 3 3.5 6 3.5 9v5h-7v-5c0-3 .5-6 3.5-9zM8.5 12L5 16v3l3.5-2M15.5 12l3.5 4v3l-3.5-2M12 18v4"/></svg><span>Missiles</span><b id="armed">0</b></button><button id="pave_"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3L4 21M15 3l5 18M12 4v3M12 11v3M12 18v3"/></svg><span>Build road</span></button><button id="stake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V11l5-4v14M10 21V4h8v17M13 8h2M13 12h2M13 16h2"/></svg><span>City brush</span></button><button id="torch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9zM12 20c-2-2-2-4 0-6 2 2 2 4 0 6"/></svg><span>Paint fire</span></button><button id="push"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c2-8 5-9 9-9s6-3 7-8M15 4h5v5M9 13c-3-1-4-3-4-6 3 0 5 2 4 6M13 12c1 3 3 4 6 4 0-3-2-5-6-4"/></svg><span>Grow tendril</span></button><button id="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span>Zoom out</span></button><button id="in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span>Zoom in</span></button><button id="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg><span>Globe</span></button><button id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10h6v11M9 21V4h6v8M3 21h9M19 14v8M15 18h8"/></svg><span>Add city</span></button><button id="bomb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-6-2-7-8-3-12 2-2 4-2 6 0 4 4 3 10-3 12zM12 8V4M12 5c1-3 4-3 6-2-1 3-3 4-6 2"/></svg><span>Seed bomb</span></button><button id="brush"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6M12 3l5 7h-3l4 5H6l4-5H7z"/></svg><span>Tree brush</span></button><button id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8.5 8.5h.01M15.5 15.5h.01M15.5 8.5h.01M8.5 15.5h.01"/></svg><span>Random city</span></button><button id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pause</span></button><button id="rate" aria-label="Normal speed"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M3 6l5 6-5 6"/><path d="M9 6l5 6-5 6"/><path d="M15 6l5 6-5 6"/><path d="M21 6l5 6-5 6"/><path d="M27 6l5 6-5 6"/></svg></button><button id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg><span>New map</span></button><button id="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>More</span></button><output id="mem"></output></div>
 <canvas id="c" aria-label="Map of 2400 by 1200 tiles with roads, lakes and bridges"></canvas>
 <canvas id="road_" aria-hidden="true"></canvas>
 <canvas id="burst" aria-hidden="true" hidden></canvas>
@@ -4678,7 +4690,7 @@ function loop(now){
   if(!paused)for(let left=dt*speed_;left>0&&performance.now()-t0<24;left-=.1)tick(Math.min(.1,left));
   hours+=match?0:(clock-was)*hurry(speed_);airTime+=(clock-was)*calm(speed_);windTime+=(clock-was)*(1+hurry(speed_));moveTrains((clock-was)*calm(speed_));if(clock>was&&crews.length)for(let n=0,t=dt*hasten(speed_),m=Math.ceil(t/.12);n<m;n++)moveCrews(t/m);
   traffic(dt*hasten(speed_),dt*amble(speed_));
-  story(now);showSigns();wheelStep(now);brushing(now);burst(now);showPeople(now);if(bomb&&bomb.hit>1||pods.length&&clock-pods[pods.length-1].at<12||now-struckAt<2500)uncover();
+  story(now);showSigns();wheelStep(now);handStep(now);brushing(now);burst(now);showPeople(now);if(bomb&&bomb.hit>1||pods.length&&clock-pods[pods.length-1].at<12||now-struckAt<2500)uncover();
   meter(now);relight(now);cloudWork(now,dt);
   if(!paused)upgrade();
   ahead(now);
@@ -7568,7 +7580,7 @@ const big_=()=>cities.filter(c=>!c.small);
 const nearestCity=m=>big_().sort((a,b)=>gap(a,m.x,m.y)-gap(b,m.x,m.y))[0];
 const heat_=()=>match?match.weather.fire:1;
 const cityPace=c=>match.weather.city*(c.boom>clock?2:1);
-function endMatch(){unpick();match=null;nodes_=[];volley=null;flights=[];siloAim=null;kept_=[];newTrail(false);pops=[];wets=[];cam=null;DAY=600;stopReach();for(const id of['sun','foe','deal','cards','news'])el(id).hidden=true;if(document.body.dataset.ui>3)arrange(2);delete document.body.dataset.side}
+function endMatch(){unpick();match=null;nodes_=[];volley=null;flights=[];siloAim=null;kept_=[];newTrail(false);pops=[];wets=[];cam=null;DAY=600;stopReach();for(const id of['sun','foe','deal','news'])el(id).hidden=true;if(document.body.dataset.ui>3)arrange(2);delete document.body.dataset.side}
 
 // ---- Starting ----
 // How much of the land around a point is dry, 0 to 1.
@@ -7993,7 +8005,7 @@ function play(dt){
   sowAlong(m,dt);moveExplorers(m,dt);moveBurners(m,dt);blazes(m,dt);if(!asCity())torchTurn(m,dt);dripTrees(m,dt);moveSpills(m,dt);tendLagoons();if(asCity()){workGangs(m,dt);buildStakes(m,dt);natureTurn(m,dt)}else{foeTurn(m);workGangs(m,dt)}
   followRoads();tendSilos();tendLines(m);tendLinks(m);tendWards(m);tendHearts();tendHq();if(m.over)return;tendCoils();tendMines(m);
   const n=Math.floor(spins(m)-.25),h=Math.floor(spins(m)*2-.5);if(n>m.dawns){m.dawns=n;dawn(m)}
-  if(h>m.halves){m.halves=h;if(h&1&&m.day>0){payday(m);m.foe.shown=clock+DAY*.06;deal(m,drawCards(m),true);if(!el('cards').hidden)showCards()}}
+  if(h>m.halves){m.halves=h;if(h&1&&m.day>0){payday(m);m.foe.shown=clock+DAY*.06;deal(m,drawCards(m),true)}}
 }
 // Both sides are paid at dawn and again at dusk: the two marks on the ring of the sun icon. What trees earn comes in bit by bit in between: see dripTrees().
 // What the city is paid: the same as the player to begin with, and more as its towns fill up. Destroying homes cuts it.
@@ -8002,14 +8014,14 @@ function payday(m){m.grove=Math.round(m.dripped||0);m.dripped=0;m.income=GAME.pa
 // A city with too few towns for all its shields finds more explorers.
 const natureDeck=m=>[...Object.keys(CARDS).filter(id=>!CARDS[id].only),...fewTrees(m)&&!m.hand.includes('ripe')?['ripe','ripe','ripe']:[]]; // In the same way, nature with too few trees finds more half-price seeds.
 const fewTowns=f=>big_().length+f.hand.filter(o=>o==='explorer').length<=WARD.most?['explorer','explorer','explorer']:[];
-// Both sides draw a card at the same two moments. Returns the player's, or null if the hand is full.
+// Both sides draw a card at the same two moments. Returns those the player can choose from, or null if the hand is full.
 function drawCards(m){
   const f=m.foe;let got=null;
   if(asCity()){
     if(m.hand.length<GAME.hand)m.hand.push(pickOne(natureDeck(m)));
-    if(f.hand.length<GAME.hand){got=pickOne([...fewTowns(f),'explorer','explorer','burn','boom','crew','funds','spill'].filter(id=>id!=='explorer'||big_().length+f.hand.filter(o=>o==='explorer').length<GAME.towns));f.hand.push(got)}return got;
+    return offerOf([...fewTowns(f),'explorer','explorer','burn','boom','crew','funds','spill'].filter(id=>id!=='explorer'||big_().length+f.hand.filter(o=>o==='explorer').length<GAME.towns));
   }
-  if(m.hand.length<GAME.hand){got=pickOne(natureDeck(m));m.hand.push(got)}
+  got=offerOf(natureDeck(m));
   if(f.hand.length<GAME.hand){const wet=wetTrees().length&&!f.hand.includes('spill')?['spill','spill']:[];f.hand.push(pickOne([...wet,...fewTowns(f),...big_().length>=GAME.towns?['burn','boom']:m.day<5?['explorer','explorer','boom']:['explorer','burn','burn','boom']]))} // It only finds a pollution bomb once there is a tree in the water.
   return got;
 }
@@ -8017,7 +8029,7 @@ function dawn(m){
   m.day++;const f=m.foe;f.keen=Math.random()<.85;f.shown=clock+DAY*.06;if(m.day>1)payday(m);
   m.weather=m.day>1?pickOne(WEATHER.filter(w=>w!==m.weather||w.id!=='calm')):WEATHER[0];
   const fire=heat_();nextWild=Math.min(nextWild,clock+FIRE.wild*rnd(.2,1)/fire);nextHome=Math.min(nextHome,clock+FIRE.home*rnd(.2,1)/fire);
-  deal(m,drawCards(m));if(!el('cards').hidden)showCards();
+  deal(m,drawCards(m));
 }
 // The city is at the trunk. The tree stands a while longer, and is saved if the forest takes that ground back in time.
 function chopped(q){
@@ -8068,26 +8080,17 @@ const ART={
   boom:'.......ssss. .......s..s. ..nnn..s..r. ..nkn..s.nnn ..nnn..s.nkn ..nkn.oo.nnn ..nnn.oo.nkn wwnkn.oo.nnn wknnnnoo.nkn wwnknnoo.nnn wknnnnoo.nkn bbbbbbbbbbbb',
   bolt:'nnnnnnnnnnn. .nnnnnnnnn.. .....ss..... ....ss...... ...ssss..... .....ss..... ....ss..o... ....s..oo... ...s.rrrrr.. .....rrrrrr. .....wkwwk.. .....wwwwk..'};
 function artOf(id){const p=picture(12,12);ART[id].split(' ').forEach((row,j)=>[...row].forEach((c,i)=>{if(INKS[c]){p.g.fillStyle=INKS[c];p.g.fillRect(i,j,1,1)}}));return p.k}
-const cardFace=(kind,id,q,text)=>{const o=document.createElement(kind);o.className='card';const b=document.createElement('b');b.textContent=q.name;o.append(artOf(id),b);if(text){const t=document.createElement('span');t.textContent=q.text;o.append(t)}return o};
 let dealAt=0;
-// The draw at dawn, with the day's weather, and at the half day. It shows itself and goes away again; the game carries on behind it.
-function deal(m,got,dusk_=false){
-  const o=el('deal');o.replaceChildren();const h=document.createElement('p');h.textContent=dusk_?'Half day. You get '+m.income+' points':m.day>1?'Day '+m.day+'. You get '+m.income+' points':'Day 1. You have '+Math.floor(purse().points)+' points';
-  const row=document.createElement('div');if(!dusk_)row.append(cardFace('div',m.weather.id,m.weather,true));if(got)row.append(cardFace('div',got,asCity()?Object.assign({},PLOTS[got],{text:PLOTS[got].words}):CARDS[got],true));
-  const u=document.createElement('small');u.textContent=got?dusk_?'A new card for your hand':'Today’s weather, and a new card for your hand':'Your hand is full, so you drew no card';o.append(h);
-  if(m.grove&&!asCity()){const e=document.createElement('small');e.textContent='Your seed bomb trees have brought in '+m.grove+' more since the last one';o.append(e)}
-  if(m.foe.income>GAME.pay){const e=document.createElement('small');e.textContent=asCity()?m.foe.income-GAME.pay+' of them from the people in your cities':'The city gets '+m.foe.income+', '+(m.foe.income-GAME.pay)+' of them from its population';o.append(e)}
-  const ores=mineNews(m);if(ores)o.append(ores);
-  o.append(row,u);o.hidden=false;o.classList.remove('in');void o.offsetWidth;o.classList.add('in');dealAt=performance.now()+(m.day===1?9500:7000);
+// A small note at the top left: a picture, a heading and a few lines.
+function note(id,head,lines,ms,theirs=false){
+  const o=el('deal'),t=document.createElement('div'),h=document.createElement('p');h.textContent=head;t.append(h);for(const l of lines)if(l){if(typeof l!=='string'){t.append(l);continue}const e=document.createElement('small');e.textContent=l;t.append(e)}
+  o.replaceChildren(...id?[artOf(id)]:[],t);o.classList.toggle('theirs',theirs);o.hidden=false;o.classList.remove('in');void o.offsetWidth;o.classList.add('in');dealAt=performance.now()+ms;
 }
-let chosen=-1;
-function hideCards(){el('cards').hidden=true;chosen=-1;el('hand').classList.remove('on')}
-function showCards(){
-  const m=match,H_=myHand(),city=asCity(),DECK=city?PLOTS:CARDS,o=el('cards');o.replaceChildren();o.hidden=false;el('hand').classList.add('on');chosen=Math.min(chosen,H_.length-1);
-  const p=document.createElement('p');if(!H_.length){p.textContent='No cards yet. You draw one at dawn and one at the half day.';o.append(p);return}
-  const row=document.createElement('div');H_.forEach((id,n)=>{const b=cardFace('button',id,DECK[id]);b.classList.toggle('on',n===chosen);b.setAttribute('aria-pressed',n===chosen);b.addEventListener('click',()=>{chosen=n;showCards()});row.append(b)});
-  p.textContent=chosen<0?'Tap a card to see what it does':DECK[H_[chosen]].words||DECK[H_[chosen]].text;o.append(row,p);
-  if(chosen>=0){const b=document.createElement('button');b.id='playcard';b.className='on';b.textContent='Play this card';b.addEventListener('click',()=>{const id=H_[chosen];if(city&&PLOTS[id].job){startJob(PLOTS[id].job);return}if(city){PLOTS[id].mine(m);H_.splice(chosen,1);say('You played '+PLOTS[id].name.toLowerCase());hideCards();showGame(true);return}if(CARDS[id].aimed){hideCards();startThicket();return}const no=CARDS[id].play(m);if(no){say(no);return}m.hand.splice(chosen,1);say('You played '+CARDS[id].name.toLowerCase());hideCards();showGame(true)});p.append(b)}
+// The day's news, at dawn with the weather, and at the half day. got: the cards to choose from, or nothing if the hand is full.
+function deal(m,got,dusk_=false){
+  const paid=m.day>1||dusk_?'You get '+m.income+' points':'You have '+Math.floor(purse().points)+' points';
+  note(dusk_?'':m.weather.id,dusk_?'Half day':'Day '+m.day+': '+m.weather.name.toLowerCase(),[dusk_?'':m.weather.text,paid+(asCity()&&m.foe.income>GAME.pay?', '+(m.foe.income-GAME.pay)+' of them from your people':''),
+    m.grove&&!asCity()?'Your trees brought in '+m.grove+' more':'',!asCity()&&m.foe.income>GAME.pay?'The city gets '+m.foe.income:'',mineNews(m),got?'':'Your hand is full, so no new card'],m.day===1?9500:7000);
 }
 // The sun over the mother tree, with the moon crossing it. The sun is clear at noon and covered at midnight. The ring fills from dawn to dawn.
 const SUN=30,sunSheet=new ImageData(SUN,SUN);
@@ -8114,7 +8117,7 @@ function showGame(now_=false){
   const put_=(id,t)=>{if(el(id).textContent!==t)el(id).textContent=t};
   put_('dayno','Day '+Math.max(1,m.day));put_('sky',m.weather.name);put_('pts',String(Math.floor(purse().points)));
   const theirs=asCity()?m.hand:m.foe.hand,key=m.foe.hand.length+' '+m.hand.length;if(key!==wasHand){wasHand=key;el('backs').replaceChildren(...theirs.map(()=>document.createElement('i')));el('foe').setAttribute('aria-label',(asCity()?'Nature':'The city')+' holds '+theirs.length+' cards. Go to '+(asCity()?'its nearest tree':'the nearest city'))}
-  put_('count',String(myHand().length));if(asCity()){const n=silosOf().filter(loaded).length;put_('armed',String(n));el('armed').hidden=!n}if(!el('news').hidden&&now>newsAt)el('news').hidden=true;if(!el('deal').hidden&&now>dealAt)el('deal').hidden=true;
+  if(asCity()){const n=silosOf().filter(loaded).length;put_('armed',String(n));el('armed').hidden=!n}if(!el('news').hidden&&now>newsAt)el('news').hidden=true;if(!el('deal').hidden&&now>dealAt)dealt();
   if(brush&&brush.city)put_('brushing_',brush.fire?fireWords():brushWords());else if(brush){const no=brush.on&&barred(brush.x,brush.y),far=brush.on&&!rooted(brush.x,brush.y);put_('brushing_',no==='far'?'Too far from your trees':no==='ward'?wardNo('city'):no?'Too deep in the city. Bring a tendril closer':far?'No tendril near. Damage costs '+RIP.alone+' times more':m.free>=1?'Hold to thicken. '+Math.floor(m.free)+' free':'Hold to thicken')}
   const wall=!!aim&&aim.x!==null&&(aim.wood?warded(aim.x,aim.y):wardedSeed(aim.x,aim.y));if(wall)put_('aiming_',wardNo('city'));else if(aim)put_('aiming_',aim.x!==null&&!aim.wood&&guarded(aim.x,aim.y)?'A silo is ready to shoot this down':aim.x!==null&&!aim.wood&&watery(aim.x,aim.y)?nourished(aim.x,aim.y)?'In water: earns double'+(firedOn(aim.x,aim.y)?', but missiles reach it':''):'This water is polluted':aim.x!==null&&!aim.wood&&firedOn(aim.x,aim.y)?'In reach of the city’s missiles':'Tap or drag to aim');if(aim&&aim.x!==null){const far=!inRange(aim.x,aim.y),near=!aim.wood&&!!m.mother&&gap(m.mother,aim.x,aim.y)<GAME.keep;put_('drop',far?'Too far':near?'Too close':wall?'Shielded':aim.wood?'Send':m.gift?'Drop for free':'Drop for '+bombPrice())}if(reachOut)setReach();if(shownOne)showReach();
 }
@@ -8169,7 +8172,6 @@ el('push').onclick=()=>reachOut?stopReach():startReach();
 el('calloff').onclick=stopReach;el('unreach').onclick=unpick;el('better').onclick=()=>{if(shownOne&&asCity()&&upgradeSilo(match,shownOne.q)){showReach();showGame(true)}};
 // Any other button puts the reach away, except pause.
 for(const id of['dock','ball','home','foe'])el(id).addEventListener('click',e=>{if(!e.target.closest('#reach,#pause'))unpick()});el('grow').onclick=()=>reachOut&&reachOut.job?doJob():sendTendril();
-el('hand').onclick=()=>{if(!isNature()||!match.mother)return;const open=el('cards').hidden;if(aim)stopAim();stopBrush();stopReach();shut();open?showCards():hideCards()};
 el('home').onclick=()=>{if(asCity()){if(match.mother)goHome();return}if(match&&match.mother)fly(match.x,match.y-12,Math.max(fitScale(),2.6))};
 let visits=0;
 el('foe').onclick=()=>{if(asCity()){if(match.mother)goTrees(visits++);return}const list=match?big_().sort((a,b)=>gap(a,match.x,match.y)-gap(b,match.x,match.y)):[];if(list.length&&match.mother){const c=list[visits++%list.length];fly(c.x,c.y,Math.max(fitScale(),2.6))}};
@@ -10706,8 +10708,7 @@ function besiege(m){
 let shownCard=0;
 const NATURE_WORDS={gift:'Its next seed bomb costs nothing.',surge:'Its tendrils grow four times as fast until dawn.',seeds:'It gets 30 points of trees for free.',thicket:'A dozen burst trees land on your streets. They smash what is around them, then wither.',ripe:'Its next seed bomb costs half.',bolt:'Lightning sets three of your houses on fire.'};
 function reveal(id,nature=false){
-  const o=el('deal');o.replaceChildren();const h=document.createElement('p');h.textContent=nature?'Nature plays a card':'The city plays a card';const row=document.createElement('div');row.append(cardFace('div',id,nature?Object.assign({},CARDS[id],{text:NATURE_WORDS[id]}):PLOTS[id],true));
-  o.append(h,row);o.hidden=false;o.classList.remove('in');void o.offsetWidth;o.classList.add('in');dealAt=performance.now()+5500;
+  note(id,(nature?'Nature: ':'The city: ')+(nature?CARDS:PLOTS)[id].name.toLowerCase(),[nature?NATURE_WORDS[id]:PLOTS[id].text],6000,true);
 }
 // ---- Playing as the city ----
 // match.side says who the person plays: 'nature' or 'city'. match.points and match.hand are always nature's, match.foe.points and match.foe.hand always the
@@ -11098,13 +11099,13 @@ function letFly(f){
   if(reachOut&&reachOut.job){const no=reachOut.no;if(no)say(no);else doJob()}else if(reachOut){const r=reachOut;if(r.price>match.points){say('That tendril costs '+r.price+' points. You have '+Math.floor(match.points));return}sendTendril()}else launch();
   // If it couldn't be sent, the tool stays out with its sights where they were, so that it can be moved a little and sent with the button.
 }
-function onNix(p){if(document.body.classList.contains('strokes'))return false;const r=el('nix').getBoundingClientRect(),o=c.getBoundingClientRect();return Math.hypot(r.left+r.width/2-o.left-p[0],r.top+r.height/2-o.top-p[1])<48}
+function onNix(p){if(document.body.classList.contains('strokes')||sling&&sling.card)return false;const r=el('nix').getBoundingClientRect(),o=c.getBoundingClientRect();return Math.hypot(r.left+r.width/2-o.left-p[0],r.top+r.height/2-o.top-p[1])<48}
 // Puts the sights over the finger. They rise out from under it as it moves or rests, so a quick tap hits exactly where it touched.
 function sightTo(f,now){
   if(f.touch)f.lift=Math.max(f.lift,WHEEL.lift*Math.max(clamp((Math.hypot(f.p[0]-f.from[0],f.p[1]-f.from[1])-8)/44),f===sling?0:clamp((now-f.t0-170)/200)));
   let x=(f.p[0]-ox)/s,y=(f.p[1]-f.lift-oy)/s;f.past=false;
   if(brush){press([f.p[0],f.p[1]-f.lift]);return}
-  if(reachOut&&!reachOut.silo){aimReach(x,y);return}const q=toolOf();if(!q)return;
+  if(reachOut&&!reachOut.silo){aimReach(x,y);return}const q=toolOf();if(!q){if(aim){aim.x=x;aim.y=y;keepIn()}return}
   // A seed or a missile can't fly further than its tree or silo sends it, so the sights stop at the ring.
   const dx=nearest(x,q.x)-q.x,dy=y-q.y,d=Math.hypot(dx,dy),far=(isPad(q)?siloRange(q):spanOf(q,GAME.range))-1;if(d>far){f.past=true;x=q.x+dx/d*far;y=q.y+dy/d*far}
   if(reachOut){aimReach(x,y);return}
@@ -11138,7 +11139,7 @@ function showWheel(){
 function showTag(now,nix){
   const o=el('tag'),r=reachOut,m=match;let t='',bad=false,at_=null;
   if(nix){o.hidden=true;return}
-  if(r&&r.job&&r.x!==null){at_=[r.x,r.y];bad=!!r.no||r.price>funds();const w=JOBS[r.job].says?JOBS[r.job].says():'';t=bad?r.no||'You need '+r.price+' points':'Let go to fire for '+r.price+(PLAIN.includes(w)?'':'\n'+w)}
+  if(r&&r.job&&r.x!==null){at_=[r.x,r.y];bad=!!r.no||r.price>funds();const w=JOBS[r.job].says?JOBS[r.job].says():'';t=bad?r.no||'You need '+r.price+' points':(CARD_GO[r.job]||'Let go to fire for '+r.price)+(!w||PLAIN.includes(w)?'':'\n'+w)}
   else if(r&&r.x!==null){at_=[r.x,r.y];const wall=r.victim?wardedThing(r.victim):warded(r.x,r.y);bad=wall||r.price>m.points;t=wall?wardNo('city').replace('. ','\n'):bad?'You need '+r.price+' points':r.victim?'Let go to attack the '+nameOf(r.victim)+' for '+r.price:'Let go to grow for '+r.price}
   else if(aim&&aim.x!==null){at_=[aim.x,aim.y];const w=aim.wood;const wall=w?warded(aim.x,aim.y):wardedSeed(aim.x,aim.y);bad=!inRange(aim.x,aim.y)||wall||!w&&gap(m.mother,aim.x,aim.y)<GAME.keep;
     if(now-tagAt<120&&!o.hidden)t=null;else{tagAt=now;t=bad?inRange(aim.x,aim.y)?wall?wardNo('city').replace('. ','\n'):'Too close to your mother tree':'Too far':(w?'Let go to send':'Let go to drop'+(m.gift?', free':' for '+bombPrice()))+(w?'':guarded(aim.x,aim.y)?'\nA silo can shoot this down':watery(aim.x,aim.y)?nourished(aim.x,aim.y)?'\nIn water: earns double':'\nThis water is polluted':firedOn(aim.x,aim.y)?'\nIn reach of missiles':'')}}
@@ -11164,8 +11165,202 @@ el('yes').onclick=()=>el(aim?'drop':'grow').click();el('no').onclick=()=>aim?sto
 function touchDown(e){if(!toolOf()||globe)return;if(aim)aim.held=false;const p=at(e);fing=pts.size===1?{id:e.pointerId,from:p,p,t0:performance.now(),lift:0,touch:e.pointerType!=='mouse'}:null}
 function touchUp(e){if(!fing||fing.id!==e.pointerId)return false;const f=fing;f.p=at(e);if(toolOf())sightTo(f,performance.now());fing=null;return true}
 
+// ---- The hand of cards ----
+// The player's cards lie in a fan behind the buttons along the bottom. Holding a finger on one, or resting the mouse on it, brings it up large enough to read.
+// Pulled up out of the hand it is played: at once, or where it is let go if it needs a place. A card that is no use right now is grey and stays in the hand.
+// New cards are offered in a small row just above the hand: one tap keeps one, and it flies down into its place. See offerStep(). fan.list follows myHand(), whatever changes that.
+const HAND={w:184,h:276,small:[66,88],peek:[64,128],edge:32,step:.93,bend:5,lift:20,play:58,ease:41,fly:450}; // w, h: a card at full size. small, peek: how wide it is in the hand and how much of it shows, on a phone, where the hand stands on the buttons, and on a wide screen, where it lies between them. edge: how much of that is left free under the cards. A swipe up from the very edge of an iPhone's screen leaves the app, and a web page can't ask for a second swipe first, so no card may be touched there. lift: how far a finger goes up before the card comes along. play: how far above the hand it has to be let go.
+const fan={list:[],open:-1,stuck:false,drag:null,at:0,bar:0,barAt:-1e9,mid:0,room:0,low:false,no:'',key:'',match:null},strip=el('fan');
+const CARD_GO={explorer:'Let go to send explorers here',burn:'Let go to burn here',spill:'Let go to poison this water',boom:'Let go to grow this city'};
+const deckOf=()=>asCity()?PLOTS:CARDS,wordsOf=id=>{const q=deckOf()[id];return id==='gift'?'Drops a seed bomb for nothing. It has to land near one of your trees.':q.words||q.text};
+const placed=id=>id==='gift'||!!deckOf()[id].aimed||asCity()&&!!PLOTS[id].job; // Does it need a place on the map?
+// Why a card can't be used now, or an empty text. The slower checks are kept for a moment.
+let sure_={};
+const slowly=(key,f)=>{const o=sure_[key];if(o&&performance.now()-o[0]<1500)return o[1];const v=f();sure_[key]=[performance.now(),v];return v};
+const CARD_NO={
+  gift:m=>bomb||volley?'Wait until the last one has landed':m.gift?'You already have a free seed bomb':'',
+  thicket:m=>bomb||volley?'Wait until the last one has landed':slowly('thicket',()=>big_().some(c=>launchers().some(q=>gap(q,c.x,c.y)-c.r<=spanOf(q,GAME.range))))?'':'No city is close enough to your trees yet',
+  surge:m=>m.surge===m.day?'Your tendrils are surging already':'',
+  ripe:m=>m.half?'Your next seed bomb is half price already':'',
+  bolt:m=>slowly('bolt',()=>{const c=nearestCity(m);if(!c)return false;for(let id=1;id<blds.length;id++)if(isHome(id)&&gap(c,mod(blds[id].info[0]),blds[id].info[1])<=c.r*1.3+20)return true;return false})?'':'There are no houses to strike yet',
+  crew:m=>m.foe.rush===m.day?'Your crews are on overtime already':'',
+  explorer:m=>!big_().length?'You have no city to send them from':big_().length+m.explorers.length>=GAME.towns?'You have as many cities as there can be':'',
+  burn:m=>slowly('burn',()=>{for(const l of[woodland,...pods.filter(q=>!q.dead&&q.cells).map(q=>q.cells)])for(let n=0,d=Math.max(1,l.length/500|0);n<l.length;n+=d){const k=l[n];if(fuel(k)&&!burnNo(k%TW*5+2,(k/TW|0)*5+2))return true}return false})?'':'No thick forest near your cities',
+  spill:()=>big_().length?'':'You have no city to throw it from',
+  boom:()=>big_().length?'':'You have no city'};
+const cardNo=id=>CARD_NO[id]?CARD_NO[id](match):'';
+const ready_=()=>!!match&&!match.over&&!!match.mother&&match.phase==='play';
+const roomy=()=>W>=560&&H>=560?1:0;
+function handCard(id,pick=-1){
+  const o=document.createElement('button'),b=document.createElement('b'),t=document.createElement('span'),h=document.createElement('em');o.className='hcard';b.textContent=deckOf()[id].name;t.textContent=wordsOf(id);o.append(artOf(id),b,t,h);el('hands').append(o);
+  const q={id,el:o,hint:h,no:'',x:W/2,y:H+200,k:HAND.small[roomy()]/HAND.w,r:0,fly:null,shake:0,set:''};
+  if(pick>=0){o.classList.add('pickme');o.setAttribute('aria-label','Keep '+deckOf()[id].name+'. '+wordsOf(id));o.onfocus=()=>{if(offer&&o.matches(':focus-visible'))offer.big=pick};o.onblur=()=>{if(offer)offer.big=-1};o.onclick=e=>{if(!e.detail)keepCard(q)};return q}
+  o.onpointerdown=e=>grab(e,fan.list.indexOf(q));o.onpointermove=followCard;o.onpointerup=release;o.onpointercancel=letCardGo;o.onlostpointercapture=e=>{if(fan.drag&&fan.drag.id===e.pointerId)letCardGo(e)};o.onpointerleave=leave;o.oncontextmenu=e=>e.preventDefault();
+  // From a keyboard: move to a card to read it, press it to play it.
+  o.onfocus=()=>{if(o.matches(':focus-visible')){fan.open=fan.list.indexOf(q);fan.stuck=true}};o.onblur=()=>{if(!fan.drag&&fan.list[fan.open]===q&&fan.stuck)hideCards()};
+  o.onclick=e=>{if(e.detail||!ready_())return;const no=cardNo(id);if(no)say(no);else if(placed(id))takeOut(id);else playNow(q)};
+  return q;
+}
+function hideCards(){if(fan.drag)return;fan.open=-1;fan.stuck=false}
+// Makes the fan match the cards the player holds.
+function matchHand(){
+  const want=ready_()?myHand().slice():[];
+  if(fan.match!==match){for(const q of fan.list)q.el.remove();fan.list=[];fan.match=match;fan.drag=null;clearOffer();sure_={};hideCards()}
+  const left=want.slice(),keep=[];const held=fan.drag&&fan.drag.up?fan.drag.q:null;
+  for(const q of held?[held,...fan.list.filter(q=>q!==held)]:fan.list){const n=left.indexOf(q.id);if(n<0)continue;left.splice(n,1);keep.push(q)}
+  if(keep.length===fan.list.length&&!left.length)return;
+  const was=fan.list[fan.open];for(const q of fan.list)if(!keep.includes(q))q.el.remove();fan.list=fan.list.filter(q=>keep.includes(q));
+  for(const id of left){const q=handCard(id);if(fan.from&&fan.from.id===id){const f=fan.from;fan.from=null;Object.assign(q,{x:f.x,y:f.y,k:f.k});if(!calmer.matches)q.fly={t0:performance.now(),x:f.x,y:f.y,k:f.k}}fan.list.push(q)}
+  if(fan.drag&&!fan.list.includes(fan.drag.q))endDrag();fan.open=fan.list.indexOf(was);
+}
+// Where card n lies in a hand of so many.
+function restAt(n,all){
+  const S=roomy(),w=HAND.small[S],k=w/HAND.w,step=Math.min(w*HAND.step,(fan.room-w)/Math.max(1,all-1)),u=(n-(all-1)/2)*step,R=step/Math.sin(HAND.bend/57.3);
+  return{x:fan.mid+u,y:topOf()+HAND.h*k/2+R-Math.sqrt(R*R-u*u),r:Math.asin(u/R)*57.3,k,step,w};
+}
+const topOf=()=>(fan.low?H:fan.bar)-HAND.peek[fan.low?1:0];
+const spotOn=x=>{const n=fan.list.length;if(!n)return-1;const o=restAt(0,n),i=Math.round((x-o.x)/o.step);return x<o.x-o.w*.6||x>o.x+o.step*(n-1)+o.w*.6?-1:Math.max(0,Math.min(n-1,i))};
+// ---- Fingers and the mouse ----
+function grab(e,n=spotOn(e.clientX)){
+  if(fan.drag||sling||e.button||!ready_()||n<0||!fan.list[n]||fan.list[n].fly)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);
+  const p=[e.clientX,e.clientY];fan.drag={id:e.pointerId,p,low:p[1],x:p[0],line:Math.min(topOf()-HAND.play,p[1]-HAND.lift-26),q:fan.list[n],again:fan.stuck&&fan.open===n,t0:performance.now(),touch:e.pointerType!=='mouse',up:false,live:null,moved:0};fan.open=n;fan.stuck=false;
+}
+function followCard(e){
+  const d=fan.drag;if(!d){if(e.pointerType==='mouse'&&!sling&&e.currentTarget===strip&&!pts.size){const n=spotOn(e.clientX);fan.open=n;fan.stuck=false}return}
+  if(d.id!==e.pointerId)return;const p=[e.clientX,e.clientY];d.moved=Math.max(d.moved,Math.hypot(p[0]-d.x,p[1]-d.low));d.p=p;
+  if(!d.up){
+    d.low=Math.max(d.low,p[1]);const rise=d.low-p[1],n=spotOn(p[0]);
+    if(rise>HAND.lift&&rise>Math.abs(p[0]-d.x)*.7){
+      if(d.q.no){if(!d.told){d.told=true;d.q.shake=performance.now()}}
+      else{d.up=true;d.q.el.classList.add('up')}
+    }else if(rise<HAND.lift&&n>=0&&fan.list[n]!==d.q&&!fan.list[n].fly&&Math.abs(p[0]-d.x)>8){d.q=fan.list[n];fan.open=n;d.x=p[0];d.told=false}
+    return;
+  }
+  if(d.live){d.live.p=at(e);if(p[1]>d.line+44){d.live=null;putDown(d)}}
+  else if(p[1]<d.line&&placed(d.q.id)&&!globe&&!busy){
+    // It turns into sights on the map, the same as a choice from the ring round a tree.
+    takeOut(d.q.id,true);if(!aim&&!reachOut){endDrag();return}const o=at(e);d.live=sling={id:d.id,kind:'card',card:d.q.id,q:null,k:d.q.el,from:o,p:o,t0:performance.now(),lift:0,live:true,touch:d.touch};if(reachOut)cam=null;document.body.classList.add('slung','carded');
+  }
+}
+// Puts the sights away again. A free seed bomb that wasn't dropped is a card again.
+function putDown(d){if(sling&&sling.card)dropSling(true);document.body.classList.remove('carded');if(d.q.id==='gift'&&match&&!asCity())match.gift=false}
+function endDrag(){const d=fan.drag;if(!d)return;fan.drag=null;d.q.el.classList.remove('up','armed');fan.open=-1;fan.stuck=false}
+function letCardGo(e){const d=fan.drag;if(!d||d.id!==e.pointerId)return;if(d.live)putDown(d);endDrag()}
+function leave(e){if(e.pointerType==='mouse'&&!fan.drag&&!fan.stuck){const o=fan.list[fan.open];if(e.relatedTarget!==strip&&(!o||e.relatedTarget!==o.el&&!o.el.contains(e.relatedTarget)))hideCards()}}
+function release(e){
+  const d=fan.drag;if(!d||d.id!==e.pointerId)return;const q=d.q;
+  if(!d.up){endDrag();if(performance.now()-d.t0<350&&d.moved<12&&!d.again){fan.open=fan.list.indexOf(q);fan.stuck=true}return} // A quick tap leaves the card up to read. Another puts it back.
+  if(d.live){
+    const f=d.live,m=match,had=myHand().length;f.p=at(e);if(sling===f)sightTo(f,performance.now());const spot=aim?[aim.x,aim.y]:reachOut?[reachOut.x,reachOut.y]:null;dropSling(false);document.body.classList.remove('carded');let done=false;
+    if(m&&!m.over&&spot&&spot[0]!==null){
+      if(reachOut&&reachOut.job){const no=reachOut.no;if(no)say(no);else{doJob();done=myHand().length<had}}
+      else if(aim&&aim.wood){launch();done=myHand().length<had}
+      else if(aim){launch();done=!!bomb;if(done)m.hand.splice(m.hand.indexOf('gift'),1);else m.gift=false}
+    }else if(q.id==='gift'&&m)m.gift=false;
+    putAway();endDrag();if(done){vanish(q,[ox+nearest(spot[0],(W/2-ox)/s)*s,oy+spot[1]*s]);showGame(true)}return;
+  }
+  const go=d.p[1]<d.line;endDrag();if(go){if(placed(q.id))takeOut(q.id);else playNow(q)}
+}
+strip.onpointerdown=e=>grab(e);strip.onpointermove=followCard;strip.onpointerup=release;strip.onpointercancel=letCardGo;strip.onlostpointercapture=e=>{if(fan.drag&&fan.drag.id===e.pointerId)letCardGo(e)};strip.onpointerleave=leave;strip.oncontextmenu=e=>e.preventDefault();
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#fan,.hcard'))hideCards()},true);
+// A long press on an iPhone would bring up the magnifying glass and select the page as if it were text. Nothing here is text to select.
+document.addEventListener('selectstart',e=>e.preventDefault());
+for(const o of[strip,el('offer'),el('hands'),c,el('wheel')])o.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+// ---- Playing one ----
+// Gets out the sights that a card needs. live: they follow the finger already on the card; otherwise the player taps a place, as with the other tools.
+function takeOut(id,live){
+  const m=match;if(asCity()){startJob(PLOTS[id].job);return}
+  if(id==='thicket')startThicket();else{const no=CARDS.gift.play(m);if(no){say(no);return}if(!live)m.hand.splice(m.hand.indexOf('gift'),1)}
+  if(live&&aim){aim.x=null;if(id==='gift')info.textContent='Aim the seed bomb'}
+}
+function playNow(q){
+  const m=match,H_=myHand(),n=H_.indexOf(q.id);if(n<0)return;
+  if(asCity())PLOTS[q.id].mine(m);else{const no=CARDS[q.id].play(m);if(no){say(no);return}}
+  H_.splice(n,1);say('You played '+deckOf()[q.id].name.toLowerCase());vanish(q);showGame(true);
+}
+// The played card leaves: into the place it was sent to, or in a flash over the map.
+function vanish(q,to){
+  const o=q.el;fan.list=fan.list.filter(p=>p!==q);fan.open=-1;o.classList.remove('up','armed');o.classList.add('gone');o.tabIndex=-1;if(calmer.matches||!o.animate){o.remove();return}
+  const T=(x,y,k,r=0)=>'translate('+(x-HAND.w/2)+'px,'+(y-HAND.h/2)+'px) rotate('+r+'deg) scale('+k+')',a=T(q.x,q.y,q.k,q.r),X=W/2,Y=Math.min(H*.42,q.y);if(!to)o.classList.add('big');
+  const run=to?o.animate([{transform:a,opacity:.95},{transform:T(to[0],to[1],.04,200),opacity:.5}],{duration:200,easing:'ease-in'}):o.animate([{transform:a,opacity:1,filter:'brightness(1)'},{transform:T(X,Y,.95),opacity:1,filter:'brightness(1)',offset:.35},{transform:T(X,Y,1),opacity:1,filter:'brightness(1.1)',offset:.6},{transform:T(X,Y,1.35),opacity:0,filter:'brightness(2.2)'}],{duration:600,easing:'ease-out'});
+  run.onfinish=run.oncancel=()=>o.remove();
+}
+// The news at the top goes away: the day's weather, or the card the other side has just played.
+function dealt(){el('deal').hidden=true}
+// ---- Choosing a new card ----
+// Up to OFFER.many different cards, of which the player keeps one. ids: the cards. left: milliseconds until one is taken at random. The clock stops while the game
+// is paused or a card is being read. The match holds nothing of it: the card only counts once it is in the hand.
+const OFFER={many:3,time:15000,hold:230,gap:12};
+let offer=null;
+function clearOffer(){if(!offer)return;for(const q of offer.list)q.el.remove();offer=null;fan.from=null;el('offer').hidden=true;document.body.classList.remove('offered')}
+// Finds the cards to choose from. deck may name a card more than once, which makes it likelier. Returns nothing if the hand is full.
+function offerOf(deck){
+  settleOffer();if(myHand().length>=GAME.hand)return null;const ids=[];for(let n=0;n<60&&ids.length<OFFER.many;n++){const id=pickOne(deck);if(!ids.includes(id))ids.push(id)}
+  if(!ids.length)return null;matchHand();
+  offer={ids,left:OFFER.time,was:performance.now(),big:-1,hold:null,at:performance.now(),list:ids.map((id,n)=>{const q=handCard(id,n);q.no='';return q})};return ids;
+}
+// When the time is up, or the next cards are here before the player has chosen.
+function settleOffer(){if(offer)keepCard(offer.list[Math.random()*offer.list.length|0],true)}
+function keepCard(q,late){
+  const o=offer;if(!o)return;const H_=myHand();if(H_.length<GAME.hand&&!match.over){H_.push(q.id);fan.from={id:q.id,x:q.x,y:q.y,k:q.k};if(late)say(deckOf()[q.id].name+' was picked for you',4000)}
+  offer=null;el('offer').hidden=true;document.body.classList.remove('offered');q.el.remove();
+  for(const p of o.list)if(p!==q){p.el.classList.remove('big','front');if(calmer.matches||!p.el.animate){p.el.remove();continue}const T=p.el.style.transform,run=p.el.animate([{transform:T,opacity:1},{transform:T+' translateY(40px) scale(.7)',opacity:0}],{duration:173,easing:'ease-in'});run.onfinish=run.oncancel=()=>p.el.remove()}
+  matchHand();showGame(true);
+}
+const offerAt=n=>{const S=roomy(),w=HAND.small[S],k=w/HAND.w;return{x:fan.mid+(n-(offer.list.length-1)/2)*(w+OFFER.gap),y:topOf()-14-HAND.h*k/2,k,w}};
+const offerOn=x=>{const o=offerAt(0),n=Math.round((x-o.x)/(o.w+OFFER.gap));return Math.abs(x-o.x-n*(o.w+OFFER.gap))<=o.w/2+OFFER.gap/2&&n>=0&&n<offer.list.length?n:-1};
+const box=el('offer');
+box.onpointerdown=e=>{if(!offer||offer.hold||fan.drag||sling||e.button)return;const n=offerOn(e.clientX);if(n<0)return;e.preventDefault();box.setPointerCapture(e.pointerId);offer.hold={id:e.pointerId,n,t0:performance.now(),x:e.clientX,read:false}};
+box.onpointermove=e=>{if(!offer)return;const h=offer.hold;if(!h){if(e.pointerType==='mouse'&&!pts.size&&!fan.drag)offer.big=offerOn(e.clientX);return}if(h.id!==e.pointerId)return;const n=offerOn(e.clientX);if(n>=0&&n!==h.n){h.n=n;h.read=true}};
+// A tap keeps the card. After holding it to read, letting go only puts it back.
+box.onpointerup=e=>{const h=offer&&offer.hold;if(!h||h.id!==e.pointerId)return;offer.hold=null;offer.big=-1;if(!h.read)keepCard(offer.list[h.n])};
+box.onpointercancel=()=>{if(offer){offer.hold=null;offer.big=-1}};box.onpointerleave=e=>{if(offer&&!offer.hold&&e.pointerType==='mouse')offer.big=-1};box.oncontextmenu=e=>e.preventDefault();
+function offerStep(now){
+  const o=offer;if(!o)return;if(!ready_()){clearOffer();return}
+  const dt=Math.min(200,now-o.was);o.was=now;const h=o.hold,S=roomy(),a=offerAt(0),busy_=!!sling||document.body.classList.contains('slung');if(h&&!h.read&&now-h.t0>OFFER.hold)h.read=true;const big=h?h.read?h.n:-1:o.big;
+  if(!paused&&big<0)o.left-=dt;if(o.left<=0&&!h&&!(fan.drag&&fan.drag.live)){settleOffer();return}
+  const w=Math.max(236,(a.w+OFFER.gap)*o.list.length),hi=HAND.h*a.k,key=[Math.max(4,Math.min(W-w-4,fan.mid-w/2))|0,a.y-hi/2-34|0,w|0,hi+42|0,busy_].join();
+  if(key!==o.key){o.key=key;const l=key.split(',');box.hidden=busy_;box.style.cssText='left:'+l[0]+'px;top:'+l[1]+'px;width:'+l[2]+'px;height:'+l[3]+'px';document.body.classList.toggle('offered',!busy_)}
+  el('clock_').style.transform='scaleX('+clamp(o.left/OFFER.time).toFixed(3)+')';el('clock_').classList.toggle('late',o.left<5000);
+  const E=calmer.matches?1:1-Math.exp(-Math.min(60,dt)/HAND.ease);
+  o.list.forEach((q,n)=>{
+    const p=offerAt(n),t=clamp((now-o.at-n*73)/280),up=n===big;let k=p.k,x=p.x,y=p.y;if(up){const top=p.y-hi/2-6;k=Math.min(1,(top-8)/HAND.h)*(S&&top>HAND.h*1.1+8?1.1:1);x=Math.max(HAND.w*k/2+6,Math.min(W-HAND.w*k/2-6,x));y=top-HAND.h*k/2}
+    if(calmer.matches||t>=1){q.x+=(x-q.x)*E;q.y+=(y-q.y)*E;q.k+=(k-q.k)*E;q.r=0}else{const e=1-(1-t)**3;q.x=x;q.y=y+(1-e)*70;q.k=k*(t<=0?0:(.4+.6*e)*(1+.18*Math.sin(t*3.1416)))}
+    const flip=calmer.matches?0:(1-clamp(t*1.25))*180,set='translate('+(q.x-HAND.w/2).toFixed(1)+'px,'+(q.y-HAND.h/2).toFixed(1)+'px) perspective(700px) rotateY('+flip.toFixed(0)+'deg) scale('+q.k.toFixed(3)+')';if(set!==q.set){q.set=set;q.el.style.transform=set}
+    const c_=q.el.classList;c_.toggle('big',up);c_.toggle('front',up);c_.toggle('back',flip>90);q.el.style.visibility=busy_?'hidden':'';if(q.hint.textContent!=='Tap to keep')q.hint.textContent='Tap to keep';
+  });
+}
+// Runs in every frame, and moves the cards towards where they should be.
+function handStep(now){
+  const dt=Math.min(60,now-(fan.at||now));fan.at=now;matchHand();offerStep(now);const L=fan.list,n=L.length,d=fan.drag;
+  if(d&&d.live&&sling!==d.live){d.live=null;putDown(d);endDrag();putAway()} // Something else has put the sights away, such as the end of the game.
+  if(now-fan.barAt>400){fan.barAt=now;const a=el('left').getBoundingClientRect(),b=el('right').getBoundingClientRect();if(a.height){fan.bar=Math.min(a.top,b.top);const free=b.left-a.right-16;fan.low=roomy()===1&&free>=HAND.small[1]*3;fan.mid=fan.low?(a.right+b.left)/2:W/2;fan.room=fan.low?free:W-24;const up=Math.round(H-topOf())+'px';if(up!==fan.up){fan.up=up;document.body.style.setProperty('--hand',up)}}}
+  const shown=n>0&&ready_(),away=!shown||!(d&&d.up)&&(!!aim||!!reachOut||!!brush||!!sling||!el('tray').hidden||!el('reach').hidden),S=roomy(),A=n?restAt(0,n):null;
+  document.body.classList.toggle('handed',shown&&!away);
+  const key=away||!n?'':[A.x-A.w/2|0,topOf()|0,A.step*(n-1)+A.w|0,fan.low?HAND.peek[1]-HAND.edge:HAND.peek[0]].join();if(key!==fan.key){fan.key=key;strip.hidden=!key;if(key){const[l,t,w,h]=key.split(',');strip.style.cssText='left:'+l+'px;top:'+t+'px;width:'+w+'px;height:'+h+'px'}}
+  if(away&&!d)hideCards();const E=calmer.matches?1:1-Math.exp(-dt/HAND.ease);
+  L.forEach((q,i)=>{
+    const o=restAt(i,n),open=i===fan.open&&!away||!!d&&d.q===q;let k=1,front=open,snap=false;q.no=cardNo(q.id);
+    if(away&&!(d&&d.q===q)){o.y=H+HAND.h*o.k;o.r=0}
+    else if(d&&d.up&&d.q===q){
+      o.r=Math.max(-14,Math.min(14,(d.p[0]-q.x)*.25));if(d.live){o.k=.3;o.x=d.p[0]+(d.touch?0:42);o.y=d.p[1]+(d.touch?8:54)}else{o.k=.66;o.x=d.p[0];o.y=d.p[1]-58}k=2.2;
+    }else if(open){
+      const top=topOf(),z=Math.min(1,(top-10)/HAND.h);o.k=z*(S?1.1:1);if(o.k*HAND.h>top-10)o.k=z;o.x=Math.max(HAND.w*o.k/2+6,Math.min(W-HAND.w*o.k/2-6,o.x));o.r=0;o.y=top+4-HAND.h*o.k/2;if(d&&q.no)o.y-=Math.min(12,Math.max(0,d.low-d.p[1])*.12);
+    }else if(fan.open>=0&&!away)o.x+=Math.sign(i-fan.open)*o.w*.16;
+    let shake=0;if(q.shake){const t=(now-q.shake)/240;if(t>1)q.shake=0;else shake=Math.sin(t*22)*7*(1-t)}
+    if(q.fly){
+      // Down from where it was shown, rising a little first, and growing small on the way.
+      const t=clamp((now-q.fly.t0)/HAND.fly),e=t*t*(3-2*t),f=q.fly;q.x=f.x+(o.x-f.x)*e;q.y=f.y+(o.y-f.y)*t*t-Math.sin(t*3.1416)*26;q.k=f.k*(1+.12*Math.sin(Math.min(1,t*2)*3.1416))+(o.k-f.k)*e;q.r=o.r*e-Math.sin(t*3.1416)*10;front=true;if(t>=1){q.fly=null;q.y-=16}
+    }else{const e=1-(1-E)**k;q.x+=(o.x-q.x)*e;q.y+=(o.y-q.y)*e;q.k+=(o.k-q.k)*e;q.r+=(o.r-q.r)*e}
+    const c_=q.el.classList,armed=!!d&&d.up&&d.q===q&&(!!d.live||d.p[1]<d.line);c_.toggle('big',open||!!q.fly&&now-q.fly.t0<HAND.fly*.45);c_.toggle('front',front);c_.toggle('no',!!q.no&&!(d&&d.live&&d.q===q));c_.toggle('armed',armed);c_.toggle('tiny',!!d&&!!d.live&&d.q===q);
+    const hint=q.no||(armed?'Let go to play':placed(q.id)?'Drag onto the map':'Drag up to play');if(q.hint.textContent!==hint){q.hint.textContent=hint;q.el.setAttribute('aria-label',deckOf()[q.id].name+'. '+wordsOf(q.id)+(q.no?' '+q.no:''))}
+    const set='translate('+(q.x-HAND.w/2+shake).toFixed(1)+'px,'+(q.y-HAND.h/2).toFixed(1)+'px) rotate('+q.r.toFixed(1)+'deg) scale('+q.k.toFixed(3)+')';if(set!==q.set){q.set=set;q.el.style.transform=set}
+    q.el.tabIndex=away?-1:0;
+  });
+}
+
 // Where each control sits: in the bars along the bottom, or in the tray that More opens.
-const LAYOUTS={2:{left:['pause','rate'],right:['bomb','brush','random','more'],tray:['add','new','mem']},4:{left:['pause','rate'],right:['push','brush','bomb','hand','more'],tray:['new','mem']},5:{left:['pause','rate'],right:['pave_','stake','torch','silo','hand','more'],tray:['new','mem']}};
+const LAYOUTS={2:{left:['pause','rate'],right:['bomb','brush','random','more'],tray:['add','new','mem']},4:{left:['pause','rate'],right:['push','brush','bomb','more'],tray:['new','mem']},5:{left:['pause','rate'],right:['pave_','stake','torch','silo','more'],tray:['new','mem']}};
 function arrange(n){
   document.body.dataset.ui=n;shut();
   for(const e of[...document.querySelectorAll('.bar button,#tray>*')])el('spare').append(e);
@@ -11179,7 +11374,7 @@ function controls(){
   name('pause',paused?'Resume':'Pause');el('pause').querySelector('path').setAttribute('d',paused?PLAY:PAUSE);el('pause').classList.toggle('on',paused);
   name('add',placing?'Cancel':'Add city');el('add').classList.toggle('on',placing);
   name('bomb',aim?'Cancel':'Seed bomb');el('bomb').classList.toggle('on',!!aim);name('brush',brush?'Done':'Tree brush');el('brush').classList.toggle('on',!!brush);name('stake',brush&&!brush.fire?'Done':'City brush');el('stake').classList.toggle('on',!!brush&&!brush.fire);name('torch',brush&&brush.fire?'Done':'Paint fire');el('torch').classList.toggle('on',!!brush&&!!brush.fire);const pads=siloJob(),laying=!!reachOut&&!pads;name('pave_',laying?'Cancel':'Build road');el('pave_').classList.toggle('on',laying);name('silo',pads?'Cancel':'Missiles');el('silo').classList.toggle('on',pads);
-  name('push',reachOut?'Cancel':'Grow tendril');el('push').classList.toggle('on',!!reachOut);for(const id of['push','brush','bomb','hand','pave_','stake','torch','silo'])el(id).disabled=!!match&&!(match.mother&&match.phase==='play'&&!match.over);
+  name('push',reachOut?'Cancel':'Grow tendril');el('push').classList.toggle('on',!!reachOut);for(const id of['push','brush','bomb','pave_','stake','torch','silo'])el(id).disabled=!!match&&!(match.mother&&match.phase==='play'&&!match.over);
   name('fit',globe?'Flat map':'Globe');el('fit').classList.toggle('on',globe);
   const level=PACES.indexOf(speed_),pace=level?'Speed '+(level+1)+' of '+PACES.length:'Normal speed';el('rate').querySelectorAll('path').forEach((e,n)=>e.classList.toggle('lit',n<=level));el('rate').title=pace;el('rate').setAttribute('aria-label',pace);
 }

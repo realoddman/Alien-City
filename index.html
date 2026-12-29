@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
-<meta name="build" content="2026-12-29T10:49:51Z">
+<meta name="build" content="2026-12-29T11:03:40Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -81,7 +81,7 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 #offer{position:fixed;z-index:3;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}#offer[hidden]{display:none}#offer p{margin:0;height:25px;box-sizing:border-box;padding:3px 10px 0;border-radius:9px;overflow:hidden;position:relative;background:rgba(10,17,26,.86);color:#fff;font-size:13px;font-weight:600;text-align:center;white-space:nowrap}#clock_{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--pick);transform-origin:left}#clock_.late{background:#ff7a5a}
 .offered.offered #news{bottom:calc(var(--hand,120px) + 158px)}@media(min-width:560px) and (min-height:560px){.offered.offered #news{bottom:calc(var(--hand,120px) + 192px)}}.dragging #offer,.dragging .pickme{opacity:.3}
 .carded #nix{display:none!important}
-#armed{position:absolute;top:2px;right:2px;min-width:15px;padding:0 3px;border-radius:8px;background:#fbf4de;color:#23301f;font-size:10px;line-height:15px;text-shadow:none}@media(max-width:385px){body[data-ui="5"] #right button,body[data-ui="5"] #left button{min-width:36px;padding:0 6px}}@media(max-width:340px){body[data-ui="5"] #right button,body[data-ui="5"] #left button{min-width:30px;padding:0 3px}}.glass button:disabled{opacity:.45}
+#tray #armed{position:static;margin-left:auto}#armed{position:absolute;top:2px;right:2px;min-width:15px;padding:0 3px;border-radius:8px;background:#fbf4de;color:#23301f;font-size:10px;line-height:15px;text-shadow:none}@media(max-width:385px){body[data-ui="5"] #right button,body[data-ui="5"] #left button{min-width:36px;padding:0 6px}}@media(max-width:340px){body[data-ui="5"] #right button,body[data-ui="5"] #left button{min-width:30px;padding:0 3px}}.glass button:disabled{opacity:.45}
 :is([data-ui="4"],[data-ui="5"]) #right button{min-width:42px;padding:0 9px}[data-side="city"] #backs i{background:#3f8f35;border-color:#d8f5b8}[data-side="city"] #pts{color:#ffd98a}#pusher span{min-width:0;line-height:1.25}#pusher button{white-space:nowrap}#pusher.wide{flex-wrap:wrap;padding:8px}#pusher.wide span{flex:1 0 100%;padding:0 4px}#pusher.wide button{flex:1;padding:0 8px}#pusher button[hidden],#armed[hidden]{display:none}
 #wheel{position:fixed;left:0;top:0;width:0;height:0;z-index:4}#wheel[hidden],.spoke[hidden]{display:none}
 .spoke{position:absolute;width:84px;margin:-30px 0 0 -42px;padding:0;min-height:0;border:0;display:grid;justify-items:center;gap:0;color:#fff;font-size:12.5px;line-height:1.2;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
@@ -11424,7 +11424,8 @@ function handStep(now){
 }
 
 // Where each control sits: in the bars along the bottom, or in the tray that More opens.
-const LAYOUTS={2:{left:['pause','rate'],right:['bomb','brush','random','more'],tray:['add','new','mem']},4:{left:['pause','rate'],right:['push','brush','bomb','more'],tray:['new','mem']},5:{left:['pause','rate'],right:['pave_','stake','torch','silo','more'],tray:['new','mem']}};
+// In a game the tools are on the rings on the map, so their buttons are folded away in the ... menu.
+const LAYOUTS={2:{left:['pause','rate'],right:['bomb','brush','random','more'],tray:['add','new','mem']},4:{left:['pause','rate'],right:['more'],tray:['push','brush','bomb','new','mem']},5:{left:['pause','rate'],right:['more'],tray:['pave_','stake','torch','silo','new','mem']}};
 function arrange(n){
   document.body.dataset.ui=n;shut();
   for(const e of[...document.querySelectorAll('.bar button,#tray>*')])el('spare').append(e);
@@ -11443,6 +11444,8 @@ function controls(){
   const level=PACES.indexOf(speed_),pace=level?'Speed '+(level+1)+' of '+PACES.length:'Normal speed';el('rate').querySelectorAll('path').forEach((e,n)=>e.classList.toggle('lit',n<=level));el('rate').title=pace;el('rate').setAttribute('aria-label',pace);
 }
 const shut=()=>{el('tray').hidden=true;el('more').classList.remove('on')};
+// Every tool in the menu closes it.
+for(const id of['push','pave_','silo'])el(id).addEventListener('click',shut);
 el('more').onclick=()=>{if(aim)stopAim();stopBrush();const open=el('tray').hidden;shut();el('tray').hidden=!open;el('more').classList.toggle('on',open)};
 // Each tap goes to the next speed, and round to normal again. Whatever is being aimed or painted carries on.
 el('rate').onclick=()=>{speed_=PACES[(PACES.indexOf(speed_)+1)%PACES.length];controls()};

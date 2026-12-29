@@ -1,0 +1,16 @@
+{
+ "name": "Alien City",
+ "short_name": "Alien City",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#132019",
+ "theme_color": "#132019",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

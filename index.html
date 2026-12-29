@@ -7516,7 +7516,7 @@ const GAME={
   start:50,pay:60, // Nature's points at the start, and what both sides get at every dawn and every half day. The city gets more for its people.
   fund:75, // The city's points at the start.
   folk:3000, // The city gets one point on top at those times for every so many people. Fewer people a point makes the city richer.
-  drip:{every:6,tree:1,water:2}, // Between those times, each living seed bomb tree earns nature this much every so many seconds: more if it came down in water.
+  drip:{every:6,tree:2,water:3}, // Between those times, each living seed bomb tree earns nature this much every so many seconds: more if it came down in water.
   hand:5, // The most cards either side can hold.
   bomb:170, // The price of a seed bomb.
   tree:.15,thick:.55, // The price of one new 5-tile square of trees, and of thickening one from bare ground to old forest.
@@ -7561,7 +7561,7 @@ const PLOTS={
   crew:{name:'Overtime',text:'Road crews work three times as fast until dawn.',words:'Your road crews work three times as fast until dawn.',own:true,mine:m=>{m.foe.rush=m.day}},
   funds:{name:'City funds',text:'30 points of building are free.',words:'Your next 30 points of roads, land and clearing are free.',own:true,mine:m=>{m.foe.free+=30}},
   spill:{name:'Pollution bomb',text:'Poisons a wide stretch of water. Any seed bomb tree growing in it dies.',job:'spill',words:'Poisons a wide stretch of water where you choose, and kills any seed bomb tree growing in it. Anywhere in the water around the tree will do.',play:m=>poisonTree(m)},
-  boom:{name:'Building boom',text:'One city grows twice as fast for half a day.',job:'boom',words:'The city you choose grows twice as fast for half a day.',play:m=>{const c=nearestCity(m);if(!c)return false;steerCity(m,c);c.boom=clock+DAY*.6;return true}}};
+  boom:{name:'Building boom',text:'One city grows twice as fast for half a day.',job:'boom',words:'The city you choose grows twice as fast for half a day.',play:m=>{const c=nearestCity(m);if(!c||MIND.on.city&&m.weather.city<1)return false;steerCity(m,c);c.boom=clock+DAY*.6;return true}}};
 let match=null,cam=null,reachOut=null,paying=false,roots_=null,rootsAt=0;
 const isNature=()=>!!match&&!match.over;
 const big_=()=>cities.filter(c=>!c.small);
@@ -7755,10 +7755,11 @@ function sendTendril(){
 }
 // Sends a tendril from a place that rootNear() found, and takes its price. Returns false if there are too many already.
 function pushVine(m,X,Y,from,price,victim=null){
+  if(!mayMove())return false;
   const[v,n,x,y,d]=from,h=Math.atan2(Y-y,nearest(X,x)-x),was=creepers.length,q=v?v.pod:from[5]||m.mother,u=v?0:1.6;
   sproutVine(q,x+Math.cos(h)*u,y+Math.sin(h)*u,h,v?Math.max(1,Math.min(1.8,girth(v,n)*.8)):1.9,Math.min(1000,d*1.4+80),v,n);
   if(creepers.length===was)return false;
-  const w=creepers[creepers.length-1];w.goal=[X,Y];w.victim=victim;w.deep=1;m.points-=price;
+  const w=creepers[creepers.length-1];w.goal=[X,Y];w.victim=victim;w.deep=1;m.points-=price;moved_();
   if(gilt)for(let k=0;k<=d&&!w.atLink;k++)if(gilt[Math.max(0,Math.min(NY-1,Math.floor(y+(Y-y)*k/(d||1))))*NX+mod(Math.floor(x+(nearest(X,x)-x)*k/(d||1)))])w.atLink=true; // It is on its way through a linking highway.
   return true;
 }
@@ -7786,6 +7787,7 @@ function sendExplorer(m){
     if(y<120||y>NY-120||tile(x,y)||held[y*NX+x]||lushAt(x,y)>.1||gap(m,x,y)<190)continue;
     const v=dryness(x,y,70)-d/1500-gap(m,x,y)/1200*Math.min(1.6,.3+m.day*.12)+Math.random()*.4;if(v>most){most=v;best=[c,x,y]}
   }
+  if(MIND.on.city){best=settleSpot(m);if(best&&gap(m,best[1],best[2])<MIND.close)mindOf(m,'city').tries++}
   if(!best)return false;const[c,X,Y]=best;m.explorers.push({x:c.x,y:c.y,X,Y,h:0,stuck:0,went:0});return true;
 }
 // Explorers go straight for their goal, by land and by water. Thick forest slows them, and swallows them if they are in it for long.
@@ -7796,7 +7798,7 @@ function moveExplorers(m,dt){
       e.done=true;const had=cities.length;for(let n=0;n<40&&cities.length===had;n++){const x=mod(Math.round(e.X+rnd(-n,n))),y=Math.round(e.Y+rnd(-n,n));if(y>70&&y<NY-70&&!tile(x,y)&&lushAt(x,y)<.35)pick(x,y)}
       if(cities.length===had)tell('An explorer found no room to settle','Your explorers found no room to settle');else tell('','Your explorers have founded a new city');info.textContent=hint();continue;
     }
-    e.h=Math.atan2(dy,dx);if(deep_){e.stuck+=dt;if(e.stuck>6){e.done=true;tell('Your forest swallowed an explorer','The forest swallowed your explorers');continue}}else e.stuck=Math.max(0,e.stuck-dt*.3);
+    e.h=Math.atan2(dy,dx);if(deep_){e.stuck+=dt;if(e.stuck>6){e.done=true;if(!asCity())lostParty(m,e);tell('Your forest swallowed an explorer','The forest swallowed your explorers');continue}}else e.stuck=Math.max(0,e.stuck-dt*.3);
     const v=Math.min(d,dt*GAME.explorer*(deep_?.3:1));e.x=mod(e.x+Math.cos(e.h)*v);e.y+=Math.sin(e.h)*v;
     e.went+=v;
   }
@@ -7962,16 +7964,20 @@ function driveRoad(m){
   agent(x+.5,y+.5,h+rnd(-.12,.12),'st',Math.min(least,rnd(26,44)),c,undefined,undefined,true);const a=agents[agents.length-1];if(a)a.drive=true;return true;
 }
 function foeTurn(m){
-  const f=m.foe,towns=big_();if(!towns.length||clock<f.next)return;f.next=clock+rnd(5,9);mendLine(m);
-  // Trees from seed bombs come first while the city is set on fighting them.
-  const sieged=heartWar(m)||comeFight(m)||besiege(m);if(!siloTurn(m,sieged)&&!sieged){
-  roadToOre(m);
-  if(clock>f.steer&&f.points>=GAME.steer){f.points-=GAME.steer;f.steer=clock+DAY*rnd(.4,.6);const near=nearestCity(m);steerCity(m,Math.random()<.5?near:towns[Math.random()*towns.length|0])}
-  if(clock>f.drive&&f.points>=GAME.drive){f.drive=clock+DAY*rnd(.12,.25);if(driveRoad(m))f.points-=GAME.drive}
-  }
-  if(f.hand.length&&clock>(f.wait||0)&&Math.random()<(f.hand.length>3?.6:.22)){
-    const n=Math.random()*f.hand.length|0;if(clock>(f.shown||0)&&PLOTS[f.hand[n]].play(m)){const id=f.hand.splice(n,1)[0];f.wait=clock+DAY*.25;reveal(id)}
-  }
+  const f=m.foe,towns=big_();if(!towns.length||!m.ward||clock<f.next||!handFree('city'))return;f.next=clock+rnd(5,9);if(MIND.on.city)review(m,'city');let sieged=false;
+  moves(m,'city',[
+    ()=>MIND.on.city&&parry(m),
+    ()=>mendLine(m),
+    // Trees from seed bombs come first while the city is set on fighting them.
+    ...[cityRush,heartWar,comeFight,besiege].map(go=>()=>{if(!sieged)sieged=!!go(m)&&!(MIND.on.city&&f.points>MIND.purse)}),
+    ()=>{sieged=siloTurn(m,sieged)&&!(MIND.on.city&&f.points>MIND.purse)||sieged},
+    ()=>{if(!sieged)roadToOre(m)},
+    ()=>{if(!sieged&&clock>f.steer&&f.points>=GAME.steer){f.points-=GAME.steer;f.steer=clock+DAY*rnd(.4,.6);const near=nearestCity(m);steerCity(m,Math.random()<.5?near:towns[Math.random()*towns.length|0])}},
+    ()=>{if(!sieged&&clock>f.drive&&f.points>=GAME.drive){f.drive=clock+DAY*rnd(.12,.25);if(driveRoad(m))f.points-=GAME.drive}},
+    ()=>{
+      if(!f.hand.length||clock<(planIs('city','rush')&&m.day<1?0:f.wait||0)||clock<(f.shown||0)||!MIND.on.city&&Math.random()>(f.hand.length>3?.6:.22))return;
+      const id=MIND.on.city?bestCard(f.hand,id=>useOfPlot(m,id),GAME.hand):pickOne(f.hand);if(id&&PLOTS[id].play(m)){f.hand.splice(f.hand.indexOf(id),1);f.wait=clock+DAY*.25;reveal(id)}
+    }]);
 }
 function lightning(m){
   const c=nearestCity(m);if(!c)return false;let n=0;
@@ -9234,8 +9240,9 @@ function siloSpot(x,y){
 }
 function siloNo(x,y){const p=siloSpot(mod(x),y);if(typeof p==='string')return p;return match&&funds()<SILO.price?'A silo costs '+SILO.price+' points':''}
 function buildSilo(m,x,y){
+  if(!mayMove())return false;
   if(siloNo(x,y))return false;const p=siloSpot(mod(x),y),c=nearestTo(p.x,p.y);if(!c)return false;
-  spend(m,SILO.price);for(const id of p.homes)if(blds[id])raze(id,Math.floor(p.x),Math.floor(p.y));raiseSilo(p,c);return true;
+  spend(m,SILO.price);for(const id of p.homes)if(blds[id])raze(id,Math.floor(p.x),Math.floor(p.y));raiseSilo(p,c);return moved_();
 }
 // Puts a silo up at a spot from padAt, for city c, with no price and no questions asked. Returns it.
 function raiseSilo(p,c){
@@ -9256,7 +9263,7 @@ function upgradeNo(q){
 }
 // A missile that is still loading gets ready sooner by as much as the upgrade is faster.
 function upgradeSilo(m,q){
-  if(upgradeNo(q))return false;const was=siloLoad(q);spend(m,upgradePrice(q));q.level=(q.level||0)+1;if(q.load>clock)q.load=clock+(q.load-clock)*siloLoad(q)/was;repaint(q);return true;
+  if(!mayMove()||upgradeNo(q))return false;moved_();const was=siloLoad(q);spend(m,upgradePrice(q));q.level=(q.level||0)+1;if(q.load>clock)q.load=clock+(q.load-clock)*siloLoad(q)/was;repaint(q);return true;
 }
 const siloHits=q=>Math.ceil(SILO.hits/lift(q,'hit'));
 // How many direct hits a giant tree takes, and how much of it is left, from 1 down to 0. q.wounds counts the hits so far, and they don't heal. The mother tree
@@ -9317,7 +9324,7 @@ function missileNo(x,y,q){
   return m&&funds()<SILO.shot?'A missile costs '+SILO.shot+' points':'';
 }
 function fireMissile(m,q,x,y){
-  if(missileNo(x,y,q))return false;q=q||siloFor(x,y,true);spend(m,SILO.shot);q.load=clock+siloLoad(q);q.ready=false;q.fired++;repaint(q);
+  if(!mayMove()||missileNo(x,y,q))return false;moved_();q=q||siloFor(x,y,true);spend(m,SILO.shot);q.load=clock+siloLoad(q);q.ready=false;q.fired++;repaint(q);
   const far=gap(q,mod(x),y)/siloRange(q);flights.push({from:[q.x,q.y],x:mod(x),y,t0:performance.now(),fly:SILO.fly[0]+(SILO.fly[1]-SILO.fly[0])*far,salt:Math.random()*999|0,hit:0,level:adrift(q)?0:q.level});return true;
 }
 // Lands the missiles, and shows a new one in each silo that has loaded. Missiles fly in real time, like seed bombs.
@@ -9360,8 +9367,8 @@ function strikeAt(x,y,by){
 const menaces=(m,q)=>!!m.mother&&!m.mother.dead&&q.kind===PAD&&canHit(q,m.mother.x,m.mother.y);
 function siloTarget(m,q){
   let best=null;const near=(x,y)=>canHit(q,x,y),add=(v,x,y,kind)=>{if((!best||v>best[0])&&near(x,y)){v-=Math.min(3,ownHarm(mod(x),y,siloBlast(q))*HAVOC.shy);if(!best||v>best[0])best=[v,mod(x),y,kind]}};
-  for(const p of pods)if(!p.mother&&!p.dead)add(6+(p.wounds||0),p.x,p.y,'seed bomb tree');
-  if(m.mother&&!m.mother.dead&&!wardSafe('nature')&&m.day>=WARD.heart)add(9,m.mother.x,m.mother.y,'mother tree');
+  for(const p of pods)if(!p.mother&&!p.dead)add(6+(p.wounds||0)+(MIND.on.city&&hqOf()&&gap(p,hqOf().x,hqOf().y)<=spanOf(p,GAME.range)?2:0),p.x,p.y,'seed bomb tree');
+  if(m.mother&&!m.mother.dead&&!wardSafe('nature')&&m.day>=strikeDay('city'))add(9,m.mother.x,m.mother.y,'mother tree');
   const live=creepers.filter(v=>!v.pod.dead&&v.X.length>8);
   for(let n=0;n<60&&live.length;n++){
     const v=live[Math.random()*live.length|0],o=2+Math.random()*(v.X.length-3)|0,x=v.X[o],y=v.Y[o];if(!near(x,y))continue;
@@ -9381,6 +9388,7 @@ function siloTurn(m,busy_=false){
     if(!loaded(q))continue;const t=siloTarget(m,q),first=t&&(t[3]==='seed bomb tree'||t[3]==='attacking tendril');if(t&&!first&&keep_&&keep_===q)continue;if(!t||!first&&(m.warring||f.points<SILO.shot+(busy_?GAME.siege:GAME.drive)))continue; // Its roads come before tendrils.
     if(fireMissile(m,q,t[1],t[2])){f.shoot=clock+DAY*(first?.1:t[3]==='mother tree'?rnd(.3,.45):rnd(.18,.35));say('The city has fired a missile at your '+t[3],4000)}break;
   }
+  if(!handFree('city'))return false;
   if(!busy_&&list.length&&clock>(f.lift||0)){
     const q=list.filter(q=>upgradePrice(q)&&!adrift(q)).sort((a,b)=>b.fired-a.fired||a.id-b.id)[0];
     if(q&&f.points>=upgradePrice(q)+SILO.shot+GAME.drive&&upgradeSilo(m,q)){f.lift=clock+DAY*rnd(.6,1.1);say('The city has upgraded a missile silo. It reaches further and loads faster',6000);return false}
@@ -9405,7 +9413,7 @@ function siloTurn(m,busy_=false){
 // THE NUMBERS TO TUNE.
 const WARD={
   most:3,grace:4, // The most shields, and the last day on which both hearts are at full strength without any.
-  fall:25,back:45,open:120, // Seconds between shields when several are lost at once, seconds until one comes back, and the least that takes after the last one is lost.
+  fall:12,back:90,open:180, // Seconds between shields when several are lost at once, seconds until one comes back, and the least that takes after the last one is lost.
   reach:[350,450,550,650],load:[2,1.5,1.25,1], // With 0, 1, 2 and 3 shields: how far a seed bomb flies from the mother tree, and how many times longer the silos of the headquarters' city load.
   wide:20, // How far round the centre of the first city nothing can be broken up while it has a shield, in tiles.
   breath:14,march:5,heart:6, // For the game when it plays: the seconds it waits after the last shield is gone, the first day it moves up to the other side's heart, and the first day it strikes there. People can at any time.
@@ -9499,12 +9507,13 @@ const wardLoss=l=>Math.min(WARD.most+1,joinedCities())-Math.min(WARD.most+1,join
 const fewTrees=m=>m.day>0&&pods.filter(q=>!q.mother&&!q.dead&&!q.sick).length<WARD.most;
 // Nature, played by the game: with the last shield gone it strikes the headquarters with whatever gets there. True if it did, or is saving up for it.
 function heartBlow(m,f){
-  const q=hqOf();if(!q||m.day<WARD.heart||wardSafe('city')||clock<(m.ward.city.none||0)+WARD.breath)return false;
+  const q=hqOf();if(!q||m.day<strikeDay('nature')||wardSafe('city')||clock<(m.ward.city.none||0)+WARD.breath)return false;
   const far=!inRange(q.x,q.y)||gap(m.mother,q.x,q.y)<GAME.keep;
-  if(!far&&!f.bomb&&!bomb&&(m.gift||m.points>=bombPrice())){
+  const wait_=MIND.on.nature&&!far?bombPrice()+GAME.bomb*Math.min(2,guards(q.x,q.y).length):bombPrice();if(MIND.on.nature&&!far&&m.points<wait_&&m.points>wait_*.45&&!creepers.some(v=>v.victim&&v.victim.site===q)&&rootNear(q.x,q.y)[4]>=330)return true; // One missile stops one seed, so it saves up for one more than the silos have ready.
+  if(!far&&!f.bomb&&!bomb&&(m.gift||m.points>=bombPrice())&&m.points>=(m.gift?wait_-GAME.bomb:wait_)*(clock<(f.volley||0)?0:1)&&(clock>=(f.volley||0)||m.points>=bombPrice())){f.volley=clock+25;
     m.points-=bombPrice();if(m.gift)m.gift=false;else m.half=false;f.bomb={x:mod(q.x+rnd(-9,9)),y:q.y+rnd(-9,9),at:clock+6};f.lob=clock+DAY*rnd(.3,.6);say('Nature is throwing a seed bomb at your headquarters!',7000);return true;
   }
-  if(!creepers.some(v=>v.victim&&v.victim.site===q)){
+  if(creepers.filter(v=>v.victim&&v.victim.site===q).length<(MIND.on.nature?MIND.prongs:1)){
     const o={site:q},r=rootNear(q.x,q.y),price=Math.max(GAME.least,Math.ceil(r[4]*GAME.tendril))+victimPrice(o);
     if(r[4]<330&&price<=m.points&&(far||m.points<bombPrice()*.6)&&pushVine(m,q.x,q.y,r,price,o)){say('Nature has sent a tendril at your headquarters. Cut it or burn it before it gets there',7000);return true}
   }
@@ -9516,7 +9525,7 @@ function keyTie(m,list){
   const under=(w,v,n)=>{for(let o=w,k=0;o&&k<9;k++){if(o===v)return true;if(o.on===v)return o.at>=n;o=o.on}return false};
   for(const v of m.ties||[]){
     if(!creepers.includes(v))continue;
-    for(let t=0;t<5;t++){
+    for(let t=0;t<(MIND.on.city?16:5);t++){
       const n=2+Math.random()*(v.X.length-3)|0,x=mod(v.X[n]),y=v.Y[n];if(n>=v.X.length||gap(m.mother,x,y)<SILO.root+6)continue;const q=ready.find(q=>canHit(q,x,y));if(!q)continue;
       const loss=all-Math.min(WARD.most+2,joinedTrees(new Set((m.ties||[]).filter(w=>under(w,v,n)))))+Math.random()*.2;if(loss>=.99&&loss>most){most=loss;best=[q,x,y,loss]}
     }
@@ -9525,9 +9534,9 @@ function keyTie(m,list){
 }
 // It moves up until a missile reaches the mother tree, saves up, cuts her lines in one go, and brings her down. True while its points are meant for that.
 function heartWar(m){
-  const f=m.foe,mum=m.mother;m.warring=false;if(!mum||mum.dead||m.day<WARD.march)return false;
+  const f=m.foe,mum=m.mother;m.warring=false;if(!mum||mum.dead||m.day<marchDay())return false;
   const list=silosOf().filter(q=>!q.left&&menaces(m,q)).sort((a,b)=>(b.level||0)-(a.level||0));if(!list.length)return moveUp(m);
-  if(m.day<WARD.heart)return false;
+  if(m.day<strikeDay('city'))return false;
   if(!wardSafe('nature')){
     if(clock<(m.ward.nature.none||0)+WARD.breath)return true;let n=0;
     for(const q of list)if(loaded(q)&&f.points>=SILO.shot&&fireMissile(m,q,mum.x,mum.y))n++;
@@ -9539,7 +9548,7 @@ function heartWar(m){
     const up=list.find(q=>(q.level||0)<2&&upgradePrice(q)&&!adrift(q)&&clock-q.since>DAY*.15);if(up&&f.points>=need*.6+upgradePrice(up)&&upgradeSilo(m,up)){say('The city has upgraded a silo that reaches your mother tree',6000);return m.warring=true}
     if(f.points<need*.8)return m.warring=true;
   }
-  const t=keyTie(m,list);if(t&&f.points>=SILO.shot&&fireMissile(m,t[0],t[1],t[2])){f.push_=clock+75;say('The city is firing at the tendrils that shield your mother tree',6000)}
+  const t=keyTie(m,MIND.on.city?silosOf().filter(q=>!q.left):list);if(t&&f.points>=SILO.shot&&fireMissile(m,t[0],t[1],t[2])){f.push_=clock+75;say('The city is firing at the tendrils that shield your mother tree',6000)}
   return m.warring=true;
 }
 // more: only a second silo beside the first.
@@ -9547,10 +9556,12 @@ function moveUp(m,more){
   const f=m.foe,mum=m.mother,far=o=>gap(o,mum.x,mum.y);if(clock<(f.up||0))return false;
   const up=silosOf().filter(o=>!o.left&&!adrift(o)&&upgradePrice(o)&&far(o)<=SILO.range*SILO.up.range[SILO.up.range.length-1]).sort((a,b)=>far(a)-far(b))[0];
   if(up&&!more){if(upgradeSilo(m,up)){f.up=clock+DAY*.08;say('The city has upgraded a missile silo to get closer to your mother tree',6000)}return true}
-  const near=[];for(const c of big_())for(const p of c.roads)if(far(PT(p))<SILO.range*.94&&alive_(p[0],p[1])&&lushAt(mod(p[0]),p[1])<=.35)near.push(p);
-  for(let n=0;n<10&&near.length;n++){const[a,b]=near[Math.random()*near.length|0],p=siloSpot(mod(a),b);if(typeof p==='string'||far(p)>SILO.range||far(p)<SILO.near)continue;if(f.points<SILO.price)return true;
-    if(buildSilo(m,mod(a),b)){f.up=clock+DAY*.1;say('The city has built a missile silo that can reach your mother tree! Cut its road or destroy it',7000);return true}}
-  if(more||f.gangs.length)return false;const r=streetNear(mum.x,mum.y);if(!r)return false;f.up=clock+rnd(6,12);
+  let span=SILO.range;if(MIND.on.city){if(f.points<SILO.price+SILO.shot&&!more)return true;let left=f.points-SILO.price-SILO.shot;for(let k=0;k<SILO.up.price.length&&left>=SILO.up.price[k];k++){left-=SILO.up.price[k];span=SILO.range*SILO.up.range[k+1]}}
+  const near=[];for(const c of big_())for(const p of c.roads)if(far(PT(p))<span*.94&&(!MIND.on.city||far(PT(p))>span*.6)&&alive_(p[0],p[1])&&lushAt(mod(p[0]),p[1])<=.35)near.push(p);
+  for(let n=0;n<10&&near.length&&silosOf().filter(q=>!q.left).length<SILO.most;n++){const[a,b]=near[Math.random()*near.length|0],p=siloSpot(mod(a),b);if(typeof p==='string'||far(p)>span||far(p)<SILO.near)continue;if(f.points<SILO.price)return true;
+    if(buildSilo(m,mod(a),b)){f.up=clock+(MIND.on.city?6:DAY*.1);say(far(p)>SILO.range?'The city has built a missile silo on the way to your mother tree':'The city has built a missile silo that can reach your mother tree! Cut its road or destroy it',7000);return true}}
+  if(more||f.gangs.length)return false;const r=streetNear(mum.x,mum.y);if(!r||MIND.on.city&&r[2]>420&&big_().length<GAME.towns)return false; // Explorers get there sooner than a long road.
+  f.up=clock+rnd(6,12);
   for(let n=0;n<6;n++){const D=Math.min(Math.max(20,r[2]-SILO.range*.75),rnd(90,190)),h=Math.atan2(mum.y-r[1],nearest(mum.x,r[0])-r[0])+(n?rnd(-.35,.35)*n:0),pl=planRoad(mod(r[0]+Math.cos(h)*D),Math.max(50,Math.min(NY-50,r[1]+Math.sin(h)*D)));
     if(pl.no||pl.link)continue;if(pl.price>f.points)return f.points>25;spend(m,pl.price);f.gangs.push({pts:pl.pts,n:1,due:0});f.up=clock+DAY*rnd(.12,.25);if(clock>(m.upSaid||0)){m.upSaid=clock+DAY;say('The city is building a road towards your mother tree',7000)}return false}
   return false;
@@ -9560,6 +9571,223 @@ function wardMend(m){
   const now=joinedCities();let best=null,most=0;
   for(const l of m.broken||[]){l.brokeAt=l.brokeAt||clock;if(clock<l.brokeAt+DAY*.12)continue;const g_=l.gap;l.gap=null;const n=joinedCities()-now;l.gap=g_;if(n>most){most=n;best=l}}
   return best;
+}
+// ---- How the computer thinks ----
+// Both computer players look at what threatens them first, follow a plan, and change it when it isn't working. A card is played when there is a use for it.
+// Nature: 'grow' gathers trees for its shields, 'strangle' goes for the highways that shield the headquarters, 'rush' heads straight for the headquarters.
+// The city: 'spread' founds cities for its shields, 'siege' moves up to the mother tree, 'rush' settles next to her at once and fires before she has a shield.
+// on: turned off for one side, that side plays as it used to. For tests only.
+const MIND={on:{nature:true,city:true},
+  taps:4,act:[3,5], // THE NUMBER FOR DIFFICULTY: the most taps a second a computer player makes, in real time, whatever the speed of the game. act: how many taps one action takes: choose, aim, send, and now and then a second look.
+  notice:.75,see:480, // How likely nature is to notice explorers that head for the mother tree, and from how far away she sees them, in tiles.
+  close:335, // A city this near to the mother tree is a threat.
+  review:.25, // Days between two looks at the plan.
+  first:{nature:{grow:.5,strangle:.3,rush:.2},city:{spread:.4,siege:.25,rush:.35}}, // How often a game begins with each plan.
+  camp:{rush:[198,226],siege:[225,320]}, // How far from the mother tree the city settles in a rush, and in a siege, where the silos get their upgrades first.
+  tired:2, // Days without getting anywhere before a side tries something else.
+  mercy:[5,7], // The first day nature aims a seed bomb at the centre of a city: while it goes for the highways, and otherwise.
+  joins:[115,300], // How far from another city its explorers settle otherwise: near enough to be linked soon.
+  purse:300, // With more points than this the city no longer saves for one thing only, but sees to everything else as well.
+  prongs:3, // How many tendrils go for the highways at once.
+  play:2}; // How useful a card has to be. With a full hand the best one is played anyway.
+// ---- One hand each ----
+// A computer player does one thing at a time, like a person with one finger: send a tendril, fire a missile, play a card, pay for a road. Then it needs the
+// time for the taps of the next one, in real seconds: see MIND.taps. While it paints, or aims a seed bomb, its hand is full. playing: whose move is being worked out right now, or null.
+let playing=null;
+const handsOf=m=>m.hands||(m.hands={city:0,nature:0});
+const handFree=side=>{const m=match,f=side==='city'?m.foe:m.sap;return performance.now()>=handsOf(m)[side]&&!(side==='city'?f.torch:f.stroke||f.bomb)};
+const useHand=side=>{handsOf(match)[side]=performance.now()+rnd(...MIND.act)/MIND.taps*1000};
+// For what a person can do as well: may it be done now? People always may.
+const mayMove=()=>!playing||handFree(playing);
+const moved_=()=>{if(playing)useHand(playing);return true};
+// Everything that changes when a side does something.
+const tally=(m,side)=>side==='city'?[m.foe.points,m.foe.free,m.foe.hand.length,m.explorers.length,m.burners.length,m.foe.gangs.length,!!m.foe.torch,flights.length].join():[m.points,m.free,m.hand.length,m.gift,!!m.sap.stroke,!!m.sap.bomb,creepers.length].join();
+// Goes through a list of things to do until one of them is done, or one says that the points are being saved. Each gives true to stop there.
+function moves(m,side,list){
+  playing=side;try{for(const go of list){const was=tally(m,side),stop=go(),done=tally(m,side)!==was;if(done)useHand(side);if(done||stop===true||!handFree(side))return}}finally{playing=null}
+}
+// Is the city sending its explorers towards the mother tree?
+const campRing=m=>{const a=mindOf(m,'city').short||0,c=MIND.camp[planIs('city','rush')?'rush':'siege'];return a>c[0]?[a,a+90]:c};
+const goesOut=m=>(planIs('city','rush')||planIs('city','siege'))&&!campOf(m)&&!big_().some(c=>gap(c,m.mother.x,m.mother.y)<campRing(m)[1]+20);
+const mindOf=(m,side)=>{const a=m.mind||(m.mind={});if(!a[side]){let r=Math.random(),plan='';for(const[k,v]of Object.entries(MIND.first[side]))if(!plan&&(r-=v)<=0)plan=k;a[side]={plan:plan||Object.keys(MIND.first[side])[0],at:clock,best:-1e9,won:clock,next:clock+DAY*.3,tries:0,log:[]};a[side].log.push([m.day,a[side].plan])}return a[side]};
+function turnTo(m,side,plan){const a=mindOf(m,side);if(a.plan===plan)return;a.plan=plan;a.at=a.won=clock;a.best=-1e9;a.log.push([m.day,plan])}
+const planIs=(side,plan)=>!!match&&MIND.on[side]&&mindOf(match,side).plan===plan;
+const goodTrees=()=>pods.filter(q=>!q.mother&&!q.dead&&!q.sick);
+const campOf=m=>big_().filter(c=>gap(c,m.mother.x,m.mother.y)<MIND.close).sort((a,b)=>gap(a,m.mother.x,m.mother.y)-gap(b,m.mother.x,m.mother.y))[0]||null;
+// The days before which the computer leaves the other side's heart alone.
+const marchDay=()=>MIND.on.city?planIs('city','rush')?0:planIs('city','siege')?2:4:WARD.march;
+const strikeDay=side=>MIND.on[side]?0:side==='nature'?WARD.heart:WARD.heart;
+// How far a side has got with what it is after. When this hasn't risen for a while, the plan isn't working.
+function gains(m,side){
+  if(side==='city'){const M=m.mother;return(M.wounds||0)*4-wardUp('nature')*1.5+(silosOf().some(q=>!q.left&&menaces(m,q))?4:campOf(m)?2.5:-Math.min(900,Math.min(...big_().map(c=>gap(c,M.x,M.y))))/300)+Math.min(4,big_().length)*.5}
+  const h=hqOf();return-wardUp('city')*1.5-big_().length*.7+(h&&inRange(h.x,h.y)?3:0)+Math.min(4,goodTrees().length)*.5;
+}
+function review(m,side){
+  const a=mindOf(m,side);if(clock<a.next)return;a.next=clock+DAY*MIND.review;
+  const v=gains(m,side);if(v>a.best+.4){a.best=v;a.won=clock}const stuck=clock-a.won>DAY*MIND.tired;
+  if(side==='nature'){
+    const n=goodTrees().length,h=hqOf();if(!h)return;if(pods.some(q=>q.sick&&q.wet))a.foul=true; // A tree in the water has been poisoned once: that is enough.
+    if(a.plan==='rush'){if(wardUp('city')>1&&!inRange(h.x,h.y)||clock>a.at+DAY*4)turnTo(m,side,n<2?'grow':'strangle')}
+    else if(n<2)turnTo(m,side,'grow');else if(a.plan==='strangle'&&stuck)turnTo(m,side,Math.random()<.5?'rush':'grow');else if(a.plan==='grow'&&(n>=WARD.most||wardUp('nature')>1))turnTo(m,side,'strangle');
+  }else{
+    const n=big_().length,on=m.explorers.some(e=>gap(m.mother,e.X,e.Y)<MIND.close);
+    if(a.plan==='rush'){if(!campOf(m)&&!on&&(a.tries>1||!m.foe.hand.includes('explorer')&&a.tries)||wardUp('nature')>1||m.day>3&&!campOf(m)&&!on||clock>a.at+DAY*5)turnTo(m,side,n<3?'spread':'siege')}
+    else if(n<3)turnTo(m,side,'spread');else if(a.plan==='siege'&&stuck&&n<GAME.towns)turnTo(m,side,'spread');else if(a.plan==='spread'&&(joinedCities()>1||n>=4)&&clock-a.at>DAY*.5)turnTo(m,side,'siege');
+  }
+}
+// ---- Nature's answers ----
+// Explorers on their way to the mother tree: [party, distance]. She can tell where they are heading, not where they mean to stop.
+function comers(m){
+  const M=m.mother,list=[];for(const e of m.explorers){
+    const d=gap(M,e.x,e.y);if(d>MIND.see)continue;const h=Math.atan2(e.Y-e.y,nearest(e.X,e.x)-e.x),u=nearest(M.x,e.x)-e.x,v=M.y-e.y,along=u*Math.cos(h)+v*Math.sin(h),past=Math.abs(u*Math.sin(h)-v*Math.cos(h));
+    if(along<0||past>MIND.close*.8)continue;if(e.seen===undefined)e.seen=Math.random()<MIND.notice;if(e.seen)list.push([e,d,h]);
+  }
+  return list.sort((a,b)=>a[1]-b[1]);
+}
+// True if it did something, or is saving up for it.
+function wildGuard(m,f){
+  const M=m.mother;
+  // A wall of trees across the way of explorers, far enough ahead to be thick when they get there.
+  if(!f.stroke&&m.points+m.free>7)for(const[e,,h]of comers(m)){
+    if(e.walls>2)continue;const left=Math.hypot(nearest(e.X,e.x)-e.x,e.Y-e.y);
+    for(let d=34;d<96&&d<left-6;d+=6){const x=mod(e.x+Math.cos(h)*d),y=e.y+Math.sin(h)*d;if(y<60||y>NY-60||[-8,0,8].some(o=>tile(Math.floor(x+Math.cos(h)*o),Math.floor(y+Math.sin(h)*o)))||barred(x,y))continue;
+      f.stroke={x,y,r:13,till:clock+6};e.walls=(e.walls||0)+1;if(!e.told){e.told=true;say('Nature is growing a wall of trees across the way of your explorers',6000)}return true}
+  }
+  // A silo that can hit her, and then the city it belongs to.
+  const list=silosOf().filter(q=>!q.left&&menaces(m,q)).sort((a,b)=>gap(M,a.x,a.y)-gap(M,b.x,b.y)),c=campOf(m);
+  if(list.length){
+    for(const q of list){
+      const o={site:q},at=spotOfVictim(o),r=rootNear(at.x,at.y),price=Math.max(GAME.least,Math.ceil(r[4]*GAME.tendril))+victimPrice(o);
+      if(creepers.some(v=>v.victim&&v.victim.site===q))continue;
+      if(r[4]<330&&price<=m.points){if(pushVine(m,at.x,at.y,r,price,o)){say('Nature has sent a tendril at the silo that threatens its mother tree. Cut it or burn it before it gets there',7000);return true}}
+      else if(r[4]<330)return true;
+    }
+    if(!f.stroke&&m.points>12){const q=list.find(q=>!barred(q.x,q.y));if(q){f.stroke={x:q.x,y:q.y,r:7,till:clock+8};return true}}
+  }
+  if(c&&c!==homeCity()&&!f.bomb&&!bomb&&inRange(c.x,c.y)&&gap(M,c.x,c.y)>GAME.keep){
+    const need=bombPrice()*(1+Math.min(1,guards(c.x,c.y).length));
+    if(m.gift&&!guarded(c.x,c.y)||m.points>=need){m.points-=bombPrice();if(m.gift)m.gift=false;else m.half=false;f.bomb={x:c.x,y:c.y,at:clock+5};f.lob=clock+DAY*.3;say('Nature is throwing a seed bomb at the city beside its mother tree!',7000);return true}
+    if(m.points>need*.6)return true;
+  }
+  return false;
+}
+// The best place for a tree on the way to the headquarters: from where a new tree reaches it, and out of reach of the missiles.
+function rushSpot(m){
+  const h=hqOf();if(!h)return null;let best=null,most=-1e9;const span=GAME.range[0];
+  for(const q of launchers())for(let n=0;n<26;n++){
+    const far=spanOf(q,GAME.range),a=Math.atan2(h.y-q.y,nearest(h.x,q.x)-q.x)+rnd(-1,1)*rnd(0,1),d=Math.min(far*rnd(.6,.99),1e9),x=mod(q.x+Math.cos(a)*d),y=q.y+Math.sin(a)*d;
+    if(y<110||y>NY-110||gap(m.mother,x,y)<GAME.keep||pods.some(o=>gap(o,x,y)<130)||big_().some(o=>gap(o,x,y)<62)||tile(x|0,y|0)>1||firedOn(x,y))continue;
+    const D=gap(h,x,y),v=-Math.max(0,D-(GAME.range[0]+GAME.grow.more[TOPLEVEL]-12))/60-Math.max(0,D-span*.97)/400+Math.random()*.2;if(v>most){most=v;best=[x,y,false]}
+  }
+  return best;
+}
+// A place for a tree that only has to stand and hold a shield: out of the way of cities, crews and missiles, and close to the mother tree. Water pays better.
+function homeSpot(m){
+  let best=null,most=-1e9;for(const q of launchers())for(let n=0;n<22;n++){
+    const d=rnd(135,spanOf(q,GAME.range)*.98),h=Math.random()*6.283,x=mod(q.x+Math.cos(h)*d),y=q.y+Math.sin(h)*d;if(y<110||y>NY-110||gap(m.mother,x,y)<GAME.keep+10||pods.some(o=>gap(o,x,y)<140))continue;
+    const wet=tile(x|0,y|0)>1;if(wet&&(!nourished(x,y)||wetTrees().length||mindOf(m,'nature').foul)||firedOn(x,y))continue;const c=Math.min(...big_().map(o=>gap(o,x,y)-o.r));if(c<200)continue;
+    const v=Math.min(1,(c-200)/260)*2-Math.max(0,gap(m.mother,x,y)-200)/260+(wet?.5:0)+Math.random()*.3;if(v>most){most=v;best=[x,y,false,wet]}
+  }
+  return best;
+}
+const seedSpot=m=>pushOn(m)&&rushSpot(m)||MIND.on.nature&&!planIs('nature','rush')&&goodTrees().length<WARD.most&&homeSpot(m)||bombSpot(m);
+// Trees that reach the headquarters now, or will when they are full-grown.
+const outposts=h=>goodTrees().filter(q=>gap(q,h.x,h.y)<=GAME.range[0]+GAME.grow.more[TOPLEVEL]-8);
+// Seeds go forward while the headquarters is out of reach and her own shields hold.
+const pushOn=m=>{const h=hqOf();return!!h&&(planIs('nature','rush')||planIs('nature','strangle')&&goodTrees().length>1&&wardUp('nature')>1)&&outposts(h).length<2&&!outposts(h).some(q=>gap(q,h.x,h.y)<=Math.max(320,spanOf(q,GAME.range)))};
+const mercyDay=()=>MIND.on.nature?MIND.mercy[planIs('nature','strangle')?0:1]:WILD.mercy;
+// What it takes to bring the headquarters down once its shields are gone, or null while nothing gets there.
+function finisher(m){
+  const h=hqOf();if(!h)return null;const seed=inRange(h.x,h.y)&&gap(m.mother,h.x,h.y)>=GAME.keep?bombPrice()*(1+silosOf().filter(q=>!q.left&&!ofHome(q)&&gap(q,h.x,h.y)<=SILO.shield).length):1e9,r=rootNear(h.x,h.y),vine_=r[4]<330?Math.ceil(r[4]*GAME.tendril)+GRIP.extra.hq:1e9,least=Math.min(seed,vine_);
+  return least<1e9?least:null;
+}
+// The last shields are worth cutting only when the blow can follow at once: with them gone the city has a few minutes to mend.
+const tooSoon=(m,o,price)=>{if(!MIND.on.nature||m.day<2)return false;const up=wardUp('city');if(!up||joinedCities(o)>0)return false;const f=finisher(m);return f===null||m.points-price<f*.75};
+// One tendril at a highway is easily burnt, so in 'strangle' she saves up and sends several at once, at different highways or at two places on the same one.
+// True if she did, or while she is saving up for it.
+function storm(m,f){
+  if(!planIs('nature','strangle')||clock<(f.storm||0)||!wardUp('city')||goodTrees().length<2)return false;
+  if(finisher(m)===null&&outposts(hqOf()||m).length<1){f.lob=Math.min(f.lob,clock);return m.points<bombPrice()&&!m.gift} // First a tree from where the headquarters can be reached.
+  const shots=[];for(const l of m.roads_||[])for(let two=0;two<2;two++){let best=null;
+    for(let n=0;n<9;n++){const p=l.pts,[x,y]=p[p.length*(two?rnd(.5,.88):rnd(.12,.5))|0];if(warded(x,y)||y<60||y>NY-60)continue;const r=rootNear(mod(x),y);if(r[4]>330)continue;const price=Math.max(GAME.least,Math.ceil((r[4]+LINE.bite.past)*GAME.tendril));if(!best||price<best.price)best={l,x,y,r,price}}
+    if(best)shots.push(Object.assign(best,{rank:best.price-60*wardLoss(l)+two*25+(attackers().some(v=>v.atLink&&v.link===l)?200:0)}))}
+  if(!shots.length)return false;shots.sort((a,b)=>a.rank-b.rank);const go=[];let sum=0;for(const o of shots){if(go.length>=MIND.prongs)break;go.push(o);sum+=o.price}
+  if(!f.stormAt)f.stormAt=clock;const late=clock>f.stormAt+DAY*1.1;if(m.points<sum&&!late)return true;
+  f.stormAt=0;f.storm=clock+DAY*rnd(.3,.5);f.queue=go.map(o=>[o.l,o.x,o.y]);
+  say(go.length>1?'Nature is sending tendrils at the highways between your cities. Burn them or cut them':'Nature has sent a tendril at the highway between your cities. Cut it or burn it before it gets there',8000);return nextProng(m,f);
+}
+// Sends the next tendril of the attack, one for each turn of its hand.
+function nextProng(m,f){
+  while(f.queue&&f.queue.length){
+    const[l,x,y]=f.queue.shift(),r=rootNear(mod(x),y),price=Math.max(GAME.least,Math.ceil((r[4]+LINE.bite.past)*GAME.tendril));if(price>m.points||r[4]>330||!(m.links||[]).includes(l))continue;
+    const h=Math.atan2(y-r[3],nearest(x,r[2])-r[2]);if(pushVine(m,mod(x+Math.cos(h)*LINE.bite.past),Math.max(50,Math.min(NY-50,y+Math.sin(h)*LINE.bite.past)),r,price)){creepers[creepers.length-1].link=l;if(f.queue.length)f.next=clock+1;return true}
+  }
+  return false;
+}
+// Plays a card if there is a use for one. True if it did.
+function playHand(m,f){
+  if(!m.hand.length||clock<f.card||clock<(m.foe.shown||0))return false;const id=bestCard(m.hand,id=>useOfWild(m,id),GAME.hand);if(!id||!playWild(m,id))return false;
+  m.hand.splice(m.hand.indexOf(id),1);f.card=clock+DAY*rnd(.12,.25);reveal(id,true);return true;
+}
+function useOfWild(m,id){
+  const f=m.sap,since=((spins(m)-.25)%1+1)%1,out=attackers().length;
+  if(id==='gift')return m.gift?-1:9;
+  if(id==='ripe')return m.half||m.gift?-1:m.points>=bombPrice()*.4?3:.5;
+  if(id==='surge')return since>.6?-1:out*1.1+(m.ties||[]).filter(v=>v.line&&!v.tied).length*.8;
+  if(id==='seeds')return f.stroke?3:m.points<25?1.5:.8;
+  if(id==='thicket')return planIs('nature','strangle')?2.4:campOf(m)?2.6:1.2;
+  return m.hand.length>3?2.1:1; // Dry lightning.
+}
+// ---- The city's choices ----
+function useOfPlot(m,id){
+  const n=big_().length+m.explorers.length,cards=m.foe.hand;
+  if(id==='explorer')return n>=GAME.towns?-1:goesOut(m)?6:n<=WARD.most?5:2;
+  if(id==='burn')return attackers().length?3.2:big_().some(c=>pods.some(q=>!q.dead&&gap(q,c.x,c.y)<c.r+200)||lushAt(mod(c.x+c.r|0),c.y|0)>.5)?2.3:1;
+  if(id==='spill')return wetTrees().length?3:-1;
+  return m.weather.city<1?-1:m.weather.city>1?3:2; // A building boom counts most in building weather, and is wasted in a cold snap.
+}
+// The most useful card in a hand, or null.
+function bestCard(hand,use,full){let best=null,most=-.5;for(const id of new Set(hand)){const v=use(id);if(v>most){most=v;best=id}}return best&&(most>=MIND.play||hand.length>=full)?best:null}
+// The worst thing nature has on its way: how much it would hurt, from 0 up.
+function sting(v){
+  const o=v.victim;let n=v.atLink?3:.6;if(o&&o.site){const q=o.site;n=q.kind===HQ.kind?wardSafe('city')?1:9:q.kind===PAD?menaces(match,q)?6:3.5:1.6}else if(o&&o.city)n=wardedThing(o)?1:o.city===homeCity()?7:5;
+  return n+(v.grip?2:0);
+}
+// The city answers an attacking tendril: with fire across its way if a road is near enough, otherwise with a missile. True if it did something, or is saving up for it.
+function parry(m){
+  const f=m.foe,list=attackers().filter(v=>!(v.parried>clock)&&v.X.length>4).map(v=>[v,sting(v)]).sort((a,b)=>b[1]-a[1]);
+  for(const[v,n]of list){
+    if(v.dodge===undefined)v.dodge=Math.random()<MIND.notice?clock+rnd(4,12):clock+rnd(25,60);if(clock<v.dodge||n<1.5)continue; // It takes a moment to notice.
+    const L=v.X.length-1,far=v.victim?gap(spotOfVictim(v.victim),mod(v.X[L]),v.Y[L]):99;
+    if(!f.torch&&f.points>8)for(let k=v.grip?L-4:L;k>3&&k>L-60;k-=3){
+      const on=k===L?Math.min(12,far*.6):0,x=mod(v.X[k]+Math.cos(v.h)*on),y=v.Y[k]+Math.sin(v.h)*on;if(y<45||y>NY-45||noFire(x,y)||blazing(cellOf5(x,y))||!canBurn(cellOf5(x,y)))continue;
+      const h=on?v.h:Math.atan2(v.Y[k]-v.Y[k-3],nearest(v.X[k],v.X[k-3])-v.X[k-3]);f.torch={x,y,h:h+1.571,at:0,secs:1.8};v.parried=clock+14;if(clock>(m.scorched||0)){m.scorched=clock+45;say('The city is painting fire across the path of your tendril',5000)}return true;
+    }
+    let one=false;for(const q of silosOf()){if(q.left)continue;for(let k=L-(v.grip?3:6);k>2&&k>L-160;k-=6){const x=mod(v.X[k]),y=v.Y[k];if(!canHit(q,x,y)||ownHarm(x,y,siloBlast(q))>8)continue;one=true;
+      if(loaded(q)&&f.points>=SILO.shot&&fireMissile(m,q,x,y)){v.parried=clock+20;f.shoot=clock+DAY*.08;say('The city has fired a missile at your attacking tendril',4000);return true}break}}
+    if(one&&n>=3&&f.points<SILO.shot)return true;
+  }
+  return false;
+}
+// Explorers were lost here. The next ones stop short of that place, and a road goes on from there.
+function lostParty(m,e){const a=mindOf(m,'city'),d=gap(m.mother,e.x,e.y);if(gap(m.mother,e.X,e.Y)<d-20)a.short=Math.max(a.short||0,Math.min(560,d+30));a.lost=(a.lost||0)+1}
+// Where the computer's explorers settle: beside the mother tree in a rush, otherwise where a link is short and no tree is near.
+function settleSpot(m){
+  const from=big_(),M=m.mother,rush=goesOut(m),camp=campRing(m);let best=null,most=-1e9;if(!M)return null;
+  for(let n=0;n<(rush?500:220);n++){
+    let x,y,c;if(rush&&n<250){const a=Math.random()*6.283,d=rnd(...camp);x=mod(M.x+Math.cos(a)*d|0);y=M.y+Math.sin(a)*d|0;c=nearestTo(x,y)}
+    else if(rush){c=from[Math.random()*from.length|0];const a=Math.atan2(M.y-c.y,nearest(M.x,c.x)-c.x)+rnd(-.5,.5),d=rnd(.7,.99)*TOWN.settle[0];x=mod(c.x+Math.cos(a)*d|0);y=c.y+Math.sin(a)*d|0} // It is too far for one party, so the first town is a step on the way.
+    else{c=from[Math.random()*from.length|0];const a=Math.random()*6.283,d=rnd(...MIND.joins);x=mod(c.x+Math.cos(a)*d|0);y=c.y+Math.sin(a)*d|0}
+    if(!c||y<120||y>NY-120||tile(x,y)||held[y*NX+x]||lushAt(x,y)>.1||gap(m,x,y)<190||big_().some(o=>gap(o,x,y)<100))continue;
+    const d=gap(c,x,y);if(d>TOWN.settle[0])continue;let v=dryness(x,y,60)*1.5+Math.random()*.25;if(rush){const left=gap(M,x,y);v-=left<camp[1]+15&&left>=camp[0]-15?d/900-9:left<camp[0]?9:left/80}else{v-=d/700;for(const q of pods)if(!q.dead&&gap(q,x,y)<spanOf(q,GAME.range))v-=q.mother?.35:.5;for(const q of silosOf())if(gap(q,x,y)<SILO.range){v+=.3;break}}
+    if(v>most){most=v;best=[c,x,y]}
+  }
+  return best;
+}
+// A rush: settle, then keep every point for a silo and its missiles. True while the points are meant for that.
+function cityRush(m){
+  if(!planIs('city','rush'))return false;const f=m.foe;if(campOf(m))return heartWar(m)||f.points<SILO.price+SILO.shot;
+  return m.explorers.some(e=>gap(m.mother,e.X,e.Y)<MIND.close);
 }
 // ---- Supply lines ----
 // Cities are joined by road, and trees by tendrils. What has lost its supply line is weaker until it is joined up again:
@@ -9571,9 +9799,9 @@ function wardMend(m){
 // THE NUMBERS TO TUNE.
 const LINE={
   load:2,drip:2,vigour:.5,hurt:1.5, // How many times longer a cut-off silo loads and a cut-off tree takes to earn, how fast such a tree's tendrils grow, and how much more each missile hurts it.
-  pace:3.6,heal:30, // How fast a line of the trees grows, in tiles a second, and for how many seconds it waits after a cut.
+  pace:3.6,heal:60, // How fast a line of the trees grows, in tiles a second, and for how many seconds it waits after a cut.
   ripe:.25,again:[20,35], // How far grown a tree has to be before a line sets out to it, as a share, and the seconds before another is tried when one is lost.
-  join:40,mend:[.35,.5], // The least it costs to join up a city that is cut off, and the days before the computer's city sees to it, and between tries.
+  join:40,mend:[.55,.7], // The least it costs to join up a city that is cut off, and the days before the computer's city sees to it, and between tries.
   fire:{wide:1.5,secs:[70,100],most:520}, // The fire that a missile starts: how wide beside its blast, how many seconds it burns, and the most squares that can burn at once.
   bite:{secs:10,odds:.4,past:10}, // Seconds a pushed tendril takes to break through a linking highway, how often the game's own nature aims for one, and how far past it, in tiles.
   far:3,sign:7, // The lines show while the zoom is below the first of these, and the broken signs below the second.
@@ -9804,8 +10032,8 @@ function bite(v,x,y){
 const choked=l=>l.path.some((k,n)=>vine[k]&&!goodAt(l,n))&&attackers().some(v=>v.X.some((X,n)=>l.path.some((k,m)=>!goodAt(l,m)&&Math.abs(nearest(X,k%NX)-k%NX-.5)<2&&Math.abs(v.Y[n]-(k/NX|0)-.5)<2)));
 // For the game when it plays nature: a place just past a highway to push a tendril to, as [x, y, place to start from, price], or null.
 function linkShot(m){
-  const l=m.roads_||[];if(!l.length||Math.random()>(m.day>=WARD.grace?.75:LINE.bite.odds))return null;let best=null;
-  for(let n=0;n<12;n++){const o=l[Math.random()*l.length|0],p=o.pts,[x,y]=p[p.length*(.15+Math.random()*.7)|0],r=rootNear(mod(x),y),far=r[4]-90*wardLoss(o);if(warded(x,y))continue;if(!best||far<best[3])best=[mod(x),y,r,far]}
+  const l=m.roads_||[];if(!l.length||Math.random()>(planIs('nature','strangle')?.95:m.day>=WARD.grace?.75:LINE.bite.odds))return null;let best=null;
+  for(let n=0;n<12;n++){const o=l[Math.random()*l.length|0],p=o.pts,[x,y]=p[p.length*(.15+Math.random()*.7)|0],r=rootNear(mod(x),y),far=r[4]-90*wardLoss(o);if(warded(x,y)||tooSoon(m,o,far*GAME.tendril))continue;if(!best||far<best[3])best=[mod(x),y,r,far]}
   if(!best)return null;
   const[x,y,r]=best,h=Math.atan2(y-r[3],nearest(x,r[2])-r[2]),price=Math.max(GAME.least,Math.ceil((r[4]+LINE.bite.past)*GAME.tendril));if(r[4]>330||price>m.points-10)return null;
   return[mod(x+Math.cos(h)*LINE.bite.past),Math.max(50,Math.min(NY-50,y+Math.sin(h)*LINE.bite.past)),r,price];
@@ -10147,8 +10375,8 @@ const attackers=()=>match?creepers.filter(v=>(v.goal||v.grip)&&!v.line):[];
 // For the game when it plays nature: a target worth a tendril, as [x, y, place to start from, price, victim], or null.
 function wildVictim(m){
   let best=null,most=0;const look=(o,worth)=>{const at=spotOfVictim(o),r=rootNear(at.x,at.y),price=Math.max(GAME.least,Math.ceil(r[4]*GAME.tendril))+victimPrice(o);if(r[4]>330||price>m.points-10||creepers.some(v=>v.victim&&spotOfVictim(v.victim)===at))return;const w=worth+Math.random()-price/90;if(w>most){most=w;best=[at.x,at.y,r,price,o]}};
-  for(const q of sites)if(q&&!q.left&&(q.kind===PAD||q.kind===6||q.kind===HQ.kind&&m.day>=WILD.mercy&&!wardSafe('city')))look({site:q},q.kind===HQ.kind?2.4:menaces(m,q)?2.8:1.3);
-  if(m.day>=WILD.mercy)for(const c of big_())if(!c.wake&&!wardedThing({city:c}))look({city:c},2);return best;
+  for(const q of sites)if(q&&!q.left&&(q.kind===PAD||q.kind===6||q.kind===HQ.kind&&m.day>=strikeDay('nature')&&!wardSafe('city')))look({site:q},q.kind===HQ.kind?2.4:menaces(m,q)?2.8:1.3);
+  if(m.day>=mercyDay())for(const c of big_())if(!c.wake&&!wardedThing({city:c}))look({city:c},2);return best;
 }
 // ---- The roots that squeeze ----
 // They are painted into the map like the tendrils they belong to: the same thickness, light, leaves and glowing buds, at 8 pixels to a tile, so that they darken at
@@ -10424,7 +10652,7 @@ function blazes(m,dt){
 function torchTurn(m,dt){
   const f=m.foe,q=f.torch;
   if(q){q.at+=dt/q.secs;const w=Math.min(1,q.at)*2-1,keep=brush;brush=null;fireOut(q.x+Math.cos(q.h)*w*BLAZE.stroke[0],q.y+Math.sin(q.h)*w*BLAZE.stroke[0],BLAZE.stroke[1],dt);brush=keep;if(q.at>=1)f.torch=null;return}
-  if(clock<(f.torchAt||0)&&f.torchAt<clock+DAY)return;f.torchAt=clock+2;if(m.day<1||f.points<BLAZE.spare+6)return;
+  if(!handFree('city'))return;if(clock<(f.torchAt||0)&&f.torchAt<clock+DAY)return;f.torchAt=clock+2;if(m.day<1||f.points<BLAZE.spare+6)return;
   let best=null,most=0;
   for(const v of creepers){
     const n=v.X.length-1;if(v.pod.dead||n<8)continue;const x=v.X[n],y=v.Y[n],c=nearestTo(x,y);if(!c||gap(c,x,y)>c.r+BLAZE.reach+20)continue;
@@ -10432,7 +10660,7 @@ function torchTurn(m,dt){
     const value=(v.goal?3:v.X.length>=v.len||clock<v.rest?.4:1)+Math.max(0,1-Math.max(0,gap(c,x,y)-c.r)/BLAZE.reach);if(value>most){most=value;best=[X,Y,v.h,!!v.goal]}
   }
   if(!best)return;f.torchAt=clock+DAY*rnd(...BLAZE.every);if(!best[3]&&Math.random()<.4)return;
-  f.torch={x:best[0],y:best[1],h:best[2]+1.571,at:0,secs:1.6};if(clock>(m.scorched||0)){m.scorched=clock+45;say('The city is painting fire across the path of your tendril',5000)}
+  f.torch={x:best[0],y:best[1],h:best[2]+1.571,at:0,secs:1.6};useHand('city');if(clock>(m.scorched||0)){m.scorched=clock+45;say('The city is painting fire across the path of your tendril',5000)}
 }
 // From far out each burning square is a spark, on the same sheet as the seed bomb.
 function blazeAfar(X,Y,now,dot_){
@@ -10683,21 +10911,29 @@ function goTrees(n){const c=big_()[0]||match,l=pods.filter(q=>!q.dead).sort((a,b
 // ---- Nature, played by the game ----
 // It uses the same tendrils, seed bombs, tree brush and cards as a person, at the same prices and with the same reach.
 function natureTurn(m,dt){
-  const f=m.sap;if(f.stroke){const q=f.stroke;if(clock>q.till||m.points<1)f.stroke=null;else{q.owed=q.owed||{};const keep=brush;brush={owed:q.owed,puffs:[]};dab(q.x,q.y,q.r,dt);brush=keep}}
-  if(f.bomb&&clock>f.bomb.at&&!bomb&&!busy){const q=f.bomb;f.bomb=null;bomb={x:q.x,y:q.y,t0:performance.now(),hit:0,wide:s,to:s,theirs:true};info.textContent='A seed is falling'}
-  if(clock<f.next||!m.mother||m.mother.dead)return;f.next=clock+rnd(...WILD.think);const towns=big_();if(!towns.length)return;
-  // Roads that are getting to the mother tree come first.
-  if(!f.stroke){const r=streetNear(m.x,m.y,WILD.guard);if(r&&r[2]>SEED.root&&m.points>3){f.stroke={x:r[0],y:r[1],r:11,till:clock+rnd(7,10)};return}}
-  if(heartBlow(m,f))return;
-  if(!f.bomb&&!bomb&&(m.gift||m.points>=bombPrice())&&clock>f.lob){const q=bombSpot(m);if(q){const few=fewTrees(m);m.points-=bombPrice();if(m.gift)m.gift=false;else m.half=false;f.bomb={x:q[0],y:q[1],at:clock+6};f.lob=clock+(guarded(q[0],q[1])?7:DAY*rnd(...WILD.lob)*(few?.4:1));say('Nature is throwing a seed bomb '+(q[2]?'at one of your cities!':q[3]?'into the water, to earn points':'towards your cities'),6500);return}}
-  // It saves up for the next seed bomb between smaller moves.
-  if(fewTrees(m)&&m.points<bombPrice()&&Math.random()<.8)return;
-  if(clock>f.push&&m.points>=GAME.least+15){const c=nearestCity(m),from=pods.filter(q=>!q.dead).sort((a,b)=>gap(a,c.x,c.y)-gap(b,c.x,c.y))[0],r=rootNear(c.x,c.y),d=Math.min(r[4]*.7,rnd(90,230),Math.min(m.points*.6,WILD.shove)/GAME.tendril);
-    f.push=clock+DAY*rnd(...WILD.push);const way_=m.day>=1?linkShot(m):null;if(way_){if(pushVine(m,...way_))say('Nature has sent a tendril at the highway between your cities. Cut it or burn it before it gets there',7000);return}const o=m.day>=2&&Math.random()<.6?wildVictim(m):null;if(o){if(pushVine(m,...o))say('Nature has sent a tendril at your '+nameOf(o[4])+'. Cut it or burn it before it gets there',7000);return}if(d>25){const h=Math.atan2(c.y-r[3],nearest(c.x,r[2])-r[2])+rnd(-.5,.5);let X=mod(r[2]+Math.cos(h)*d),Y=Math.max(50,Math.min(NY-50,r[3]+Math.sin(h)*d));pushVine(m,X,Y,rootNear(X,Y),Math.ceil(d*GAME.tendril));return}}
-  if(!f.stroke&&clock>f.strike&&m.points>WILD.keepBack){const q=weakRoad(m);f.strike=clock+DAY*rnd(...WILD.strike);if(q){f.stroke={x:q[0],y:q[1],r:9,till:clock+rnd(7.5,10)};return}}
-  if(m.hand.length&&clock>f.card&&clock>(m.foe.shown||0)){
-    const id=m.hand[Math.random()*m.hand.length|0];if(playWild(m,id)){m.hand.splice(m.hand.indexOf(id),1);f.card=clock+DAY*rnd(.2,.4);reveal(id,true)}
-  }
+  const f=m.sap;if(f.stroke){const q=f.stroke;if(clock>q.till||m.points<1){f.stroke=null;useHand('nature')}else{q.owed=q.owed||{};const keep=brush;brush={owed:q.owed,puffs:[]};dab(q.x,q.y,q.r,dt);brush=keep}}
+  if(f.bomb&&clock>f.bomb.at&&!bomb&&!busy){const q=f.bomb;f.bomb=null;useHand('nature');bomb={x:q.x,y:q.y,t0:performance.now(),hit:0,wide:s,to:s,theirs:true};info.textContent='A seed is falling'}
+  if(clock<f.next||!m.mother||!m.ward||m.mother.dead||!handFree('nature'))return;f.next=clock+rnd(...WILD.think);const towns=big_();if(!towns.length)return;if(MIND.on.nature)review(m,'nature');
+  moves(m,'nature',[
+    // Roads that are getting to the mother tree come first.
+    ()=>{const r=streetNear(m.x,m.y,WILD.guard);if(r&&r[2]>SEED.root&&m.points>3){f.stroke={x:r[0],y:r[1],r:11,till:clock+rnd(7,10)};return true}},
+    ()=>MIND.on.nature&&wildGuard(m,f),
+    ()=>MIND.on.nature&&nextProng(m,f),
+    ()=>MIND.on.nature&&playHand(m,f),
+    ()=>heartBlow(m,f),
+    ()=>MIND.on.nature&&storm(m,f),
+    ()=>{if(!f.bomb&&!bomb&&(m.gift||m.points>=bombPrice())&&clock>f.lob){const q=seedSpot(m);if(q){const few=fewTrees(m)||planIs('nature','rush');m.points-=bombPrice();if(m.gift)m.gift=false;else m.half=false;f.bomb={x:q[0],y:q[1],at:clock+6};f.lob=clock+(guarded(q[0],q[1])?7:DAY*rnd(...WILD.lob)*(few?.4:1));say('Nature is throwing a seed bomb '+(q[2]?'at one of your cities!':q[3]?'into the water, to earn points':MIND.on.nature&&Math.min(...big_().map(c=>gap(c,q[0],q[1])))>420?'near its mother tree':'towards your cities'),6500);return true}}},
+    // It saves up for the next seed bomb between smaller moves.
+    ()=>(fewTrees(m)||planIs('nature','rush'))&&m.points<bombPrice()&&(MIND.on.nature&&m.day<12||Math.random()<.8),
+    ()=>{
+      if(!(clock>f.push&&m.points>=GAME.least+15))return;
+      const c=nearestCity(m),r=rootNear(c.x,c.y),d=Math.min(r[4]*.7,rnd(90,230),Math.min(m.points*.6,WILD.shove)/GAME.tendril);
+      f.push=clock+DAY*rnd(...WILD.push);const way_=m.day>=1&&!planIs('nature','strangle')?linkShot(m):null;if(way_){if(pushVine(m,...way_))say('Nature has sent a tendril at the highway between your cities. Cut it or burn it before it gets there',7000);return true}
+      const o=m.day>=2&&Math.random()<.6?wildVictim(m):null;if(o){if(pushVine(m,...o))say('Nature has sent a tendril at your '+nameOf(o[4])+'. Cut it or burn it before it gets there',7000);return true}
+      if(d>25){const h=Math.atan2(c.y-r[3],nearest(c.x,r[2])-r[2])+rnd(-.5,.5);let X=mod(r[2]+Math.cos(h)*d),Y=Math.max(50,Math.min(NY-50,r[3]+Math.sin(h)*d));pushVine(m,X,Y,rootNear(X,Y),Math.ceil(d*GAME.tendril));return true}
+    },
+    ()=>{if(clock>f.strike&&m.points>WILD.keepBack){const q=weakRoad(m);f.strike=clock+DAY*rnd(...WILD.strike);if(q){f.stroke={x:q[0],y:q[1],r:9,till:clock+rnd(7.5,10)};return true}}},
+    ()=>{if(!MIND.on.nature&&m.hand.length&&clock>f.card&&clock>(m.foe.shown||0)){const id=pickOne(m.hand);if(playWild(m,id)){m.hand.splice(m.hand.indexOf(id),1);f.card=clock+DAY*rnd(.2,.4);reveal(id,true)}}}]);
 }
 function playWild(m,id){
   if(id==='gift')return m.gift?false:m.gift=true;
@@ -10718,7 +10954,7 @@ function weakRoad(m){
 function bombSpot(m){
   let best=null,most=-1e9;
   for(const c of big_()){
-    if(m.day>=WILD.mercy&&!wardedSeed(c.x,c.y)&&inRange(c.x,c.y)&&gap(m.mother,c.x,c.y)>GAME.keep&&(!guarded(c.x,c.y)||m.gift||m.points>=bombPrice()+GAME.bomb)){const v=3+Math.random();if(v>most){most=v;best=[c.x,c.y,true]}}
+    if(m.day>=mercyDay()&&!wardedSeed(c.x,c.y)&&inRange(c.x,c.y)&&gap(m.mother,c.x,c.y)>GAME.keep&&(!guarded(c.x,c.y)||m.gift||m.points>=bombPrice()+GAME.bomb)){const v=3+Math.random();if(v>most){most=v;best=[c.x,c.y,true]}}
     for(const q of launchers())for(let n=0;n<10;n++){
       const d=Math.min(gap(q,c.x,c.y)-rnd(75,120),spanOf(q,GAME.range)*rnd(.8,.99)),h=Math.atan2(c.y-q.y,nearest(c.x,q.x)-q.x)+rnd(-.5,.5);if(d<130)continue;const x=mod(q.x+Math.cos(h)*d),y=q.y+Math.sin(h)*d;
       if(y<110||y>NY-110||gap(m.mother,x,y)<GAME.keep||pods.some(o=>gap(o,x,y)<130)||big_().some(o=>gap(o,x,y)<62)||tile(x|0,y|0)>1&&dryness(x|0,y|0,50)<.35)continue;
@@ -10726,7 +10962,7 @@ function bombSpot(m){
     }
   }
   // Now and then one goes into the water instead, well away from the cities, to earn points.
-  if(wetTrees().length<1+m.day/5)for(const q of launchers())for(let n=0;n<14;n++){
+  if(wetTrees().length<1+m.day/5&&!(MIND.on.nature&&mindOf(m,'nature').foul))for(const q of launchers())for(let n=0;n<14;n++){
     const d=rnd(140,spanOf(q,GAME.range)*.98),h=Math.random()*6.283,x=mod(q.x+Math.cos(h)*d),y=q.y+Math.sin(h)*d;
     if(y<110||y>NY-110||gap(m.mother,x,y)<GAME.keep||pods.some(o=>gap(o,x,y)<130)||big_().some(o=>gap(o,x,y)<o.r+140)||!nourished(x,y))continue;
     const v=1.5+Math.random()*.6-(fewTrees(m)?3:0);if(v>most){most=v;best=[x,y,false,true]}

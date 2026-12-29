@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
-<meta name="build" content="2026-12-29T11:08:07Z">
+<meta name="build" content="2026-12-29T11:24:21Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -16,7 +16,7 @@
 The body is made as tall as the whole screen, and its transform makes every fixed thing in it measure from the body instead. -->
 <style>@media (display-mode:standalone){html:root{min-height:100lvh}html:root body{position:absolute;top:0;left:0;width:100%;height:100lvh;transform:translate(0)}}
 #title #build{margin:14px 0 0;font-size:11px;line-height:1.4;opacity:.6}</style>
-<meta name="claude:search" content="Alien City as a strategy game for a phone. Play as the planet or as the city. A rocket lands and a pixel-art city spreads from it, while a mother tree grows on the opposite side of the world. As the city, send out roads and explorers, mark land to build on, clear forest and paint fire across tendrils while nature plays against you. As the planet, spend points to push tendrils, paint and thicken forest, drop seed bombs and play cards, as the city steers its growth, sends explorers and burns your forest back. An eclipse icon shows the time of day. The rocket turns into the city's headquarters, with a missile silo beside it. Round tree and headquarters icons mark both sides and point to them from the screen edge, and a small icon marks every seed bomb tree. A bar over each missile silo fills while its next missile loads, and a health bar under each tree, silo, mine, headquarters and city centre shows what it has left. Seams of iron, coal, copper and gold turn into mines that earn the city points when its streets reach them. Tap any silo or seed bomb tree to see how far it reaches, and your own, or one of your cities, to open a ring of choices: hold one and slide to aim. Nature wins by destroying the headquarters, and the city by destroying the mother tree. Free play, a city-growth sandbox, is there too. Seed bomb trees earn points in a slow drip, more if they grow in water, and the city can poison land or water with a pollution bomb. People run and cars turn back when an attack comes close. Horses, bears, deer and moose live in the forest and charge alongside the tendrils.">
+<meta name="claude:search" content="Alien City as a strategy game for a phone. Play as the planet or as the city. Each game opens on the planet seen from space and follows a rocket down. It lands and a pixel-art city spreads from it, while a mother tree grows on the opposite side of the world. As the city, send out roads and explorers, mark land to build on, clear forest and paint fire across tendrils while nature plays against you. As the planet, spend points to push tendrils, paint and thicken forest, drop seed bombs and play cards, as the city steers its growth, sends explorers and burns your forest back. An eclipse icon shows the time of day. The rocket turns into the city's headquarters, with a missile silo beside it. Round tree and headquarters icons mark both sides and point to them from the screen edge, and a small icon marks every seed bomb tree. A bar over each missile silo fills while its next missile loads, and a health bar under each tree, silo, mine, headquarters and city centre shows what it has left. Seams of iron, coal, copper and gold turn into mines that earn the city points when its streets reach them. Tap any silo or seed bomb tree to see how far it reaches, and your own, or one of your cities, to open a ring of choices: hold one and slide to aim. Nature wins by destroying the headquarters, and the city by destroying the mother tree. Free play, a city-growth sandbox, is there too. Seed bomb trees earn points in a slow drip, more if they grow in water, and the city can poison land or water with a pollution bomb. People run and cars turn back when an attack comes close. Horses, bears, deer and moose live in the forest and charge alongside the tendrils.">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#dfe6df;--fg:#17241e;--land:#b5d68c;--line:#a6bb9e;--road:#2f3b45;--water:#4a90d9;--bridge:#8a5a2b;--city:#99877b;--wild:#23751f;--pick:#ffbf1f;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#132019;--fg:#e4eee7;--land:#4a6b32;--line:#335040;--road:#c5d0d6;--water:#2f6fb5;--bridge:#e0a45c;--city:#8a7058;--wild:#0f6b22;color-scheme:dark}}
@@ -34,7 +34,6 @@ button{font:inherit;color:inherit;background:transparent;border:2px solid var(--
 #folk{position:fixed;z-index:1;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 42px);padding:5px 10px;font-size:13px;font-variant-numeric:tabular-nums;pointer-events:none}#folk b{margin-left:8px;color:#8fd8ff}#folk b[hidden]{display:none}
 #status{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);padding:5px 10px;font-size:13px;pointer-events:none}
 #dock{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 6px));display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px;pointer-events:none;max-width:520px;margin:auto}
-#ball{position:fixed;z-index:1;right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px)}:is([data-ui="4"],[data-ui="5"]) #ball{top:calc(env(safe-area-inset-top,0px) + 74px)}#ball button::after{content:"";position:absolute;inset:-5px}#ball span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #dock>*{pointer-events:auto}
 .glass button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;min-height:0;min-width:42px;padding:0 9px;border:0;border-radius:10px;font-size:13px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .bar button::after{content:"";position:absolute;inset:-6px 0} /* Easier to hit than it looks. */
@@ -101,19 +100,27 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 @media(prefers-reduced-motion:reduce){.alarm{animation:none}.alarm{background:#d8463c!important}}
 dialog{max-width:300px;padding:18px;background:var(--bg);color:var(--fg);border:2px solid var(--fg);border-radius:10px}
 dialog::backdrop{background:rgba(7,11,22,.55)}dialog p{margin:0 0 16px}dialog div{display:flex;flex-wrap:wrap;gap:8px}
+/* Before a game: the planet from space, with the choice of side along the bottom. */
+#space,#craft{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}#space[hidden],#craft[hidden]{display:none}#craft{pointer-events:none}
+.afar :is(.glass,.sign,.hcard,#fan,#offer){opacity:0!important;pointer-events:none!important}
+#title{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:560px;max-height:100%;overflow:auto;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 14px);background:none;border:0;border-radius:0;color:#fff;text-shadow:0 1px 3px #000}#title::backdrop{background:none}#title:focus{outline:none}
+#title h1{margin:0 0 12px;font-size:26px;text-align:center}#title #rules{padding:10px 14px;border-radius:12px;background:rgba(8,13,26,.86);font-size:14px}
+#title .sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}#title .pick_{flex-direction:column;align-items:flex-start;gap:6px;margin:0;padding:12px;font-size:13.5px;border:2px solid rgba(255,255,255,.55);border-radius:12px;text-shadow:none}#title #play{background:#2a6b25;border-color:#9ddc7c}#title #playcity{background:#99332c;border-color:#ffab9b}#title .pick_ b.goal{font-size:13.5px;margin-top:5px}
+#title .less{display:flex;justify-content:center;gap:10px;margin:10px 0 0}#title .less button{border-color:rgba(255,255,255,.4);background:rgba(8,13,26,.72);padding:8px 16px;font-size:14px}#title :focus-visible{outline:3px solid var(--pick);outline-offset:2px}
 </style>
 </head>
 <body>
 <output id="status" class="glass"><span id="info">Tap a tile</span></output><div id="folk" class="glass" aria-live="off"><span id="people">Population 0</span><b id="toll" hidden></b></div>
 <div id="sun" class="glass" hidden><button id="home" class="home"><canvas id="disc" width="30" height="30"></canvas></button><div><b id="dayno">Day 1</b><span id="sky">Calm day</span></div><div id="tally"><b id="pts">50</b><span>points</span></div></div>
 <button id="foe" class="glass" hidden>City’s cards <span id="backs"></span></button><div id="news" class="glass" role="status" hidden></div><button id="deal" class="glass" aria-live="polite" hidden></button>
-<div id="wheel" role="group" aria-label="What this can do" hidden></div><div id="nix" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg><span>Let go to cancel</span></div><div id="tag" role="status" hidden></div><div id="sure" class="glass" hidden><span id="sure_" role="status"></span><div><button id="no" aria-label="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="yes" class="on">Drop</button></div></div><button id="tick" aria-label="Done painting" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 7"/></svg></button><div id="ball" class="glass"></div><div id="hands" role="group" aria-label="Your cards"></div><div id="fan" hidden></div><div id="offer" role="group" aria-label="Choose a card" hidden><p><span role="status">Tap a card to keep it. Hold to read</span><i id="clock_"></i></p></div><div id="dock"><div id="pusher" class="glass" hidden><span id="where">Tap where to grow</span><button id="calloff">Cancel</button><button id="swap" hidden>New silo</button><button id="grow" class="on">Grow</button></div><div id="reach" class="glass" hidden><span id="reach_" role="status"></span><button id="better" hidden>Upgrade</button><button id="unreach">Close</button></div><div id="tray" class="glass" hidden></div><div id="aimer" class="glass" hidden><span id="aiming_">Tap or drag to aim</span><button id="hold">Cancel</button><button id="drop" class="on">Drop</button></div><div id="painter" class="glass" hidden><span id="brushing_">Drag to paint, hold to thicken</span><button id="size">Medium</button><button id="done" class="on">Done</button></div><div id="left" class="bar glass"></div><div id="right" class="bar glass"></div></div>
-<div id="spare" hidden><button id="silo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 3 3.5 6 3.5 9v5h-7v-5c0-3 .5-6 3.5-9zM8.5 12L5 16v3l3.5-2M15.5 12l3.5 4v3l-3.5-2M12 18v4"/></svg><span>Missiles</span><b id="armed">0</b></button><button id="pave_"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3L4 21M15 3l5 18M12 4v3M12 11v3M12 18v3"/></svg><span>Build road</span></button><button id="stake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V11l5-4v14M10 21V4h8v17M13 8h2M13 12h2M13 16h2"/></svg><span>City brush</span></button><button id="torch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9zM12 20c-2-2-2-4 0-6 2 2 2 4 0 6"/></svg><span>Paint fire</span></button><button id="push"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c2-8 5-9 9-9s6-3 7-8M15 4h5v5M9 13c-3-1-4-3-4-6 3 0 5 2 4 6M13 12c1 3 3 4 6 4 0-3-2-5-6-4"/></svg><span>Grow tendril</span></button><button id="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span>Zoom out</span></button><button id="in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span>Zoom in</span></button><button id="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg><span>Globe</span></button><button id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10h6v11M9 21V4h6v8M3 21h9M19 14v8M15 18h8"/></svg><span>Add city</span></button><button id="bomb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-6-2-7-8-3-12 2-2 4-2 6 0 4 4 3 10-3 12zM12 8V4M12 5c1-3 4-3 6-2-1 3-3 4-6 2"/></svg><span>Seed bomb</span></button><button id="brush"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6M12 3l5 7h-3l4 5H6l4-5H7z"/></svg><span>Tree brush</span></button><button id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8.5 8.5h.01M15.5 15.5h.01M15.5 8.5h.01M8.5 15.5h.01"/></svg><span>Random city</span></button><button id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pause</span></button><button id="rate" aria-label="Normal speed"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M3 6l5 6-5 6"/><path d="M9 6l5 6-5 6"/><path d="M15 6l5 6-5 6"/><path d="M21 6l5 6-5 6"/><path d="M27 6l5 6-5 6"/></svg></button><button id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg><span>New map</span></button><button id="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>More</span></button><output id="mem"></output></div>
+<div id="wheel" role="group" aria-label="What this can do" hidden></div><div id="nix" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg><span>Let go to cancel</span></div><div id="tag" role="status" hidden></div><div id="sure" class="glass" hidden><span id="sure_" role="status"></span><div><button id="no" aria-label="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="yes" class="on">Drop</button></div></div><button id="tick" aria-label="Done painting" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 7"/></svg></button><div id="hands" role="group" aria-label="Your cards"></div><div id="fan" hidden></div><div id="offer" role="group" aria-label="Choose a card" hidden><p><span role="status">Tap a card to keep it. Hold to read</span><i id="clock_"></i></p></div><div id="dock"><div id="pusher" class="glass" hidden><span id="where">Tap where to grow</span><button id="calloff">Cancel</button><button id="swap" hidden>New silo</button><button id="grow" class="on">Grow</button></div><div id="reach" class="glass" hidden><span id="reach_" role="status"></span><button id="better" hidden>Upgrade</button><button id="unreach">Close</button></div><div id="tray" class="glass" hidden></div><div id="aimer" class="glass" hidden><span id="aiming_">Tap or drag to aim</span><button id="hold">Cancel</button><button id="drop" class="on">Drop</button></div><div id="painter" class="glass" hidden><span id="brushing_">Drag to paint, hold to thicken</span><button id="size">Medium</button><button id="done" class="on">Done</button></div><div id="left" class="bar glass"></div><div id="right" class="bar glass"></div></div>
+<div id="spare" hidden><button id="silo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 3 3.5 6 3.5 9v5h-7v-5c0-3 .5-6 3.5-9zM8.5 12L5 16v3l3.5-2M15.5 12l3.5 4v3l-3.5-2M12 18v4"/></svg><span>Missiles</span><b id="armed">0</b></button><button id="pave_"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3L4 21M15 3l5 18M12 4v3M12 11v3M12 18v3"/></svg><span>Build road</span></button><button id="stake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V11l5-4v14M10 21V4h8v17M13 8h2M13 12h2M13 16h2"/></svg><span>City brush</span></button><button id="torch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9zM12 20c-2-2-2-4 0-6 2 2 2 4 0 6"/></svg><span>Paint fire</span></button><button id="push"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c2-8 5-9 9-9s6-3 7-8M15 4h5v5M9 13c-3-1-4-3-4-6 3 0 5 2 4 6M13 12c1 3 3 4 6 4 0-3-2-5-6-4"/></svg><span>Grow tendril</span></button><button id="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span>Zoom out</span></button><button id="in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span>Zoom in</span></button><button id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10h6v11M9 21V4h6v8M3 21h9M19 14v8M15 18h8"/></svg><span>Add city</span></button><button id="bomb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-6-2-7-8-3-12 2-2 4-2 6 0 4 4 3 10-3 12zM12 8V4M12 5c1-3 4-3 6-2-1 3-3 4-6 2"/></svg><span>Seed bomb</span></button><button id="brush"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6M12 3l5 7h-3l4 5H6l4-5H7z"/></svg><span>Tree brush</span></button><button id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8.5 8.5h.01M15.5 15.5h.01M15.5 8.5h.01M8.5 15.5h.01"/></svg><span>Random city</span></button><button id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pause</span></button><button id="rate" aria-label="Normal speed"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M3 6l5 6-5 6"/><path d="M9 6l5 6-5 6"/><path d="M15 6l5 6-5 6"/><path d="M21 6l5 6-5 6"/><path d="M27 6l5 6-5 6"/></svg></button><button id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg><span>New map</span></button><button id="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>More</span></button><output id="mem"></output></div>
 <canvas id="c" aria-label="Map of 2400 by 1200 tiles with roads, lakes and bridges"></canvas>
 <canvas id="road_" aria-hidden="true"></canvas>
 <canvas id="burst" aria-hidden="true" hidden></canvas>
+<canvas id="space" aria-hidden="true" hidden></canvas><canvas id="craft" aria-hidden="true" hidden></canvas>
 <canvas id="to_hq" class="sign" aria-hidden="true" hidden></canvas><canvas id="to_tree" class="sign" aria-hidden="true" hidden></canvas>
-<dialog id="title" aria-labelledby="t1"><h1 id="t1">Nature versus city</h1><p>A rocket is about to land, and a city will spread from it. On the far side of the world a mother tree wakes. Lose your side’s heart and the game is over. Up to three shields protect each heart: one for every city or tree linked to it. Cut the links, then strike. Which side are you on?</p><button id="play" class="pick_"><canvas width="14" height="14"></canvas><span><b>Play as nature</b>Push tendrils, thicken forests and drop seed bombs. <b class="goal">Destroy the headquarters to win.</b></span></button><button id="playcity" class="pick_"><canvas width="14" height="14"></canvas><span><b>Play as the city</b>Send out roads and explorers, clear the forest and fire missiles. <b class="goal">Destroy the mother tree to win.</b></span></button><div><button id="free">Free play</button></div></dialog>
+<dialog id="title" aria-labelledby="t1" tabindex="-1"><h1 id="t1">Nature versus city</h1><p id="rules" hidden>A rocket is about to land, and a city will spread from it. On the far side of the world a mother tree wakes. Lose your side’s heart and the game is over. Up to three shields protect each heart: one for every city or tree linked to it. Cut the links, then strike. Which side are you on?</p><div class="sides"><button id="play" class="pick_"><canvas width="14" height="14"></canvas><span><b>Play as nature</b>Push tendrils, thicken forests and drop seed bombs. <b class="goal">Destroy the headquarters to win.</b></span></button><button id="playcity" class="pick_"><canvas width="14" height="14"></canvas><span><b>Play as the city</b>Send out roads and explorers, clear the forest and fire missiles. <b class="goal">Destroy the mother tree to win.</b></span></button></div><div class="less"><button id="free">Free play</button><button id="how" aria-expanded="false" aria-controls="rules">How to play</button></div></dialog>
 <dialog id="end" aria-labelledby="t2"><h1 id="t2">The city has won</h1><p id="fate"></p><div><button id="again">Play again</button><button id="watch">Keep watching</button></div></dialog>
 <dialog id="ask"><p><b>Start a new map?</b><br>The world you have now will be lost.</p><div><button id="keep">Keep this world</button><button id="wipe">New map</button></div></dialog>
 <script>
@@ -3979,7 +3986,7 @@ function slot(store,key,born){
 let turns=0,before=0;
 function ahead(now){
   const gap=now-before;before=now;turns++;
-  if(turns&1||gap>34||busy||globe||pts.size||again||!W||s<.25)return;
+  if(turns&1||gap>34||busy||pts.size||again||!W||s<.25)return;
   const level=detail(),store=level===1?chunks:mids,list=around(startsAt(level===1?2:1));
   let next;
   for(const[,,key]of list){
@@ -4431,7 +4438,7 @@ function drawTree(a,b){
 // A few random trees lean or settle back each time, like a light breeze.
 // The part of the map on screen, in tiles. Nothing is animated when zoomed far out.
 function view(){
-  if(globe||s<2)return null;
+  if(s<2)return null;
   const a=-ox/s|0,b=Math.max(0,-oy/s|0),w=Math.min(NX,W/s+2|0),h=Math.min(NY,(H-oy)/s+1|0)-b;
   return w>0&&h>0?{a,b,w,h}:null;
 }
@@ -4685,7 +4692,7 @@ function randomCity(){
     if(tile(i,j)||held[j*NX+i]||cities.some(c=>gap(c,i,j)<(n<1500?180:40)))continue;
     pick(i,j);
     // If zoomed in, jump to the new city.
-    if(!globe&&(s>fitScale()*1.5||mod(i+ox/s)*s>W||j*s+oy<0||j*s+oy>H)){ox=W/2-i*s;oy=H/2-j*s;draw()}
+    if((s>fitScale()*1.5||mod(i+ox/s)*s>W||j*s+oy<0||j*s+oy>H)){ox=W/2-i*s;oy=H/2-j*s;draw()}
     return;
   }
   info.textContent='No room found';
@@ -4703,7 +4710,7 @@ function loop(now){
   if(!paused)upgrade();
   ahead(now);
   if(now-shown>(RES>1?400:250)&&!busy){if(now-glinted>700){quiet=true;shimmer(now/1000);quiet=false;breeze=true;sway();breeze=false;glinted=now}if(dirty.size)flush();else if(!paused||relitAny)draw();relitAny=false;shown=now}
-  else if(now-shown>60&&now-sky.moved>60&&!busy&&!pts.size&&(blown()||trainsSeen&&!paused&&!globe)){draw();sky.moved=now} // Between the regular redraws, to keep drifting smooth.
+  else if(now-shown>60&&now-sky.moved>60&&!busy&&!pts.size&&(blown()||trainsSeen&&!paused)){draw();sky.moved=now} // Between the regular redraws, to keep drifting smooth.
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -4841,7 +4848,6 @@ function keepLight(q,lit,any,full){
 // The same lights for the zoomed-out map, one pixel per tile, kept in blocks of 160 tiles. haze holds them all at a quarter of the size.
 const BLOCK=160,farLights=new Map(),unlit=new Set(),blockBeams=new Float32Array(BLOCK*BLOCK*3),blockSheet=new ImageData(BLOCK,BLOCK);
 const haze=(()=>{const k=document.createElement('canvas');k.width=NX/4;k.height=NY/4;const g=k.getContext('2d');return{k,g,img:g.createImageData(NX/4,NY/4)}})();
-const globeNight=new Float32Array(NX*2);
 let relitAny=false;
 // Something here changed, so its lights need working out again.
 function relit(x,y){for(const v of[-4,4])for(const u of[-4,4])unlit.add(Math.max(0,Math.min(12,(y+v)/BLOCK|0))*32+(mod(x+u)/BLOCK|0))}
@@ -4890,7 +4896,7 @@ function relight(now){
   for(const key of unlit){
     const a=key&31,b=key>>5,e=farLights.get(key);
     if(!nightSoon(a*BLOCK,BLOCK)||e&&now-e.at<2000)continue;
-    due.push([key,!globe&&b>b0-1&&b<b0+h&&(mod((a-a0)*BLOCK)/BLOCK<w||mod((a+1-a0)*BLOCK)/BLOCK<w)?0:1]);
+    due.push([key,b>b0-1&&b<b0+h&&(mod((a-a0)*BLOCK)/BLOCK<w||mod((a+1-a0)*BLOCK)/BLOCK<w)?0:1]);
   }
   due.sort((p,q)=>p[1]-q[1]);
   for(const[key]of due){unlit.delete(key);lightBlock(key);if(performance.now()-t0>(due.length>20?8:2))break}
@@ -4960,7 +4966,7 @@ const CLOUD_INK=[[158,174,200],[190,203,222],[219,227,239],[241,245,250],[255,25
 // How solid clouds are by day and by night, 0 to 1. Cities, roads and woods must be easy to see through them by day.
 const SOLID_DAY=.35,SOLID_NIGHT=.65,solid=q=>SOLID_DAY+(SOLID_NIGHT-SOLID_DAY)*q;
 const picture=(w,h)=>{const k=document.createElement('canvas');k.width=w;k.height=h;return{k,g:k.getContext('2d')}};
-// One finished sky: its picture, a half-size one for far away, its shadows, and the same as numbers for the globe.
+// One finished sky: its picture, a half-size one for far away, its shadows, and the same as numbers.
 const newSheet=()=>{
   const seen=new Uint32Array(CN);
   return{big:picture(CX,CY),half:picture(CX/2,CY/2),shadow:picture(CX/2,CY/2),seen,dimmed:new Uint8Array(CN/4),ink:new ImageData(new Uint8ClampedArray(seen.buffer),CX,CY)};
@@ -5084,18 +5090,18 @@ function turnSky(){[sky.from,sky.to,sky.next]=[sky.to,sky.next,sky.from];sky.mix
 // Does a little of the work each frame, and melts one sky into the next while the game runs.
 function cloudWork(now,dt){
   if(sky.ready&&!paused)sky.mix=Math.min(1,sky.mix+dt/FRESH);
-  if(busy||pts.size)return;
+  if(busy&&!space.on||pts.size)return;
   if(sky.waiting){if(sky.mix>=1)turnSky();return}
   if(!sky.work){if(sky.ready&&airTime===sky.made)return;sky.made=airTime;sky.work=newSky()}
   const t0=performance.now();
-  while(performance.now()-t0<3)if(sky.work.next().done){
+  while(performance.now()-t0<(space.on&&!sky.ready?9:3))if(sky.work.next().done){
     sky.work=null;sky.waiting=true;
     if(!sky.ready){turnSky();sky.born=now;sky.ready=true;relitAny=true}
     return;
   }
 }
 // True once the clouds or their shadows have moved far enough on screen to be worth drawing again.
-const blown=()=>sky.ready&&!globe&&Math.abs(windTime-sky.drawn)*DRIFT*s>.2;
+const blown=()=>sky.ready&&Math.abs(windTime-sky.drawn)*DRIFT*s>.2;
 const drifted=()=>mod(windTime*DRIFT);
 const inSky=()=>!sky.ready?0:Math.min(1,(performance.now()-sky.born)/2500); // The first clouds of a map gather gently.
 const aloft=z=>1-ramp(BELOW[0],BELOW[1],z),dimAt=z=>DIM+(DIM_FAR-DIM)*aloft(z);
@@ -5513,7 +5519,7 @@ const beamPic=(()=>{ // The pool of light in front of a vehicle at night.
 })();
 function drawTraffic(){
   const x=road_,d=roadSheet.width/W;
-  if(globe||busy||s<TRAFFIC.from||!segN&&!wild_on()){newBeasts();if(!roadClear){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,roadSheet.width,roadSheet.height);roadClear=true}if(globe||s<TRAFFIC.from*.9){rides.length=0;patch_=null}walkers=[];doors_=[];onTarmac=[];plaza=null;return}
+  if(busy||s<TRAFFIC.from||!segN&&!wild_on()){newBeasts();if(!roadClear){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,roadSheet.width,roadSheet.height);roadClear=true}if(s<TRAFFIC.from*.9){rides.length=0;patch_=null}walkers=[];doors_=[];onTarmac=[];plaza=null;return}
   // Look again at the roads when the view has moved, or now and then as the city grows.
   const p=patch_,moved_=p?Math.max(Math.abs(mod(-ox/s-TRAFFIC.beyond-p.a+NX/2)-NX/2),Math.abs(-oy/s-TRAFFIC.beyond-p.b),Math.abs(W/s+2*TRAFFIC.beyond-p.w),Math.abs(H/s+2*TRAFFIC.beyond-p.h)):99;
   if(moved_>4||performance.now()-patchAt>1500)survey_();
@@ -5567,7 +5573,7 @@ const hasten=speed=>speed<1?speed**.37:speed**1.1;
 // About thirty times a second, and only the traffic's own sheet.
 function traffic(dt,slow){
   if(paused){roadTime=walkTime=0;return}
-  roadTime+=dt;walkTime+=slow;if(busy||globe||s<TRAFFIC.from||performance.now()-roadMoved<30)return;
+  roadTime+=dt;walkTime+=slow;if(busy||s<TRAFFIC.from||performance.now()-roadMoved<30)return;
   roadMoved=performance.now();const t=Math.min(.8,roadTime);roadTime=0;for(let n=Math.ceil(t/.1);n>0;n--)moveTraffic(t/Math.ceil(t/.1));
   const f=Math.min(.4,walkTime);walkTime=0;if(plaza)for(let n=Math.ceil(f/.1);n>0;n--)movePeople(f/Math.ceil(f/.1));else onTarmac=[];if(range_)for(let n=Math.ceil(f/.1);n>0;n--)moveBeasts(f/Math.ceil(f/.1));
   drawTraffic();
@@ -6404,12 +6410,6 @@ function fireAfar(x){
   for(const c of crews)if(c.alarm&&c.delay<=0){const X=ox+nearest(c.gx,mid)*s,Y=oy+c.gy*s,b=Math.floor(now/250+c.phase_)&1,r=4+5*nightAt(mod(c.gx));x.globalAlpha=.9;x.imageSmoothingEnabled=true;x.drawImage(b?GLARE.blue:GLARE.red,X-r,Y-r,r*2,r*2)}
   x.restore();
 }
-// The same on the globe.
-function fireOnBall(){
-  if(!outbreaks.length)return;const R=radius(),cp=Math.cos(pitch),sp=Math.sin(pitch);
-  for(const o of outbreaks){if(!o.list.size)continue;const la=(.5-o.y/NY)*Math.PI,lo=(o.x/NX-.5)*6.283185-yaw,c_=Math.cos(la),y=Math.sin(la);if(y*sp+c_*Math.cos(lo)*cp<.1)continue;const X=W/2+R*c_*Math.sin(lo),Y=H/2-R*(y*cp-c_*Math.cos(lo)*sp),r=5+Math.min(5,o.list.size/8);x.globalAlpha=.9;x.drawImage(GLARE.fire,X-r,Y-r,r*2,r*2)}
-  x.globalAlpha=1;
-}
 // A roof with a hole burnt in it.
 function paintScorch(b,cx,cy,W,D){
   const top=cy-LOOKS[b.look].house.tall,a0=(rand(b.id,71)-.5)*W*.5,v0=(rand(b.id,72)-.5)*D*.3;
@@ -7066,15 +7066,6 @@ function drawGiants(x,W,H,ox,oy,s,glowing){
   }
   x.restore();
 }
-function giantsOnBall(){
-  if(!pods.length)return;const R=radius(),cp=Math.cos(pitch),sp=Math.sin(pitch),z=R*6.283/NX/P;x.imageSmoothingEnabled=true;
-  for(const q of stand_){
-    if(!(q.size>0)||q.fell)continue;const la=(.5-q.y/NY)*Math.PI,lo=(q.x/NX-.5)*6.283185-yaw,c_=Math.cos(la),y=Math.sin(la),Z=y*sp+c_*Math.cos(lo)*cp;if(Z<.08)continue;
-    const X=W/2+R*c_*Math.sin(lo),Y=H/2-R*(y*cp-c_*Math.cos(lo)*sp),a=giantOf(q),n=nightAt(q.x);x.globalAlpha=(1-.72*n)*(.4+.6*Z);x.drawImage(a.all[2],X-a.x*z,Y-a.y*z,a.w*z,a.h*z);
-    if(n>0&&!q.pod){x.globalAlpha=n*.8;x.drawImage(GLARE.blue,X-5,Y-9,10,10)}
-  }
-  x.globalAlpha=1;
-}
 // The crown hides cars and people behind it. to: the cover of one painted square.
 function crownCover(key,to){
   for(const q of stand_){
@@ -7146,7 +7137,7 @@ let before_=null;const keepsake=()=>{if(!before_)before_=new Uint32Array(SZ*SZ);
 // at its edges and seeds the land beside it, and the city pushes back where its streets are busy.
 const BRUSH={sizes:[8,15,26],names:['Small','Medium','Large'],fill:2.6}; // How wide, in tiles from the middle, and how many seconds of holding still it takes to reach old forest.
 let brush=null,brushSize=1,sown=0; // sown: how many squares of trees have been painted on this map, for a cost later on.
-function startBrush(){if(busy||bomb&&!bomb.theirs)return;if(aim)stopAim();placing=false;brush={x:0,y:0,on:false,at:0,full:0,puffs:[]};if(globe)morph(false);el('painter').hidden=false;el('painter').classList.remove('ringed');controls();info.textContent='Paint a forest'}
+function startBrush(){if(busy||bomb&&!bomb.theirs)return;if(aim)stopAim();placing=false;brush={x:0,y:0,on:false,at:0,full:0,puffs:[]};el('painter').hidden=false;el('painter').classList.remove('ringed');controls();info.textContent='Paint a forest'}
 function stopBrush(){if(!brush)return;brush=null;el('painter').hidden=true;controls();if(!bomb)info.textContent=hint()}
 function press(p){brush.on=true;brush.x=(p[0]-ox)/s;brush.y=(p[1]-oy)/s}
 function wake_(k){if(!inWood[k]){inWood[k]=1;woodland.push(k)}for(const o of[0,1,-1,TW,-TW,TW+1,TW-1,1-TW,-1-TW])near_wild[k+o]=1}
@@ -7178,7 +7169,7 @@ function dab(x,y,r,dt){
 // Runs in every frame while a finger is down.
 function brushing(now){
   if(!brush)return;const dt=Math.min(.1,(now-(brush.at||now))/1000);brush.at=now;
-  if(!brush.on||globe||busy||!sling&&(pts.size!==1||moved<3&&now-brush.since<130))return;
+  if(!brush.on||busy||!sling&&(pts.size!==1||moved<3&&now-brush.since<130))return;
   const r=BRUSH.sizes[brushSize],x=brush.x,y=brush.y,from=brush.from||[x,y],far=Math.hypot(x-from[0],y-from[1]),steps=Math.min(40,Math.ceil(far/(r*.7))||1);let most=0;brush.from=[x,y];
   for(let z=1;z<=steps;z++)most=Math.max(most,(brush.fire?fireOut:brush.city?stakeOut:dab)(from[0]+(x-from[0])*z/steps,from[1]+(y-from[1])*z/steps,r,dt/steps));
   brush.full=most/255;brush.last=[x,y];
@@ -7215,9 +7206,9 @@ const BURST={dot:2,fall:1.7,last:4.6},burstSheet=el('burst'),burst_=burstSheet.g
 let aim=null,bomb=null,burstImg=null;
 const calmer=matchMedia('(prefers-reduced-motion:reduce)');
 const keepIn=()=>{aim.x=mod(aim.x);aim.y=Math.max(100,Math.min(NY-100,aim.y))};
-function startAim(){if(busy||bomb)return;stopBrush();placing=false;aim={x:null,y:0};if(globe)morph(false);el('aimer').hidden=false;controls();info.textContent='Aim the seed bomb';aimNear()}
+function startAim(){if(busy||bomb)return;stopBrush();placing=false;aim={x:null,y:0};el('aimer').hidden=false;controls();info.textContent='Aim the seed bomb';aimNear()}
 function stopAim(){aim=null;el('aimer').hidden=true;controls();if(!bomb)info.textContent=hint()}
-function launch(){if(!aim||aim.x===null||busy||globe||!mayDrop())return;bomb={x:aim.x,y:aim.y,from:aim.tree||null,t0:performance.now(),hit:0,wide:s,to:Math.max(fitScale(),Math.min(s,Math.min(W,H)/(SEED.crater*2.5)))};stopAim();info.textContent='The seed is falling'}
+function launch(){if(!aim||aim.x===null||busy||!mayDrop())return;bomb={x:aim.x,y:aim.y,from:aim.tree||null,t0:performance.now(),hit:0,wide:s,to:Math.max(fitScale(),Math.min(s,Math.min(W,H)/(SEED.crater*2.5)))};stopAim();info.textContent='The seed is falling'}
 const cloudy_=(()=>{ // Smooth noise that repeats, for the flames.
   const N=128,out=new Float32Array(N*N);let amp=.5;
   for(const S of[32,16,8,4]){const M=N/S,v=Float32Array.from({length:M*M},(_,n)=>{const h=Math.sin(n*12.9898+S*78.233)*43758.5453;return h-Math.floor(h)});for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=i/S|0,b=j/S|0;let u=i/S-a,w=j/S-b;u*=u*(3-2*u);w*=w*(3-2*w);out[j*N+i]+=amp*((v[b*M+a]*(1-u)+v[b*M+(a+1)%M]*u)*(1-w)+(v[(b+1)%M*M+a]*(1-u)+v[(b+1)%M*M+(a+1)%M]*u)*w)}amp/=2}
@@ -7226,21 +7217,21 @@ const cloudy_=(()=>{ // Smooth noise that repeats, for the flames.
 const BLUES=[[14,18,48],[20,34,118],[26,66,206],[40,126,252],[92,194,255],[176,236,255],[246,254,255]].map(c=>pack(...c));
 function burst(now){
   const more_=moving_();if(!aim&&!bomb&&!more_&&!(brush&&(match||brush.on||brush.puffs.length))){if(!burstSheet.hidden){burstSheet.hidden=true;c.style.transform=roadSheet.style.transform=''}return}
-  const D=BURST.dot,w=Math.ceil(W/D),h=Math.ceil(H/D),x=burst_;burstSheet.hidden=globe||busy;
+  const D=BURST.dot,w=Math.ceil(W/D),h=Math.ceil(H/D),x=burst_;burstSheet.hidden=busy;
   if(burstSheet.width!==w||burstSheet.height!==h){burstSheet.width=w;burstSheet.height=h}
-  x.clearRect(0,0,w,h);if(more_)drawMoving(x,now);if(brush&&!globe&&!busy){if(match&&brush.city)drawTownReach(x,now);else if(match){drawFireReach(x,now);drawRange(x,now)}showBrush(x,now)}
-  if(aim&&!globe&&!busy){if(aim.x===null&&!aim.tree){aim.x=(W/2-ox)/s;aim.y=(H/2-oy)/s;keepIn()}if(match)drawFireReach(x,now);if(aim.x!==null)target(x,aim,now,1);drawRange(x,now);if(match&&!aim.wood)drawShields(x,now,silosOf().filter(loaded))}
+  x.clearRect(0,0,w,h);if(more_)drawMoving(x,now);if(brush&&!busy){if(match&&brush.city)drawTownReach(x,now);else if(match){drawFireReach(x,now);drawRange(x,now)}showBrush(x,now)}
+  if(aim&&!busy){if(aim.x===null&&!aim.tree){aim.x=(W/2-ox)/s;aim.y=(H/2-oy)/s;keepIn()}if(match)drawFireReach(x,now);if(aim.x!==null)target(x,aim,now,1);drawRange(x,now);if(match&&!aim.wood)drawShields(x,now,silosOf().filter(loaded))}
   if(!bomb)return;
   const t=(now-bomb.t0)/1000,mid=(W/2-ox)/s,X=(ox+nearest(bomb.x,mid)*s)/D,Y=(oy+bomb.y*s)/D;
   if(bomb.guard===undefined)bomb.guard=match&&!bomb.hit?shootDown(bomb.x,bomb.y):null;
-  if(bomb.guard&&t>BURST.fall*MEET[1]){if(!globe&&!busy)drawMeeting(x,fallAt(X,Y,h,thrower(bomb,mid,D)),t-BURST.fall*MEET[1]);else if(t>BURST.fall*MEET[1]+2.4)drawMeeting(x,null,9);return}
+  if(bomb.guard&&t>BURST.fall*MEET[1]){if(!busy)drawMeeting(x,fallAt(X,Y,h,thrower(bomb,mid,D)),t-BURST.fall*MEET[1]);else if(t>BURST.fall*MEET[1]+2.4)drawMeeting(x,null,9);return}
   if(t<BURST.fall){
     // Step back far enough to see the whole blast.
-    if(bomb.to<bomb.wide*.98&&!pts.size&&!globe&&!busy){const f=ramp(.1,1.35,t),n=bomb.wide*(bomb.to/bomb.wide)**f,u=X*D,v=Y*D,g_=.1*f;ox=u+(W/2-u)*g_-(u-ox)*n/s;oy=v+(H/2-v)*g_-(v-oy)*n/s;s=n;draw()}
+    if(bomb.to<bomb.wide*.98&&!pts.size&&!busy){const f=ramp(.1,1.35,t),n=bomb.wide*(bomb.to/bomb.wide)**f,u=X*D,v=Y*D,g_=.1*f;ox=u+(W/2-u)*g_-(u-ox)*n/s;oy=v+(H/2-v)*g_-(v-oy)*n/s;s=n;draw()}
     target(x,bomb,now,.7);const from=thrower(bomb,mid,D);falling(x,X,Y,t/BURST.fall,now,h,from);if(bomb.guard)drawGuard(x,t/BURST.fall,fallAt(X,Y,h,from),now);return;
   }
   // First the flash; the world changes behind it on the next frame, and the clock waits until that is done.
-  const seen_=!bomb.theirs||!globe&&X>-w*.4&&X<w*1.4&&Y>-h*.4&&Y<h*1.4;if(bomb.theirs&&busy&&bomb.hit<2)return;
+  const seen_=!bomb.theirs||X>-w*.4&&X<w*1.4&&Y>-h*.4&&Y<h*1.4;if(bomb.theirs&&busy&&bomb.hit<2)return;
   if(!bomb.hit){bomb.hit=1;if(seen_)x.fillStyle='#e8f7ff';x.fillRect(0,0,w,h);return}
   if(bomb.hit===1){bomb.hit=2;{const before=headcount();impact(bomb.x,bomb.y);toll(before,performance.now())}flush();draw();info.textContent='The seed has landed';if(seen_){x.fillStyle='#e8f7ff';x.fillRect(0,0,w,h)}bomb.t0=performance.now()-BURST.fall*1000-20;return}
   const a=t-BURST.fall;if(!seen_){if(a>BURST.last)bomb=null;return}fireball(x,w,h,X,Y,SEED.crater*s/D,a);
@@ -7288,7 +7279,7 @@ function fireball(x,w,h,X,Y,B,t){
 }
 // While the fireball hides the ground, the squares it changed are painted afresh, one or two in each frame.
 function uncover(most=9){
-  if(globe||busy)return;const level_=detail();if(!level_)return;const store=level_===2?chunks:mids,t0=performance.now();let any=false;
+  if(busy)return;const level_=detail();if(!level_)return;const store=level_===2?chunks:mids,t0=performance.now();let any=false;
   for(const[,,key]of around(s)){const q=store.get(key);if(!q||!q.scorched)continue;q.scorched=false;paint(key);any=true;if(performance.now()-t0>most)break}
   if(any)draw();
 }
@@ -7299,15 +7290,6 @@ el('drop').onclick=launch;
 el('brush').onclick=()=>{if(brush)stopBrush();else startBrush()};
 el('done').onclick=stopBrush;
 el('size').onclick=()=>{brushSize=(brushSize+1)%3;el('size').textContent=BRUSH.names[brushSize]};
-// The whole world with its night, for rolling the map up into a globe.
-function wholeWorld(){
-  farAt=-1e9;farMap();
-  const k=document.createElement('canvas'),z=k.width=NX/2;k.height=NY/2;const g_=k.getContext('2d');
-  g_.drawImage(halves[0],0,0);drawGiants(g_,z,NY/2,0,0,.5);shadows(g_,z,NY/2,0,0,.5,true);
-  if(nightfall(g_,z,NY/2,0,0,.5,true)){g_.globalCompositeOperation='lighter';for(let i=0;i<NX;i+=16){const f=lampsAt(i+8);if(f){g_.globalAlpha=f;g_.drawImage(haze.k,i/4,0,4,NY/4,i/2,0,8,NY/2)}}g_.globalAlpha=1;g_.globalCompositeOperation='source-over'}
-  clouds(g_,z,NY/2,0,0,.5,1,true);
-  return k;
-}
 // Keeps the view on the world: east and west loop round. North and south go on until the edge of the map is in the middle, so anything can be centred.
 const loops=()=>NX*s>=W-.5;
 function settleView(){
@@ -7324,10 +7306,9 @@ function poles(d=devicePixelRatio||1){
 }
 const POLE=17; // How many tiles of ice that takes. Night thins out over the same ones.
 function draw(){
-  if(!globe)settleView();
+  settleView();
   const d=devicePixelRatio||1,css=getComputedStyle(document.documentElement),v=n=>css.getPropertyValue(n);
   x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);sky.drawn=windTime;
-  if(globe){drawTraffic();drawGlobe();return}
   x.imageSmoothingEnabled=s<1;
   const from=s*d<AFAR?farMap(s*d<.35?1:0):map,snap=v=>Math.round(v*d)/d;
   // The world is drawn again beside itself wherever the seam is in view.
@@ -7385,112 +7366,20 @@ function glitter(t){
   }
   x.globalAlpha=1;
 }
-// The same on the globe, brightest where the planet faces us.
-function ballGlitter(t){
-  const G=8,R=radius(),cp=Math.cos(pitch),sp=Math.sin(pitch),cloudy=inSky(),drift=cloudy&&drifted();x.fillStyle='#f4fcff';
-  for(let b=4;b<NY/G-4;b++){
-    const lat=(.5-(b+.5)/(NY/G))*Math.PI,cl=Math.cos(lat),y=Math.sin(lat);
-    for(let a=0;a<NX/G;a++){
-      const lon=((a+.5)*G/NX-.5)*6.283185-yaw,z=cl*Math.cos(lon),Z=y*sp+z*cp;if(Z<.2||rand(a,b+55)>cl)continue;
-      const e=twinkle(a,b,G,t);if(!e||e[3]<.35)continue;
-      const la=(.5-e[1]/NY)*Math.PI,lo=(e[0]/NX-.5)*6.283185-yaw,c_=Math.cos(la);
-      if(cloudy&&(sky.to.seen[(e[1]/CLOUD|0)*CX+(mod(e[0]-drift)/CLOUD|0)]>>>24)>70)continue;
-      x.globalAlpha=e[2]*(.15+.75*Z*Z)*(1-.85*nightAt(e[0]));x.fillRect(W/2+R*c_*Math.sin(lo),H/2-R*(Math.sin(la)*cp-c_*Math.cos(lo)*sp),e[3]>.8?3:e[3]>.55?2:1,1);
-    }
-  }
-  x.globalAlpha=1;
-}
 const wholeScale=()=>Math.min(W/NX,H/NY),fitScale=()=>Math.max(W/NX,H/NY),widest=()=>W/NX; // widest: all the way round the world, as far out as the flat map goes. fitScale: the map just fills the screen.
-function fit(z=fitScale()){globe=false;over=1;s=z;ox=(W-NX*s)/2;oy=(H-NY*s)/2;draw()}
-let globe=false,over=1,yaw=0,pitch=0,tex;
-const ball=document.createElement('canvas'),bx=ball.getContext('2d');
-const radius=()=>Math.min(W,H)*.46;
-// For each pixel of the disc, find the matching point on the map wrapped around a sphere.
-// Stars and a thin glow of atmosphere around the planet.
-function backdrop(t=1){
-  const R=radius();x.globalAlpha=t;x.fillStyle='#070b16';x.fillRect(0,0,W,H);x.fillStyle='#dfe8ff';
-  for(let n=0;n<160;n++){const r=(n%7)?1:2;x.fillRect((n*137.5+31)%W,(n*n*47.3+n*11)%H,r,r)}
-  const glow=x.createRadialGradient(W/2,H/2,R*.96,W/2,H/2,R*1.13);
-  glow.addColorStop(0,'rgba(120,185,255,.75)');glow.addColorStop(1,'rgba(120,185,255,0)');
-  x.fillStyle=glow;x.beginPath();x.arc(W/2,H/2,R*1.13,0,7);x.fill();x.globalAlpha=1;
-}
-function drawGlobe(){
-  backdrop();
-  const R=radius(),S=Math.min(760,Math.round(2*R*(devicePixelRatio||1)));
-  if(S<2)return;
-  ball.width=ball.height=S;
-  const img=bx.createImageData(S,S),cp=Math.cos(pitch),sp=Math.sin(pitch),dark=globeNight,gather=inSky(),drift=drifted(),{from,to,mix}=sky;
-  for(let i=0;i<NX;i++){dark[i*2]=nightAt(i);dark[i*2+1]=lampsAt(i)}
-  for(let j=0;j<S;j++)for(let i=0;i<S;i++){
-    const X=(i+.5)*2/S-1,Y=1-(j+.5)*2/S,q=X*X+Y*Y;
-    if(q>1)continue;
-    const Z=Math.sqrt(1-q),y=Y*cp+Z*sp,lon=Math.atan2(X,Z*cp-Y*sp)+yaw;
-    let u=lon/6.283185+.5;u-=Math.floor(u);
-    const v=.5-Math.asin(Math.max(-1,Math.min(1,y)))/Math.PI;
-    const J=Math.min(HY-1,v*HY|0),I=Math.min(HX-1,u*HX|0),k=(J*HX+I)*4,light=.35+.65*Z,o=(j*S+i)*4,n=dark[I*2],on=dark[I*2+1];
-    // Cloud and shadow over this spot: a is how much cloud hides the ground, sun how much daylight gets through.
-    const q_=(J/CLOUD|0)*CX+(mod(I-drift)/CLOUD|0),C=gather?to.seen[q_]:0,O=gather&&mix<1?from.seen[q_]:0,p1=(C>>>24)*mix,p0=(O>>>24)*(1-mix),a=(p0+p1)/255*gather*solid(n);
-    const w_=(Math.max(0,J-FALL[1])>>2)*(CX/2)+(mod(I-drift-FALL[0])>>2),sun=gather?(to.dimmed[w_]*mix+from.dimmed[w_]*(1-mix))/255*DIM_FAR*gather*(1-n):0;
-    const grey=(tex[k]*.3+tex[k+1]*.59+tex[k+2]*.11)*n*DRAIN,keep=1-n*DRAIN,h=((J>>2)*(NX/4)+(I>>2))*4,near=.6+.4*Z;
-    for(let c=0;c<3;c++){
-      const land=(tex[k+c]*keep+grey)*(1-sun+sun*SHADE[c]/255)*(1-n+n*NIGHT[c]/255)*light+(on?haze.img.data[h+c]*on*near:0);
-      const white=a?((C>>>c*8&255)*p1+(O>>>c*8&255)*p0)/(p0+p1):0;img.data[o+c]=land+((white+(CLOUD_NIGHT[c]-white)*n*.93)*light-land)*a;
-    }
-    img.data[o+3]=255;
-  }
-  bx.putImageData(img,0,0);
-  x.drawImage(ball,W/2-R,H/2-R,2*R,2*R);
-  ballGlitter(performance.now()/1000);giantsOnBall();fireOnBall();pinsOnBall();drawMarks(x);
-}
-let busy=false;
-// Draws the map part way between flat (t=0) and globe (t=1) as a grid of small patches.
-let turn=0,rolled;const M=40;
-function curl(t){
-  const d=devicePixelRatio||1,R=radius(),wx=NX/M,wy=NY/M,cp=Math.cos(pitch),sp=Math.sin(pitch),V=[],Q=[];
-  x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);x.imageSmoothingEnabled=false;x.fillStyle='#fff';x.fillRect(0,0,W,H);backdrop(t);
-  for(let j=0;j<=M;j++)for(let i=0;i<=M;i++){
-    const lon=(i/M-.5)*6.283185-yaw+turn/M*6.283185,lat=(.5-j/M)*Math.PI,y=Math.sin(lat),z=Math.cos(lat)*Math.cos(lon);
-    const fx=ox+i*wx*s,fy=oy+j*wy*s;
-    V.push([fx+(W/2+R*Math.cos(lat)*Math.sin(lon)-fx)*t,fy+(H/2-R*(y*cp-z*sp)-fy)*t,y*sp+z*cp]);
-  }
-  for(let j=0;j<M;j++)for(let i=0;i<M;i++){const k=j*(M+1)+i,c4=[V[k],V[k+1],V[k+M+1],V[k+M+2]];Q.push([c4.reduce((a,v)=>a+v[2],0),i,j,c4])}
-  Q.sort((a,b)=>a[0]-b[0]);
-  for(const[,i,j,[p,q,r,u]]of Q){
-    const[l,m]=j<M/2?[r,u]:[p,q],ax=m[0]-l[0],ay=m[1]-l[1],bx_=(r[0]-p[0]+u[0]-q[0])/2,by=(r[1]-p[1]+u[1]-q[1])/2;
-    const cx=(p[0]+q[0]+r[0]+u[0])/4-(ax+bx_)/2,cy=(p[1]+q[1]+r[1]+u[1])/4-(ay+by)/2;
-    x.setTransform(d*ax/wx,d*ay/wx,d*bx_/wy,d*by/wy,d*cx,d*cy);
-    x.drawImage(rolled,((i+turn)%M+M)%M*wx/2,j*wy/2,wx/2,wy/2,0,0,wx*1.06,wy*1.06);
-  }
-  x.setTransform(d,0,0,d,0,0);
-  const shade=x.createRadialGradient(W/2,H/2,0,W/2,H/2,R);
-  for(const r of[0,.5,.75,.9,1])shade.addColorStop(r,'rgba(0,0,0,'+.65*(1-Math.sqrt(1-r*r))*t**4+')');
-  x.fillStyle=shade;x.beginPath();x.arc(W/2,H/2,R,0,7);x.fill();
-}
+function fit(z=fitScale()){s=z;ox=(W-NX*s)/2;oy=(H-NY*s)/2;draw()}
+let tex;
+let busy=false; // True while the planet is seen from space: nothing on the map can be touched and it isn't drawn.
 const hint=()=>placing?'Tap to plant a city':'Cities: '+cities.filter(c=>!c.small).length;
-function morph(open){
-  if(busy)return;busy=true;drawTraffic();over=1;rolled=wholeWorld();
-  if(open){const at=((W/2-ox)/s/NX-.5)*M;turn=Math.round(at);yaw=turn/M*6.283185;pitch=.35;ox=(W-NX*s)/2-(at-turn)*NX/M*s}
-  else{turn=Math.round(yaw/6.283185*M);s=widest();ox=(W-NX*s)/2;oy=(H-NY*s)/2}
-  const y1=turn/M*6.283185,y0=yaw-y1,p0=pitch,t0=performance.now();
-  const step=now=>{
-    const k=Math.max(0,Math.min(1,(now-t0)/900)),e=k*k*(3-2*k),t=open?e:1-e;
-    if(!open){yaw=y1+y0*t;pitch=.35+(p0-.35)*t}
-    curl(t);
-    if(k<1)return requestAnimationFrame(step);
-    busy=false;globe=open;controls();info.textContent=open?'Drag to spin':hint();if(open)draw();else{fit(widest());ox-=turn*NX/M*s;draw()}
-  };
-  requestAnimationFrame(step);
-}
 function zoom(f,cx=W/2,cy=H/2){
   if(busy||opening())return;
-  if(globe){over=Math.max(1,over*f);if(over>1.15)morph(false);return}
   const n=Math.max(widest(),Math.min(40,s*f));ox=cx-(cx-ox)*n/s;oy=cy-(cy-oy)*n/s;s=n;draw()}
 new ResizeObserver(()=>{const first=!W,was=[W,H],d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;{const e=Math.min(2,d);roadSheet.width=W*e;roadSheet.height=H*e;roadClear=true}if(first)fit();else{const n=Math.max(s,widest());ox=W/2-(was[0]/2-ox)*n/s;oy=H/2-(was[1]/2-oy)*n/s;s=n;draw()}}).observe(c);
 const pts=new Map();let moved=0;
 const at=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 c.onpointerdown=e=>{if(sling)return;c.setPointerCapture(e.pointerId);if(!pts.size)moved=0;pts.set(e.pointerId,at(e));
-  if(brush){if(pts.size===1&&!globe){brush.since=performance.now();brush.owed={};press(at(e))}else brush.on=false}
-  if(aim)aim.held=pts.size===1&&aim.x!==null&&!globe&&Math.hypot(ox+nearest(aim.x,(W/2-ox)/s)*s-at(e)[0],oy+aim.y*s-at(e)[1])<36;touchDown(e)};
+  if(brush){if(pts.size===1){brush.since=performance.now();brush.owed={};press(at(e))}else brush.on=false}
+  if(aim)aim.held=pts.size===1&&aim.x!==null&&Math.hypot(ox+nearest(aim.x,(W/2-ox)/s)*s-at(e)[0],oy+aim.y*s-at(e)[1])<36;touchDown(e)};
 c.onpointermove=e=>{
   const old=pts.get(e.pointerId);if(!old||busy)return;const p=at(e);if(opening()){pts.set(e.pointerId,p);return}
   moved+=Math.hypot(p[0]-old[0],p[1]-old[1]);
@@ -7499,34 +7388,32 @@ c.onpointermove=e=>{
     const o=[...pts].find(a=>a[0]!==e.pointerId)[1];
     moved=99;ox+=(p[0]-old[0])/2;oy+=(p[1]-old[1])/2;
     zoom(Math.hypot(p[0]-o[0],p[1]-o[1])/(Math.hypot(old[0]-o[0],old[1]-o[1])||1),(p[0]+o[0])/2,(p[1]+o[1])/2);
-  }else if(brush&&brush.on&&!globe)press(p)
+  }else if(brush&&brush.on)press(p)
   else if(aim&&aim.held){aim.x+=(p[0]-old[0])/s;aim.y+=(p[1]-old[1])/s;keepIn()}
-  else if(globe){yaw-=(p[0]-old[0])/radius();pitch=Math.max(-1.5,Math.min(1.5,pitch+(p[1]-old[1])/radius()));draw()}
   else{ox+=p[0]-old[0];oy+=p[1]-old[1];draw()}
   pts.set(e.pointerId,p);
 };
 c.onpointerup=e=>{
   if(touchUp(e)){pts.delete(e.pointerId);return}
   if(pts.size===1&&moved<8&&(tapReach(at(e))||tapSign(at(e))||tapNode(at(e)))){pts.delete(e.pointerId);return}
-  if(!globe&&pts.size===1&&moved<8){const p=at(e),i_=Math.floor((p[0]-ox)/s),i=loops()?mod(i_):i_,j=Math.floor((p[1]-oy)/s);
+  if(pts.size===1&&moved<8){const p=at(e),i_=Math.floor((p[0]-ox)/s),i=loops()?mod(i_):i_,j=Math.floor((p[1]-oy)/s);
     if(i>=0&&j>=0&&i<NX&&j<NY&&placing)pick(i,j);else if(aim){aim.x=(p[0]-ox)/s;aim.y=(p[1]-oy)/s;keepIn()}else if(reachOut)aimReach((p[0]-ox)/s,(p[1]-oy)/s)}
   if(brush){if(brush.on&&moved<8&&performance.now()-brush.since<260){brush.since=0;brush.at=performance.now()-100;brushing(performance.now())}brush.on=false;brush.from=null}
   // The sights never get lost off the screen.
-  if(aim&&!aim.tree&&!globe&&aim.x!==null&&pts.size===1){const u=ox+nearest(aim.x,(W/2-ox)/s)*s,v=oy+aim.y*s;if(u<20||u>W-20||v<20||v>H-70){aim.x=(W/2-ox)/s;aim.y=(H/2-oy)/s;keepIn()}}
+  if(aim&&!aim.tree&&aim.x!==null&&pts.size===1){const u=ox+nearest(aim.x,(W/2-ox)/s)*s,v=oy+aim.y*s;if(u<20||u>W-20||v<20||v>H-70){aim.x=(W/2-ox)/s;aim.y=(H/2-oy)/s;keepIn()}}
   pts.delete(e.pointerId)};
 c.onpointercancel=e=>{fing=null;pts.delete(e.pointerId)};
 c.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.15:.87,...at(e))};
 document.getElementById('in').onclick=()=>zoom(1.5);
 document.getElementById('out').onclick=()=>zoom(1/1.5);
-document.getElementById('fit').onclick=()=>{if(!busy&&!opening())morph(!globe)};
 // A new map wipes this one, so ask first if anything has been planted.
-const fresh=()=>{el('ask').close();if(busy)return;make();if(globe)morph(false);title()};
+const fresh=()=>{el('ask').close();if(busy)return;make();title()};
 el('new').onclick=()=>{if(busy)return;cities.length?el('ask').showModal():fresh()};
 el('keep').onclick=()=>el('ask').close();
 el('wipe').onclick=fresh;
 el('random').onclick=()=>{if(!busy)randomCity()};
 el('pause').onclick=()=>{paused=!paused;controls()};
-el('add').onclick=()=>{if(aim)stopAim();stopBrush();placing=!placing;controls();info.textContent=placing?'Tap to plant a city':'Cities: '+cities.filter(c=>!c.small).length;if(placing&&globe)morph(false)};
+el('add').onclick=()=>{if(aim)stopAim();stopBrush();placing=!placing;controls();info.textContent=placing?'Tap to plant a city':'Cities: '+cities.filter(c=>!c.small).length;};
 // ---- Nature versus city ----
 // The player is the planet. A rocket lands and the first city grows from there; the mother tree comes up on the closest land to the exact opposite side
 // of the world. Tendrils are nature's roads and trees come up along them. Both sides get points and draw a card every half day, and nothing ever stops.
@@ -7610,15 +7497,15 @@ function findSites(){
 }
 function begin(side='nature'){
   if(cities.length||match)make();
-  let at=findSites();for(let n=0;n<4&&!at;n++){make();at=findSites()}
+  const known=space.site();let at=known?known.at:findSites();for(let n=0;n<4&&!at;n++){make();at=findSites()}
   if(!at){info.textContent='No room for a game here. Try a new map';return}
   const[X,Y,x,y]=at;placing=false;paused=false;DAY=GAME.day;
   hours=mod_(.17-x/NX-clock/DAY,1)*DAY; // Dawn is about to break where the mother tree will stand.
-  match={side,sap:{next:clock+12,push:clock+DAY*.12,strike:clock+DAY*.4,lob:clock+DAY*.35,card:clock+DAY*.3,stroke:null,bomb:null},X,Y,x,y,phase:'landing',t0:performance.now(),mother:null,points:GAME.start,day:0,dawns:0,weather:WEATHER[0],hand:['gift'],gift:false,free:0,half:false,surge:-1,sow:0,explorers:[],burners:[],spills:[],foul:new Map(),base:hqPlan(X,Y),hq:null,over:false,said:0,
+  match={side,sap:{next:clock+12,push:clock+DAY*.12,strike:clock+DAY*.4,lob:clock+DAY*.35,card:clock+DAY*.3,stroke:null,bomb:null},X,Y,x,y,phase:'landing',t0:performance.now(),mother:null,points:GAME.start,day:0,dawns:0,weather:WEATHER[0],hand:['gift'],gift:false,free:0,half:false,surge:-1,sow:0,explorers:[],burners:[],spills:[],foul:new Map(),base:known?known.base:hqPlan(X,Y),hq:null,over:false,said:0,
     foe:{points:GAME.fund,hand:['explorer'],next:0,steer:0,drive:0,wait:clock+DAY*.4,keen:true,free:0,rush:-1,gangs:[],stakes:new Map(),hew:new Map()}};
   el('foe').firstChild.textContent=side==='city'?'Nature’s cards ':'City’s cards ';document.body.dataset.side=side;wasHand='';mine_=visits=0;
   placeNodes(match);match.apart=gap(match,X,Y);newTrail(true);match.dawns=Math.floor(spins(match)-.25);match.halves=Math.floor(spins(match)*2-.5);
-  arrange(side==='city'?5:4);globe=false;over=1;if(aim)stopAim();stopBrush();
+  arrange(side==='city'?5:4);if(aim)stopAim();stopBrush();
   for(const id of['sun','foe'])el(id).hidden=false;showGame(true);look_(match.base.hq.x,match.base.hq.y,Math.max(fitScale(),4));info.textContent='Something is coming down';draw();
 }
 // How many times the world has turned at the mother tree. It is midnight there at whole numbers and noon half way between.
@@ -7629,7 +7516,7 @@ function look_(x,y,z){s=z;ox=W/2-x*s;oy=H/2-y*s}
 const opening=()=>!!cam&&cam.opening;
 // secs: how long it takes. A tap on an icon should feel quick, so it gets going at once and slows down as it arrives.
 function fly(x,y,z,secs=.8,first=false){
-  if(busy||opening())return;if(globe){globe=false;over=1;controls();look_(x,y,z);draw();return}
+  if(busy||opening())return;
   const X=(W/2-ox)/s,Y=(H/2-oy)/s,far=Math.hypot(nearest(x,X)-X,y-Y)*s;
   if(calmer.matches){look_(x,y,z);draw();return}
   cam={X,Y,Z:s,x:nearest(x,X),y,z,opening:first,run:0,dip:first?fitScale():far>W*1.5?Math.max(fitScale(),Math.min(s,z)*.3):Math.min(s,z),last:performance.now(),secs};
@@ -7643,7 +7530,7 @@ const FALLS=3.4; // How long the rocket takes to come down, in real seconds.
 function story(now){
   camera(now);land_(now);moveShots(now);const m=match;if(!m)return;const t=(now-m.t0)/1000;
   if(m.phase==='landing'&&t>FALLS){m.phase='landed';land(m)}
-  if(m.phase==='landed'&&t>FALLS+2.2&&!busy){if(globe){morph(false);return}m.phase='flying';shut();if(!asCity())fly(m.x,m.y-6,Math.max(fitScale(),4),5,true);info.textContent=asCity()?hint():'The planet stirs'}
+  if(m.phase==='landed'&&t>FALLS+2.2&&!busy){m.phase='flying';shut();if(!asCity())fly(m.x,m.y-6,Math.max(fitScale(),4),5,true);info.textContent=asCity()?hint():'The planet stirs'}
   if(m.phase==='flying'&&!m.mother&&(!cam||cam.run>cam.secs*600))sproutMother(m);
   if(m.phase==='flying'&&!cam){m.phase='play';controls();info.textContent=hint();tell('A seed wakes on the far side of the world. This is your mother tree: lose it and you lose. To win, cut the city’s highways and then destroy its headquarters.','This is your city. Lose its headquarters and you lose. To win, cut the green lines of the mother tree waking on the far side of the world, then destroy her.',9000)}
   showGame();
@@ -7766,7 +7653,7 @@ function rootNear(x,y,only){
   for(const v of creepers)if(!v.pod.dead&&(!only||v.pod===only))for(let n=2;n<v.X.length;n+=3){const d=Math.hypot(nearest(v.X[n],x)-x,v.Y[n]-y);if(d<least&&tile(Math.floor(v.X[n]),Math.floor(v.Y[n]))<2){least=d;best=[v,n,v.X[n],v.Y[n],d]}}
   return best;
 }
-function startReach(){if(busy||bomb||!isNature()||!match.mother)return;if(aim)stopAim();stopBrush();shut();hideCards();reachOut={x:null,y:0,from:null,price:0};if(globe)morph(false);el('pusher').hidden=false;setReach();controls()}
+function startReach(){if(busy||bomb||!isNature()||!match.mother)return;if(aim)stopAim();stopBrush();shut();hideCards();reachOut={x:null,y:0,from:null,price:0};el('pusher').hidden=false;setReach();controls()}
 function stopReach(){if(!reachOut)return;reachOut=null;siloAim=null;el('pusher').classList.remove('wide');el('swap').hidden=true;el('pusher').hidden=true;controls()}
 function aimReach(x,y){const r=reachOut;if(r.job){aimJob(x,y);return}r.victim=victimAt(x,y,GRIP.finger/s);if(r.victim){const o=spotOfVictim(r.victim);x=o.x;y=o.y}r.x=mod(x);r.y=Math.max(45,Math.min(NY-45,y));r.from=rootNear(r.x,r.y,r.tree);r.price=Math.max(GAME.least,Math.ceil(r.from[4]*GAME.tendril))+victimPrice(r.victim);setReach()}
 function setReach(){if(reachOut.job){setJob();return}const r=reachOut,b=el('grow'),wall=r.x!==null&&(r.victim?wardedThing(r.victim):warded(r.x,r.y)),poor=r.x!==null&&r.price>match.points;el('where').textContent=r.x===null?'Tap where to grow, or a target':wall?wardNo('city'):poor?'You need '+r.price+' points':r.victim?'Attack the '+nameOf(r.victim):firedOn(r.x,r.y)?'In reach of the city’s missiles':'Tap again to change';b.disabled=r.x===null||poor||wall;b.textContent=r.x===null?'Grow':(r.victim?'Attack for ':'Grow for ')+r.price}
@@ -8132,7 +8019,7 @@ function showGame(now_=false){
   const wall=!!aim&&aim.x!==null&&(aim.wood?warded(aim.x,aim.y):wardedSeed(aim.x,aim.y));const foul_=!!aim&&!aim.wood&&aim.x!==null&&poisonAt(aim.x,aim.y);if(wall)put_('aiming_',wardNo('city'));else if(foul_)put_('aiming_',TAINT_NO);else if(aim)put_('aiming_',aim.x!==null&&!aim.wood&&guarded(aim.x,aim.y)?'A silo is ready to shoot this down':aim.x!==null&&!aim.wood&&watery(aim.x,aim.y)?nourished(aim.x,aim.y)?'In water: earns double'+(firedOn(aim.x,aim.y)?', but missiles reach it':''):'This water is polluted':aim.x!==null&&!aim.wood&&firedOn(aim.x,aim.y)?'In reach of the city’s missiles':'Tap or drag to aim');if(aim&&aim.x!==null){const far=!inRange(aim.x,aim.y),near=!aim.wood&&!!m.mother&&gap(m.mother,aim.x,aim.y)<GAME.keep;put_('drop',far?'Too far':near?'Too close':wall?'Shielded':foul_?'Poisoned':aim.wood?'Send':m.gift?'Drop for free':'Drop for '+bombPrice())}if(reachOut)setReach();if(shownOne)showReach();
 }
 // Things that move on their own, drawn in large dots on the same sheet as the seed bomb.
-const moving_=()=>!!match&&!globe&&!busy&&(match.phase==='landing'||match.hq&&performance.now()-match.hq.at<HQ.settle*1000||match.explorers.length>0||match.burners.length>0||s<TRAFFIC.from&&!!match.blaze&&match.blaze.size>0||match.spills.length>0||mireSeen()||pops.length>0||asCity()&&match.foe.gangs.length>0||!!reachOut||!!volley||flights.length>0||!!siloAim||!!shownOne||linesShown()||sparksOn());
+const moving_=()=>!!match&&!busy&&(match.phase==='landing'||match.hq&&performance.now()-match.hq.at<HQ.settle*1000||match.explorers.length>0||match.burners.length>0||s<TRAFFIC.from&&!!match.blaze&&match.blaze.size>0||match.spills.length>0||mireSeen()||pops.length>0||asCity()&&match.foe.gangs.length>0||!!reachOut||!!volley||flights.length>0||!!siloAim||!!shownOne||linesShown()||sparksOn());
 function drawMoving(x,now){
   const m=match,D=BURST.dot,mid=(W/2-ox)/s,X=a=>(ox+nearest(a,mid)*s)/D,Y=b=>(oy+b*s)/D,dot_=(u,v,w,c,a=1)=>{x.globalAlpha=a;x.fillStyle=c;x.fillRect(Math.round(u-w/2),Math.round(v-w/2),w,w)};
   drawLines(x,now);drawReach(x,now);if(reachOut){if(!reachOut.job)drawFireReach(x,now);else if(!JOBS[reachOut.job].aims)drawTownReach(x,now)}drawVolley(x,now);drawSiloAim(x,now);drawShots(x,now);
@@ -8174,19 +8061,225 @@ function rocketPic(){
   for(let j=106;j<140;j++)for(let i=-2;i<=2;i++)put_(28+i,j,red,1-(i+2)*.09);for(let j=128;j<134;j++)for(let i=-8;i<8;i++)if(Math.abs(i)>2)put_(28+i,j,[70,74,80],1-(i+8)*.03);
   return rocketArt=p.k;
 }
-function title(){if(match||el('title').open)return;el('title').showModal()}
-el('free').onclick=()=>el('title').close();
-el('again').onclick=()=>{const side=match?match.side:'nature';el('end').close();if(!busy){make();begin(side)}};
+// ---- A new game opens from space ----
+// Before a game the planet is seen from space: this very map wrapped round a ball, with its own clouds, and the rocket drifting in front of it. Once a side is
+// chosen the view follows the rocket down. The ball unrolls into the flat map on the way, clouds rush past, and begin() takes over with the rocket already in the air.
+// The planet is drawn by the graphics chip (WebGL 2) in dots of one screen point, and everything it used is let go again after the landing. Without WebGL 2 there
+// are only the stars and the rocket, and the game starts straight away, as it also does with Reduce Motion on.
+const VOYAGE={
+  wide:.62,high:.72, // How big the planet is: its radius as a share of the screen's width, and at most this share of its height.
+  spin:.022,tilt:.3, // How fast it turns, in radians a second, and how far its axis leans.
+  secs:5.9, // When the game takes over. All the times below are in seconds from the choice.
+  turn:[0,2.6],unroll:[1.1,3.9],back:[.9,2.7],dive:[2.7,5.7],cloud:[3.2,7],leave:[4,5.9],haze:[3.1,4.1], // Turning to the landing place, unrolling, drawing back to show it, diving, the clouds, which last until after the game has taken over, the rocket falling behind towards the top, and space turning to sky.
+  sheet:.5, // How wide the whole map is when the view is furthest back: tiles are this share smaller than in the first view.
+  meet:.27,fade:.5, // How far through its landing the rocket is when the game takes over, 0 to 1, and how long the two pictures melt into each other.
+};
+const space=(()=>{
+  const sheet=el('space'),craft=el('craft'),q=craft.getContext('2d'),TAU=6.283185;
+  let on=false,gl=null,parts=null,site=null,siteFor=null,t0=0,last=0,run=0,going=-1,side=null,lon=0,lat=0,from=null,done=0,ship={x:0,y:0,a:0,z:1},skies=new Map(),made=null;
+  const span=([a,b],t=going)=>ramp(a,b,t);
+  const VERT=`#version 300 es
+in vec2 p;uniform float k,lat,lift,f,d,roll;uniform vec2 mid,size;uniform float lon;out vec2 uv;out vec3 n,e;
+void main(){
+  // k is how curved the world is: 1 a ball, 0 a flat map. In between it is part of a larger ball, opened along the side facing away.
+  float a=p.x,b=p.y,c=max(k,.002),q=c*lat;vec3 N=vec3(cos(c*b)*sin(c*a),sin(c*b),cos(c*b)*cos(c*a));
+  N=vec3(N.x,N.y*cos(q)-N.z*sin(q),N.y*sin(q)+N.z*cos(q));vec3 P=N/c;P.z-=1./c;P+=N*lift;
+  mat2 r=mat2(cos(roll),sin(roll),-sin(roll),cos(roll));P.xy=r*P.xy;N.xy=r*N.xy;
+  float w=d-P.z;uv=vec2((lon+a)/6.2831853+.5,.5-b/3.14159265);n=N;e=vec3(-P.xy,w);
+  vec2 s=vec2(mid.x+f*P.x/w,mid.y-f*P.y/w);gl_Position=vec4((s.x/size.x*2.-1.)*w,(1.-s.y/size.y*2.)*w,(1.-2.*.02/max(w,.001))*w,w);
+}`;
+  const HEAD=`#version 300 es
+precision highp float;precision highp int;out vec4 o;uniform vec2 size;
+float dots(){ivec2 c=ivec2(gl_FragCoord.xy)&3;int m=c.y*4+c.x;const float D[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);return(D[m]+.5)/16.-.5;}
+float steps(float v,float n){return clamp(floor(v*n+.5+dots()*.9)/n,0.,1.);}
+float hash(vec2 p){uvec2 q=uvec2(ivec2(p)+32768)*uvec2(1597334677u,3812015801u);uint n=(q.x^q.y)*1597334677u;n^=n>>15;return float(n*2246822519u>>8)/16777216.;}
+float noise(vec2 p){vec2 i=floor(p),f=p-i;f*=f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fluff(vec2 p){return noise(p)*.5+noise(p*2.1+7.)*.27+noise(p*4.3+19.)*.15+noise(p*8.9+31.)*.08;}
+`;
+  // The ground: the map itself, with cloud shadows, sunlight from the top left, a glint on the sea and blue air towards the edge. flat: daylight as the game shows it.
+  const GROUND=HEAD+`in vec2 uv;in vec3 n,e;uniform sampler2D map,was,now;uniform float melt,gather,drift,k;
+void main(){
+  vec3 N=normalize(n),V=normalize(e),L=normalize(vec3(-.62,.55,.56)),c=texture(map,uv,-.6).rgb;
+  vec2 w=uv-vec2(drift+.006,.012);float veil=mix(texture(was,w).a,texture(now,w).a,melt)*gather;
+  float sea=smoothstep(.04,.16,c.b-max(c.r,c.g*.8)),sun=dot(N,L),day=steps(smoothstep(-.22,.62,sun),9.),rim=pow(1.-clamp(dot(N,V),0.,1.),2.6);
+  vec3 lit=c*(1.-veil*.42)*(.2+1.12*day)+vec3(.02,.03,.06);
+  lit+=sea*day*vec3(.75,.85,.9)*steps(pow(max(dot(reflect(-L,N),V),0.),14.),5.)*.5*(1.-veil);
+  lit=mix(lit*mix(vec3(.4,.5,.85),vec3(1),day),lit,.25);
+  lit=mix(lit,vec3(.36,.62,.98)*(.12+.95*day),steps(rim,10.)*.8);
+  o=vec4(mix(c,lit,smoothstep(0.,.8,k)),1);
+}`;
+  // The clouds, a little above the ground.
+  const CLOUDS=HEAD+`in vec2 uv;in vec3 n,e;uniform sampler2D was,now;uniform float melt,gather,drift,k,thick;
+void main(){
+  vec3 N=normalize(n),L=normalize(vec3(-.62,.55,.56));vec2 w=uv-vec2(drift,0);vec4 a=texture(was,w),b=texture(now,w);float A=mix(a.a,b.a,melt)*gather;
+  if(A<.02)discard;vec3 c=mix(a.rgb*a.a,b.rgb*b.a,melt)/max(mix(a.a,b.a,melt),.001);float day=steps(smoothstep(-.25,.5,dot(N,L)),9.);
+  c=mix(c,mix(c*vec3(.09,.12,.22),c*1.04,day),smoothstep(0.,.8,k));A*=thick*smoothstep(.02,.3,mix(1.,dot(N,normalize(e)),k));o=vec4(c*A,A);
+}`;
+  const FULL_='#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}';
+  // Behind it all: stars, a faint band of them, and the glow of the air round the planet.
+  const STARS=HEAD+`uniform vec2 ball,slide;uniform float R,glow,t,haze;
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y),s=p+slide;vec3 c=vec3(.016,.024,.052);
+  float band=exp(-pow(dot(s-size*.5,vec2(.5,.87))/(size.y*.16)-.4,2.)),dust=fluff(s/46.)*band;c+=steps(max(0.,dust-.3)*1.5,7.)*vec3(.13,.12,.24);
+  for(int l=0;l<3;l++){
+    float G=l==0?13.:l==1?31.:83.;vec2 m=floor(s/G),r=vec2(hash(m+float(l)*71.),hash(m+float(l)*71.+37.));float h=hash(m+float(l)*71.+91.);if(h>(l==0?.3+band*.4:.62))continue;
+    vec2 at=floor((m+.1+r*.8)*G),u=abs(floor(s)-at);float b=(l==0?.34:l==1?.7:1.)*(.55+.45*hash(m+5.))*(l>0?.8+.2*sin(t*(1.+h*3.)+h*40.):1.);
+    vec3 ink=mix(vec3(1,.86,.7),vec3(.74,.85,1),hash(m+17.));if(u.x+u.y<.5)c+=ink*b;else if(l==2&&u.x+u.y<1.5)c+=ink*b*.38;
+  }
+  vec2 q=p-ball;float r=length(q)/R,sun=dot(normalize(q),normalize(vec2(-.62,-.55)));
+  if(r>.98&&glow>0.)c+=vec3(.3,.6,1.)*steps(exp(-(r-1.)*(r>1.?17.:0.))*smoothstep(-.75,.8,sun)*glow,12.)*.85;
+  o=vec4(mix(c,vec3(.9,.94,.98),haze),1);
+}`;
+  // Flying down through the clouds: three sheets of them rushing outwards, one behind the other.
+  const RUSH=HEAD+`uniform float go;
+void main(){
+  vec2 p=(gl_FragCoord.xy-size*vec2(.5,.52))/min(size.x,size.y);vec4 c=vec4(0);
+  for(int l=0;l<4;l++){
+    float at=go*1.75-float(l)*.25;if(at<=0.||at>=1.)continue;
+    float near=exp(mix(2.3,-1.5,at)),v=fluff(p*near*3.+float(l)*vec2(37.,17.)+100.),a=smoothstep(.5-.16*sin(at*3.1416),.66,v)*smoothstep(0.,.25,at)*(1.-smoothstep(.62,1.,at));
+    float light=steps(clamp((v-.42)*2.6+.25-(fluff((p+vec2(-.02,.03)/near)*near*3.+float(l)*vec2(37.,17.)+100.)-v)*5.,0.,1.),5.);a=steps(a,6.);
+    vec3 ink=mix(vec3(.66,.74,.86),vec3(1),light);c=vec4(ink*a,a)+c*(1.-a);
+  }
+  o=c;
+}`;
+  function start(){
+    gl=sheet.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,powerPreference:'high-performance'});if(!gl||gl.isContextLost()){gl=null;return}
+    const make_=(vs,fs)=>{const p=gl.createProgram();for(const[kind,text]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(kind);gl.shaderSource(h,text);gl.compileShader(h);gl.attachShader(p,h)}
+      gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||'WebGL');
+      const at={};for(let n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);n--;){const u=gl.getActiveUniform(p,n);at[u.name]=[gl.getUniformLocation(p,u.name),u.type]}return{p,at}};
+    try{
+      const A=128,B=64,v=[],n=[];for(let j=0;j<=B;j++)for(let i=0;i<=A;i++)v.push((i/A-.5)*TAU,(.5-j/B)*TAU/2);
+      for(let j=0;j<B;j++)for(let i=0;i<A;i++){const k=j*(A+1)+i;n.push(k,k+A+1,k+1,k+1,k+A+1,k+A+2)}
+      const buffer=(kind,data)=>{const b=gl.createBuffer();gl.bindBuffer(kind,b);gl.bufferData(kind,data,gl.STATIC_DRAW);return b};
+      parts={ground:make_(VERT,GROUND),clouds:make_(VERT,CLOUDS),stars:make_(FULL_,STARS),rush:make_(FULL_,RUSH),ball:buffer(gl.ARRAY_BUFFER,new Float32Array(v)),order:buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(n)),n:n.length,
+        full:buffer(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3])),map:null,none:image(1,1,new Uint8Array(4),false)};
+    }catch(e){console.warn(e);gl=null}
+  }
+  function image(w,h,data,fine){
+    const k=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,k);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+    if(fine)gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,fine?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,fine?gl.NEAREST:gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return k;
+  }
+  const bytes=a=>new Uint8Array(a.buffer,a.byteOffset,a.byteLength);
+  // The picture of one finished sky. Only the two in use are kept.
+  function skyOf(sheet_){
+    if(!sky.ready)return parts.none;let k=skies.get(sheet_);if(k)return k;
+    for(const[o,old]of skies)if(o!==sky.from&&o!==sky.to){gl.deleteTexture(old);skies.delete(o)}
+    skies.set(sheet_,k=image(CX,CY,bytes(sheet_.seen),false));return k;
+  }
+  function use(part,values,list){
+    const{p,at}=part;gl.useProgram(p);let unit=0;
+    for(const name in at){const[u,type]=at[name],v=values[name];if(type===gl.SAMPLER_2D){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,v);gl.uniform1i(u,unit++)}else if(type===gl.FLOAT_VEC2)gl.uniform2f(u,...v);else gl.uniform1f(u,v)}
+    gl.bindBuffer(gl.ARRAY_BUFFER,list?parts.ball:parts.full);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+    if(list){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,parts.order);gl.drawElements(gl.TRIANGLES,parts.n,gl.UNSIGNED_SHORT,0)}else gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  // Where things are at this moment: the planet, how curved and how near it is, and which place faces us.
+  const mixed=(a,b,t)=>a+(b-a)*t;
+  function view(){
+    const top=el('title').open?el('title').getBoundingClientRect().top:0;if(top>60&&(!view.top||el('rules').hidden))view.top=top;const room=view.top||H*.62;
+    const R=Math.min(VOYAGE.wide*W,VOYAGE.high*H),f=3.2*R,d0=Math.hypot(f/R,1)-1,y0=room*.4+R,S0=f/d0,end=(side?Math.max(fitScale(),4):fitScale())*NX/TAU;
+    if(going<0)return{R,f,d:d0,k:1,x:W/2,y:y0,lon,lat,roll:VOYAGE.tilt,ballR:R};
+    const e=span(VOYAGE.turn),k=1-span(VOYAGE.unroll),out=span(VOYAGE.back),down=span(VOYAGE.dive),far=Math.max(W/TAU*1.06,S0*VOYAGE.sheet),S=Math.exp(mixed(mixed(Math.log(S0),Math.log(Math.min(S0,far)),out),Math.log(end),down));
+    const d=f/S,D=1/Math.max(k,.02)+d;return{R,f,d,k,x:W/2,y:mixed(y0,H/2,span([.2,2.7])),lon:mixed(from.lon,from.to,e),lat:mixed(mixed(from.lat,from.lat1*.35,e),from.lat1,down),roll:VOYAGE.tilt*(1-span([.6,3])),ballR:f/Math.sqrt(Math.max(1e-6,(D*Math.max(k,.02))**2-1))};
+  }
+  function paint_(v){
+    if(sheet.width!==Math.round(W)||sheet.height!==Math.round(H)){sheet.width=Math.round(W);sheet.height=Math.round(H)}
+    if(made!==g){if(parts.map)gl.deleteTexture(parts.map);parts.map=image(HX,HY,bytes(tex),true);made=g}
+    const size=[sheet.width,sheet.height],both={size,k:v.k,lat:v.lat,lon:v.lon,f:v.f,d:v.d,roll:v.roll,mid:[v.x,v.y],map:parts.map,was:skyOf(sky.from),now:skyOf(sky.to),melt:sky.mix,gather:inSky(),drift:drifted()/NX};
+    gl.viewport(0,0,...size);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+    use(parts.stars,{size,ball:[v.x,v.y],R:v.ballR,glow:clamp(v.k*1.6-.6),t:run,haze:going<0?0:span(VOYAGE.haze),slide:[v.lon*18,(going<0?0:span([.2,3])*60)]},false);
+    gl.enable(gl.DEPTH_TEST);use(parts.ground,{...both,lift:0},true);
+    const thick=(going<0?1:1-span([VOYAGE.dive[0]+.6,VOYAGE.dive[1]-.6]))*.94;
+    if(thick>0&&sky.ready){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);use(parts.clouds,{...both,lift:.014,thick},true)}
+    const go=going<0?0:clamp((going-VOYAGE.cloud[0])/(VOYAGE.cloud[1]-VOYAGE.cloud[0]));
+    if(go>0||done){gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);
+      // The game shows through as the planet melts away under the clouds.
+      if(done){gl.blendColor(0,0,0,1-ramp(0,VOYAGE.fade,(performance.now()-done)/1000));gl.blendFunc(gl.ZERO,gl.CONSTANT_ALPHA);use(parts.rush,{size,go:0},false)}
+      gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);use(parts.rush,{size,go},false)}
+  }
+  // The rocket. It drifts and rolls slowly, then rights itself, lights its engine and goes down tail first, the way it lands.
+  function sail(v){
+    const w=Math.round(W),h=Math.round(H);if(craft.width!==w||craft.height!==h){craft.width=w;craft.height=h}q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,w,h);
+    if(!gl){q.fillStyle='#04060d';q.fillRect(0,0,w,h);for(let n=0;n<220;n++){q.fillStyle=n%7?'#8f9bb8':'#eef3ff';q.fillRect((n*137.5+31)%w|0,(n*n*47.3+n*11)%h|0,n%11?1:2,n%11?1:2)}}
+    const room=view.top||H*.62,big=Math.min(1.1,Math.max(.62,room/520)),t=run,still=calmer.matches;
+    const X0=W/2+(still?0:Math.sin(t*.11+.6)*W*.17),Y0=room*.36+(still?0:Math.sin(t*.23)*room*.035),A0=-.72+(still?0:Math.sin(t*.17)*.16);let burn=0;
+    if(going<0)ship={x:X0,y:Y0,a:A0,z:big};
+    else{
+      const e=span([0,1.5]),z=mixed(big,.5,span([.6,5])),l=clamp((going-VOYAGE.leave[0])/(VOYAGE.leave[1]-VOYAGE.leave[0])),T=VOYAGE.leave[1]-VOYAGE.leave[0],m=1-VOYAGE.meet;burn=ramp(.5,1.3,going);
+      // In the end it has the place and the speed that the game's own landing has at that moment.
+      const end=H/2-m*m*H*.75-72*z,speed=2*m*.75*H/FALLS*T,low=H*.44,l2=l*l,l3=l2*l;
+      ship={x:mixed(ship.x0,W/2,span([0,2.2])),y:mixed(ship.y0,low,span([.3,2.8]))*(1-(3*l2-2*l3))+end*(3*l2-2*l3)+speed*(l3-l2),a:ship.a0*(1-e),z,x0:ship.x0,y0:ship.y0,a0:ship.a0};
+      if(done&&match){const p=clamp((performance.now()-match.t0)/1000/FALLS);ship.y=H/2-(1-p)**2*H*.75-72*z;ship.x=W/2}
+    }
+    const{x,y,a,z}=ship,jolt=burn&&!still?Math.sin(t*71)*burn*.7*(1-span([4,5])):0;q.imageSmoothingEnabled=false;q.translate(Math.round(x+jolt),Math.round(y));q.rotate(a);
+    const dot_=(u,b,s_,c,f)=>{q.globalAlpha=f;q.fillStyle=c;q.fillRect(Math.round(u-s_/2),Math.round(b-s_/2),s_,s_)};
+    if(burn)for(let n=0;n<90;n++){const f=(n*.137+t*3.8)%1,w=(1-f*.7)*12*z;dot_(Math.sin(n*7.1)*w*(.4+f*.5),(66+f*(58+26*Math.sin(t*14+n))*burn)*z,Math.max(1,Math.round((1-f)*7*z+1)),f<.25?'#fff6d0':f<.55?'#ffcf5a':f<.8?'#f08a3c':'#8a5a52',(1-f*.6)*burn)}
+    q.globalAlpha=1;q.drawImage(rocketPic(),-28*z,-72*z,56*z,144*z);
+    // A light that blinks on its nose, and now and then a puff from a small thruster while it drifts.
+    if(!still&&going<0){if(t%1.8<.16){dot_(0,-70*z,3,'#ff6a5a',1);dot_(0,-70*z,7,'#ff6a5a',.35)}const c_=t%6.5;if(c_<.7)for(let n=0;n<16;n++){const f=(n/16+c_*1.6)%1;dot_((13+f*26)*z,(-44+Math.sin(n*5.3)*f*9)*z,2,'#dfe9f5',(1-f)*(1-c_/.7)*.8)}}
+    q.globalAlpha=1;
+  }
+  // The side of the planet with the best mix of land and sea to begin with.
+  function vista(){
+    let best=[0,.3],most=-1;
+    for(let n=0;n<40;n++){
+      const o=n/40*TAU-TAU/2,l=n%2?-.32:.32;let wet=0,all=0;
+      for(let b=-6;b<=5;b++)for(let a=-7;a<=7;a++){const j=(.5-l/TAU*2-b/20)*NY|0;if(j<60||j>=NY-60)continue;all++;if(tile((o/TAU+.5+a/36)*NX|0,j)===2)wet++}
+      const v=1-Math.abs(wet/all-.42)+Math.random()*.05;if(v>most){most=v;best=[o,l]}
+    }
+    return best;
+  }
+  function frame(now){
+    if(!on)return;requestAnimationFrame(frame);if(!W)return;const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;run+=dt;
+    if(going>=0)going+=dt;else if(!calmer.matches)lon+=dt*VOYAGE.spin;
+    if(gl&&gl.isContextLost())gl=null;const v=view();if(gl)paint_(v);sail(v);
+    if(going<0)return;
+    if(!done&&(!gl||going>=VOYAGE.secs)){arrive();return}
+    if(done){const f=clamp((now-done)/1000/VOYAGE.fade);craft.style.opacity=side?1:1-f;if(f>=1&&!craft.hidden&&(!side||performance.now()-match?.t0>FALLS*990))craft.hidden=true;if(going>=VOYAGE.cloud[1]&&f>=1)shut_()}
+  }
+  function arrive(){
+    busy=false;done=1;if(side){begin(side);if(match)match.t0=performance.now()-VOYAGE.meet*FALLS*1000;else side=null}else{fit();controls()}
+    done=performance.now();document.body.classList.remove('afar');
+  }
+  function shut_(){
+    on=false;busy=false;document.body.classList.remove('afar');sheet.hidden=craft.hidden=true;sheet.style.opacity=craft.style.opacity=1;craft.width=craft.height=1;
+    // The planet's pictures are given back straight away, as a phone has little memory for them.
+    if(gl){for(const k of[...skies.values(),parts.map,parts.none])if(k)gl.deleteTexture(k);for(const k of[parts.ball,parts.order,parts.full])gl.deleteBuffer(k);for(const k of['ground','clouds','stars','rush'])gl.deleteProgram(parts[k].p);sheet.width=sheet.height=1}
+    skies.clear();gl=parts=made=null;
+  }
+  return{
+    get on(){return on},
+    // The landing place, worked out beforehand so that the view knows where to go.
+    site:()=>siteFor===g?site:null,
+    open(){
+      if(on)shut_();let at=findSites();for(let n=0;n<4&&!at;n++){make();at=findSites()}siteFor=g;site=at&&{at,base:hqPlan(at[0],at[1])};
+      on=busy=true;done=0;going=-1;side=null;view.top=0;[lon,lat]=vista();last=performance.now();
+      document.body.classList.add('afar');sheet.hidden=craft.hidden=false;sheet.style.opacity=craft.style.opacity=1;start();requestAnimationFrame(frame);
+    },
+    // A side was chosen, or free play with none.
+    go(who){
+      el('title').close();if(!on||going>=0)return;side=who;
+      if(calmer.matches||!gl){arrive();shut_();return}
+      const p=side&&site?site.base.hq:{x:NX/2,y:NY/2},want=(p.x/NX-.5)*TAU,lon1=lon+mod_(want-lon+TAU/2,TAU)-TAU/2;
+      from={lon,lat,to:lon1,lat1:(.5-p.y/NY)*TAU/2};ship.x0=ship.x;ship.y0=ship.y;ship.a0=ship.a;going=0;
+    }};
+})();
+function title(){if(match||el('title').open)return;el('rules').hidden=true;space.open();el('title').showModal();el('title').focus()}
+el('free').onclick=()=>space.go(null);
+el('title').oncancel=e=>{e.preventDefault();space.go(null)};
+el('how').onclick=()=>{const p=el('rules');p.hidden=!p.hidden;el('how').setAttribute('aria-expanded',!p.hidden)};
+el('again').onclick=()=>{el('end').close();if(!busy){make();title()}};
 el('watch').onclick=()=>el('end').close();
 el('push').onclick=()=>reachOut?stopReach():startReach();
 el('calloff').onclick=stopReach;el('unreach').onclick=unpick;el('better').onclick=()=>{if(shownOne&&asCity()&&upgradeSilo(match,shownOne.q)){showReach();showGame(true)}};
 // Any other button puts the reach away, except pause.
-for(const id of['dock','ball','home','foe'])el(id).addEventListener('click',e=>{if(!e.target.closest('#reach,#pause'))unpick()});el('grow').onclick=()=>reachOut&&reachOut.job?doJob():sendTendril();
+for(const id of['dock','home','foe'])el(id).addEventListener('click',e=>{if(!e.target.closest('#reach,#pause'))unpick()});el('grow').onclick=()=>reachOut&&reachOut.job?doJob():sendTendril();
 el('home').onclick=()=>{if(asCity()){if(match.mother)goHome();return}if(match&&match.mother)fly(match.x,match.y-12,Math.max(fitScale(),2.6))};
 let visits=0;
 el('foe').onclick=()=>{if(asCity()){if(match.mother)goTrees(visits++);return}const list=match?big_().sort((a,b)=>gap(a,match.x,match.y)-gap(b,match.x,match.y)):[];if(list.length&&match.mother){const c=list[visits++%list.length];fly(c.x,c.y,Math.max(fitScale(),2.6))}};
 el('deal').onclick=()=>{el('deal').hidden=true};
-for(const id of['bomb','brush','stake','torch','more','fit','new'])el(id).addEventListener('click',()=>{stopReach();hideCards()});
+for(const id of['bomb','brush','stake','torch','more','new'])el(id).addEventListener('click',()=>{stopReach();hideCards()});
 el('pave_').onclick=()=>reachOut&&!siloJob()?stopReach():startJob('road');
 el('silo').onclick=()=>siloJob()?stopReach():startJob(ownSilos().length?'missile':'silo');
 el('swap').onclick=()=>startJob(reachOut&&reachOut.job==='missile'?'silo':'missile');
@@ -8222,15 +8315,11 @@ let signRoom=null;
 // The part of the screen that signs keep to: clear of the panels at the top and the buttons at the bottom.
 function roomForSigns(){
   const key=W+' '+H;if(signRoom&&signRoom.key===key)return signRoom;const a=el('foe').getBoundingClientRect(),b=el('dock').getBoundingClientRect(),side=Math.max(0,a.left-8);
-  return signRoom={key,l:side+SIGN.inset,r:W-side-SIGN.inset,t:Math.max(a.bottom+SIGN.inset-4,el('ball').getBoundingClientRect().bottom+SIGN.size/2),b:b.top-SIGN.inset};
+  return signRoom={key,l:side+SIGN.inset,r:W-side-SIGN.inset,t:a.bottom+SIGN.inset-4,b:b.top-SIGN.inset};
 }
 function placeSign(q,kind,to,tall){
-  const box=roomForSigns(),low=box.b-(aim||brush||reachOut||shownOne?50:0),cx=(box.l+box.r)/2,cy=(box.t+low)/2;let u,v,bx_,by,beyond=false;
-  if(globe){
-    const la=(.5-to.y/NY)*Math.PI,lo=(to.x/NX-.5)*6.283185-yaw,R=radius(),cp=Math.cos(pitch),sp=Math.sin(pitch),c_=Math.cos(la),y=Math.sin(la),X=c_*Math.sin(lo),Y=-(y*cp-c_*Math.cos(lo)*sp);
-    if(y*sp+c_*Math.cos(lo)*cp>.05){u=W/2+R*X;v=H/2+R*Y;bx_=u;by=v-SIGN.over}
-    else{const n=Math.hypot(X,Y)||1;beyond=true;bx_=W/2+X/n*R;by=H/2+Y/n*R;u=W/2+X/n*R*3;v=H/2+Y/n*R*3} // Round the back: over the horizon that way.
-  }else{
+  const box=roomForSigns(),low=box.b-(aim||brush||reachOut||shownOne?50:0),cx=(box.l+box.r)/2,cy=(box.t+low)/2;let u,v,bx_,by;
+  {
     const mid=(W/2-ox)/s;let dx=nearest(to.x,mid)-mid;v=oy+to.y*s;
     // Almost exactly half way round, either way will do, so keep to the side it was on.
     if(loops()&&NX/2-Math.abs(dx)<40&&q.side&&Math.sign(dx)!==q.side&&(NX-Math.abs(dx))*s>W/2)dx+=q.side*NX;q.side=Math.sign(dx);
@@ -8249,7 +8338,7 @@ function showSigns(){
     if(m&&!busy&&W&&m.phase!=='landing'){
       if(q.kind==='tree'){const o=m.mother;if(o&&!o.dead&&!o.fell)on=placeSign(q,'tree',o,o.size>0?giantOf(o).h*z*Math.min(1,.2+o.size):0)}
       else if(hqOf())on=placeSign(q,'hq',hqOf(),HQ.tall*1.5*z); // It is nearly as wide as it is high, so it can be made out sooner than a tree.
-      else{const o=globe?nearestCity(m):nearestTo((W/2-ox)/s,(H/2-oy)/s);if(o)on=placeSign(q,'city',o,s<.6?0:1e3)} // Its pin on the map is enough when it is in view.
+      else{const o=nearestTo((W/2-ox)/s,(H/2-oy)/s);if(o)on=placeSign(q,'city',o,s<.6?0:1e3)} // Its pin on the map is enough when it is in view.
     }
     if(on!==q.on){q.on=on;q.k.hidden=!on}
   }
@@ -8262,8 +8351,8 @@ function tapSign(p){
 }
 
 // ---- Icons over things of interest ----
-// From far out a small icon with a point at the bottom stands on everything listed here, so it can be found on the map and on the globe. Close up, once the
-// real thing is tall enough on the screen, its icon goes. A tap on one does what a tap on the thing does, and on the globe it flies there.
+// From far out a small icon with a point at the bottom stands on everything listed here, so it can be found on the map. Close up, once the
+// real thing is tall enough on the screen, its icon goes. A tap on one does what a tap on the thing does,.
 // To add another kind: one line in MARKS, and its picture in MARK_ART as [edge, back, 11 by 11 pixels in the colours of SIGN_INK].
 // A tree has signed set while its icon stands over it, so that anything rising from the tree can start above the icon.
 // all: the things, each with x and y. look: which picture. tall: how high it stands, in pixels at 8 to a tile. seen: how high on screen before its icon goes.
@@ -8285,18 +8374,12 @@ function markPic(look){
 }
 // Every icon in view, furthest back first: {kind, q, X, Y, z}. X,Y is where its point touches, in screen pixels, and z the size of one of its pixels.
 function marksShown(){
-  const out=[];if(busy||!W||!globe&&s>=MARK.near)return out;const d=devicePixelRatio||1,z=Math.round((globe||s<.6?1.35:1.7)*d)/d,mid=(W/2-ox)/s;
+  const out=[];if(busy||!W||s>=MARK.near)return out;const d=devicePixelRatio||1,z=Math.round((s<.6?1.35:1.7)*d)/d,mid=(W/2-ox)/s;
   for(const kind of MARKS)for(const q of kind.all()){
-    if(globe){const at=onBall(q);if(at)out.push({kind,q,X:at[0],Y:at[1],z});continue}
     if(kind.tall(q)*s/P>=kind.seen)continue;const X=ox+nearest(q.x,mid)*s,Y=oy+q.y*s;if(Y<-4||Y>H+MARK.h*z)continue;
     for(let n=-1;n<=1;n++){const u=X+n*NX*s;if(n&&!loops()||u<-MARK.w*z||u>W+MARK.w*z)continue;out.push({kind,q,X:u,Y,z})}
   }
   return out.sort((a,b)=>a.Y-b.Y);
-}
-// Where a place is on the screen while the globe shows, or null if it is round the back.
-function onBall(q){
-  const R=radius(),cp=Math.cos(pitch),sp=Math.sin(pitch),la=(.5-q.y/NY)*Math.PI,lo=(q.x/NX-.5)*6.283185-yaw,c_=Math.cos(la),y=Math.sin(la);
-  return y*sp+c_*Math.cos(lo)*cp<.1?null:[W/2+R*c_*Math.sin(lo),H/2-R*(y*cp-c_*Math.cos(lo)*sp)];
 }
 function drawMarks(x){
   const list=marksShown();for(const q of pods)q.signed=false;for(const o of list)o.q.signed=true;if(!list.length)return;x.save();x.imageSmoothingEnabled=false;x.globalAlpha=1;
@@ -8351,7 +8434,7 @@ function heartFirst(p,silo){const t=cityAt(p);if(!t)return false;const x=(p[0]-o
 // Shows the reach of what was tapped. A second tap on it, or one on open ground, puts it away. True if the tap was used.
 function tapReach(p){
   if(tapBreak(p))return true;
-  if(!match||busy||globe||aim||brush||reachOut||placing||opening())return false;let o=thingAt(p);const was=shownOne;
+  if(!match||busy||aim||brush||reachOut||placing||opening())return false;let o=thingAt(p);const was=shownOne;
   if(o&&o.kind==='silo'&&heartFirst(p,o.q))o=null;
   if(was)unpick();if(!o){const t=cityAt(p);if(!t)return tapHq(p);if(was&&(was.kind==='silo'||was.q===t.q))return true;shownOne=t;shut();hideCards();el('reach').hidden=false;showReach();return true}if(was&&was.q===o.q&&hasMenu(o.q))return true;if(was&&was.q===o.q)return !markAt(p)&&!signs.some(q=>q.on&&Math.hypot(q.x-p[0],q.y-p[1])<26); // A second tap on a sign goes there.
   shownOne=o;shut();hideCards();el('reach').hidden=false;showReach();
@@ -8359,7 +8442,7 @@ function tapReach(p){
 }
 function unpick(){if(shownOne){shownOne=null;el('reach').hidden=true}}
 function showReach(){
-  const o=shownOne;if(!o)return;if(!stillThere(o)||globe||aim||brush||reachOut){unpick();return}
+  const o=shownOne;if(!o)return;if(!stillThere(o)||aim||brush||reachOut){unpick();return}
   const q=o.q,silo=o.kind==='silo',put=(id,t)=>{if(el(id).textContent!==t)el(id).textContent=t};
   if(o.brush){put('reach_',SPOKES[o.brush].name+'. Tap a size, or hold it and slide to paint');el('better').hidden=true;return}
   if(o.kind==='city'){put('reach_',(q===homeCity()&&hqOf()?'Headquarters city. '+wardWords('city'):q.alone?'City, cut off from the others':'City')+'. Tap a choice, or hold it and slide');el('better').hidden=true;return}
@@ -8634,7 +8717,7 @@ const HQ={kind:5,L:5.5,D:4.5,tall:92, // Half its width and depth, in tiles, and
 const hqOf=()=>{const q=match&&match.hq;return q&&sites[q.id]===q&&!q.left?q:null};
 // Where the pin of a city stands: on top of its headquarters if it has one, otherwise on its centre. Null while the round sign of the headquarters is there instead.
 function pinSpot(c){
-  const q=hqOf();if(!q||q.city!==c)return c;if(globe||HQ.tall*1.5*s/P<SIGN.seen[1])return null;
+  const q=hqOf();if(!q||q.city!==c)return c;if(HQ.tall*1.5*s/P<SIGN.seen[1])return null;
   return{x:mod(q.x+.9*q.sn),y:q.y-.9*q.cs-HQ.tall/P};
 }
 // Would the crater of a seed bomb at x,y touch it?
@@ -8733,7 +8816,7 @@ const POP={life:1.6,rise:16,most:40,ink:{nature:'#c8f58a',city:'#ffc95c',water:'
 const POP_DIGITS=['01110100011001110101110011000101110','00100011000010000100001000010001110','01110100010000100010001000100011111','11111000100010000010000011000101110','00010001100101010010111110001000010','11111100001111000001000011000101110','00110010001000011110100011000101110','11111000010001000100010000100001000','01110100011000101110100011000101110','01110100011000101111000010001001100'],POP_PLUS='00000001000010011111001000010000000';
 let pops=[];const popArt=new Map();
 function popPoints(x,y,n,side,q=null){
-  if(typeof document==='undefined'||document.hidden||globe)return;const now=performance.now(),last=pops.find(p=>p.x===x&&p.y===y&&now-p.t0<450);
+  if(typeof document==='undefined'||document.hidden)return;const now=performance.now(),last=pops.find(p=>p.x===x&&p.y===y&&now-p.t0<450);
   if(last){last.n+=n;return}pops.push({x,y,n,side,q,t0:now});if(pops.length>POP.most)pops.shift(); // At high speed payments run together into one number.
 }
 // A number in dots, with a dark edge so that it reads on any ground.
@@ -9252,7 +9335,7 @@ function roadToOre(m){
 }
 // A tap on a node or a mine says what it is.
 function tapNode(p){
-  if(!match||busy||globe||aim||brush||reachOut||placing||opening())return false;const q=nodeAt((p[0]-ox)/s,(p[1]-oy)/s,Math.max(LODE.R,20/s));if(!q)return false;
+  if(!match||busy||aim||brush||reachOut||placing||opening())return false;const q=nodeAt((p[0]-ox)/s,(p[1]-oy)/s,Math.max(LODE.R,20/s));if(!q)return false;
   const o=ORES[q.ore],w=q.mine,Name=o.name[0].toUpperCase()+o.name.slice(1);
   if(w)say(Name+' mine. '+(w.left?'Cut off from its city, so it earns nothing':(asCity()?'It earns you ':'It earns the city ')+LODE.pay+' point every '+LODE.every+' seconds'));
   else say(Name+' seam. '+(asCity()?'Bring a road to it and it becomes a mine that earns you points':'If the city’s streets reach it, it becomes a mine that earns the city points'));return true;
@@ -9621,7 +9704,7 @@ function inkLights(g_,kind,turn_){
 // A small cut stone, 5 dots wide.
 function gem(g_,x,y,z,on,ink,hot,dark){['.ooo.','oaabo','oabbo','obbbo','.ooo.'].forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='.')return;g_.fillStyle=c==='o'?'#0d1712':on?c==='a'?hot:ink:c==='a'?'#5c646c':dark;g_.fillRect(x+i*z,y+j*z,z,z)}))}
 function drawWards(x){
-  const m=match;if(!m||!m.ward||m.over||busy||globe)return;const mid=(W/2-ox)/s,z=s/P;
+  const m=match;if(!m||!m.ward||m.over||busy)return;const mid=(W/2-ox)/s,z=s/P;
   for(const sign of signs){
     const side=sign.kind==='tree'?'nature':'city',q=side==='city'?hqOf():m.mother;if(!q||q.dead||q.fell)continue;const X=ox+nearest(q.x,mid)*s,Y=oy+q.y*s,[ink,hot,dark]=WARD.ink[side];
     if(X<-300||X>W+300||Y<-60||Y>H+500)continue;
@@ -10233,7 +10316,7 @@ function blazeUp(m,x,y,r){
 // ---- What the lines look like ----
 // Dots along the real road or tendril, on the same sheet as the reach lines, with pulses of supplies running along them. A broken line is red, with a cross
 // where it was cut. Close up they go away, because then the road or the tendril itself can be seen.
-const linesShown=()=>!!match&&!match.over&&!globe&&!busy&&s<LINE.far&&match.phase==='play'&&((match.roads_||[]).length>0||(match.broken||[]).length>0||creepers.some(v=>v.line));
+const linesShown=()=>!!match&&!match.over&&!busy&&s<LINE.far&&match.phase==='play'&&((match.roads_||[]).length>0||(match.broken||[]).length>0||creepers.some(v=>v.line));
 // Each dot and its shadow together hide three quarters of what is under them.
 function drawLine(x,now,pts,[ink,hot,dark],how){
   const D=BURST.dot,mid=(W/2-ox)/s,w=W/D,h=H/D,every=how==='off'?7:5,run=now/(how==='off'?1e12:26);if(pts.length<2)return;
@@ -10259,7 +10342,7 @@ const tiesShown=()=>{const m=match;return m&&m.ties?m.ties.filter(v=>v.line&&v.t
 let sparkAt=0,sparkNear=false;
 // Is there one on the screen? Looked up a few times a second, because the picture only has to keep moving while there is.
 function sparksOn(){
-  if(!match||match.over||globe||busy||s<LINE.far||match.phase!=='play')return false;const t=performance.now();if(t-sparkAt<250&&t>=sparkAt)return sparkNear;sparkAt=t;const mid=(W/2-ox)/s;
+  if(!match||match.over||busy||s<LINE.far||match.phase!=='play')return false;const t=performance.now();if(t-sparkAt<250&&t>=sparkAt)return sparkNear;sparkAt=t;const mid=(W/2-ox)/s;
   return sparkNear=tiesShown().some(v=>lineWay(v).some(p=>{const X=ox+nearest(mod(p[0]),mid)*s,Y=oy+p[1]*s;return X>-60&&X<W+60&&Y>-60&&Y<H+60}));
 }
 function drawSparks(x,now){
@@ -10301,7 +10384,7 @@ function chainPic(){
 }
 // Every broken sign on the screen: {city or tree, X, Y}, by its middle.
 function breaks(){
-  if(!match||match.over||globe||busy||!W||s>=LINE.sign)return[];const out=[],mid=(W/2-ox)/s,add=(q,k,X0_,Y)=>{for(let n=-1;n<=1;n++){const X=X0_+n*NX*s;if(n&&!loops()||X<-20||X>W+20||Y<-20||Y>H+20)continue;out.push({[k]:q,X,Y})}};
+  if(!match||match.over||busy||!W||s>=LINE.sign)return[];const out=[],mid=(W/2-ox)/s,add=(q,k,X0_,Y)=>{for(let n=-1;n<=1;n++){const X=X0_+n*NX*s;if(n&&!loops()||X<-20||X>W+20||Y<-20||Y>H+20)continue;out.push({[k]:q,X,Y})}};
   for(const c of big_())if(c.alone){const X=ox+nearest(c.x,mid)*s+24,Y=oy+c.y*s-26;add(c,'city',X,signs.some(q=>q.on&&Math.abs(q.x-X)<42&&Math.abs(q.y-Y)<42)?Y+56:Y)} // Clear of the headquarters’ icon.
   for(const q of pods)if(q.loose&&!q.dead)add(q,'tree',ox+nearest(q.x,mid)*s+31,oy+q.y*s-26);
   return out;
@@ -10309,7 +10392,7 @@ function breaks(){
 function drawBreaks(x){const l=breaks();if(!l.length)return;x.save();x.imageSmoothingEnabled=false;x.globalAlpha=1;for(const o of l)x.drawImage(chainPic(),Math.round(o.X-12.75),Math.round(o.Y-12.75),25.5,25.5);x.restore()}
 // A tap on the sign over a cut-off city, as the city, or on the red cross where the highway is broken: plans the works that mend it, ready to confirm. On a tree it shows the tree's reach, like the tree itself.
 function tapBreak(p){
-  if(!match||busy||globe||aim||brush||reachOut||placing||opening())return false;const o=breaks().find(o=>Math.hypot(o.X-p[0],o.Y-p[1])<20),mid=(W/2-ox)/s;
+  if(!match||busy||aim||brush||reachOut||placing||opening())return false;const o=breaks().find(o=>Math.hypot(o.X-p[0],o.Y-p[1])<20),mid=(W/2-ox)/s;
   const x_=!o&&asCity()&&linesShown()&&(match.broken||[]).find(l=>Math.hypot(ox+nearest(l.gap[0],mid)*s-p[0],oy+l.gap[1]*s-p[1])<18);
   if(!x_&&(!o||!o.city))return false;const c=x_?null:o.city;
   if(!asCity()){say('This city is cut off. Its silos have no upgrades and load at half speed',6000);return true}
@@ -10818,10 +10901,6 @@ function drawPins(x){
   if(!match||busy)return;const mid=(W/2-ox)/s,z=s<.6?1:s<3?1.5:2;
   for(const c of big_().filter(c=>!c.wake).sort((a,b)=>a.y-b.y).map(pinSpot).filter(Boolean))for(let u=ox+nearest(c.x,mid)*s,n=-1;n<=1;n++){const X=u+n*NX*s;if(n&&!loops()||X<-20||X>W+20)continue;pin(x,X,oy+c.y*s,z)}
 }
-function pinsOnBall(){
-  if(!match)return;const R=radius(),cp=Math.cos(pitch),sp=Math.sin(pitch);
-  for(const c of big_().filter(c=>!c.wake).map(pinSpot).filter(Boolean)){const la=(.5-c.y/NY)*Math.PI,lo=(c.x/NX-.5)*6.283185-yaw,c_=Math.cos(la),y=Math.sin(la);if(y*sp+c_*Math.cos(lo)*cp<.1)continue;pin(x,W/2+R*c_*Math.sin(lo),H/2-R*(y*cp-c_*Math.cos(lo)*sp),1)}
-}
 
 // ---- The city against the trees of seed bombs ----
 // A tree that nobody fights keeps growing: its green reaches further every day, and more young trees stand along its tendrils. Only points buy the city a push against it.
@@ -10901,7 +10980,7 @@ const JOBS={...SILO_JOBS,
 };
 function startJob(id){
   if(busy||!asCity()||match.over||match.phase!=='play')return;stopBrush();shut();hideCards();reachOut={job:id,x:null,y:0,from:null,price:0,no:'',line:null};
-  if(globe)morph(false);el('pusher').hidden=false;setReach();controls();
+  el('pusher').hidden=false;setReach();controls();
 }
 function aimJob(x,y){const r=reachOut;if(r.raise){const q=r.pick&&r.x===mod(x)&&r.y===y?r.pick:ownSilos().sort((a,b)=>gap(a,mod(x),y)-gap(b,mod(x),y))[0];if(!q){r.no='You have no silo left';return}r.pick=q;x=q.x;y=q.y}else if(siloJob()&&!r.silo&&!r.town){const q=r.job==='upgrade'&&r.x===mod(x)&&r.y===y?r.pick:siloAt(x,y);r.pick=q;if(q){r.job='upgrade';x=q.x;y=q.y}else if(r.job==='upgrade')r.job=ownSilos().length?'missile':'silo'}const j=JOBS[r.job];if(j.snap)[x,y]=j.snap(mod(x),y);r.x=mod(x);r.y=Math.max(45,Math.min(NY-45,y));r.price=j.price(r.x,r.y);r.no=j.no(r.x,r.y);r.line=j.line?j.line(r.x,r.y):null;setReach()}
 function setJob(){
@@ -11136,7 +11215,7 @@ function ripen(m,dt){
 function levelPips(x,X,Y,n){for(let k=0;k<n;k++){const u=Math.round(X-n*3+k*6),v=Math.round(Y);x.fillStyle='#1a1410';x.fillRect(u,v,6,6);x.fillStyle='#ffd45c';x.fillRect(u+1,v+1,4,4)}}
 // Those of trees that stand there without an icon. While there is a bar for their health, they go under it.
 function drawTreeLevels(x){
-  if(!match||busy||globe)return;const mid=(W/2-ox)/s,bar=s>=HEALTH.near;
+  if(!match||busy)return;const mid=(W/2-ox)/s,bar=s>=HEALTH.near;
   for(const q of pods){
     const n=q.dead||q.fell||q.signed?0:treeLevel(q);if(!n)continue;const X=ox+nearest(q.x,mid)*s,Y=oy+q.y*s+(bar?Math.max(6,1.6*s+3)+Math.max(8,Math.min(12,Math.max(30,Math.min(96,SILO.half*1.5*s))/8))+2:2);
     for(let k=-1;k<=1;k++){const u=X+k*NX*s;if(k&&!loops()||u<-20||u>W+20||Y<-20||Y>H+20)continue;levelPips(x,u,Y,n)}
@@ -11224,7 +11303,7 @@ const spokes_=q=>brushOf()&&shownOne.q===q?sizesOf:Object.keys(SPOKES).filter(k=
 for(const kind of Object.keys(SPOKES)){
   const b=document.createElement('button'),n=document.createElement('b'),t=document.createElement('small'),i=document.createElement('i');b.className='spoke';b.dataset.kind=kind;n.textContent=SPOKES[kind].name;i.append(artOf(SPOKES[kind].art));b.append(i,n,t);el('wheel').append(b);
   b.onpointerdown=e=>{
-    e.preventDefault();e.stopPropagation();const q=shownOne&&shownOne.q;if(sling||e.button||!hasMenu(q)||globe||busy)return;const no=SPOKES[kind].no(q);if(no){say(no);return}
+    e.preventDefault();e.stopPropagation();const q=shownOne&&shownOne.q;if(sling||e.button||!hasMenu(q)||busy)return;const no=SPOKES[kind].no(q);if(no){say(no);return}
     b.setPointerCapture(e.pointerId);const p=at(e);sling={id:e.pointerId,kind,q,k:b,as:brushOf(),from:p,p,t0:performance.now(),lift:0,live:false,touch:e.pointerType!=='mouse'};cam=null;b.classList.add('held');
   };
   b.onpointermove=e=>{const f=sling;if(!f||f.id!==e.pointerId)return;f.p=at(e);if(!f.live&&Math.hypot(f.p[0]-f.from[0],f.p[1]-f.from[1])>WHEEL.slide){if(SPOKES[kind].now){dropSling(false);return}goLive(f)}};
@@ -11281,15 +11360,15 @@ function edgePan(f,dt){
 // Runs in every frame.
 function wheelStep(now){
   const dt=Math.min(50,now-(wheelAt||now));wheelAt=now;const q=toolOf();
-  if(q&&(!treeUp(q)||globe)){if(!globe)say(isTown(q)?'That city is gone':isPad(q)?'That silo is gone or cut off':'That tree has fallen');fing=null;if(sling)dropSling(true);else putAway()}
-  if(sling&&(!match||match.over||globe||!sling.live&&!hasMenu(sling.q)))dropSling(true);
+  if(q&&(!treeUp(q))){say(isTown(q)?'That city is gone':isPad(q)?'That silo is gone or cut off':'That tree has fallen');fing=null;if(sling)dropSling(true);else putAway()}
+  if(sling&&(!match||match.over||!sling.live&&!hasMenu(sling.q)))dropSling(true);
   const f=sling&&sling.live?sling:fing;
   if(f&&(aim||reachOut||brush)){const nix=f===sling&&onNix(f.p);el('nix').classList.toggle('on',nix);if(!nix){edgePan(f,dt);if(f!==sling||!brush||Math.hypot(f.p[0]-f.from[0],f.p[1]-f.from[1])>38)sightTo(f,now);else brush.on=false}if(f===sling)showTag(now,nix)}
   if(aim&&aim.tree)el('drop').disabled=aim.x===null;else if(el('drop').disabled)el('drop').disabled=false;
   showWheel();showSure(now);showTick();
 }
 function showWheel(){
-  const w=el('wheel'),q=sling?sling.q:shownOne?shownOne.q:null,out=!!sling&&sling.live,o_=shownOne&&shownOne.q===q&&shownOne.at||q,X=q?ox+nearest(o_.x,(W/2-ox)/s)*s:0,Y=q?oy+o_.y*s-(isTown(q)?0:isPad(q)?6:20):0,on=hasMenu(q)&&!globe&&!busy&&(!!sling||X>-30&&X<W+30&&Y>-30&&Y<H+30);
+  const w=el('wheel'),q=sling?sling.q:shownOne?shownOne.q:null,out=!!sling&&sling.live,o_=shownOne&&shownOne.q===q&&shownOne.at||q,X=q?ox+nearest(o_.x,(W/2-ox)/s)*s:0,Y=q?oy+o_.y*s-(isTown(q)?0:isPad(q)?6:20):0,on=hasMenu(q)&&!busy&&(!!sling||X>-30&&X<W+30&&Y>-30&&Y<H+30);
   if(w.hidden===on)w.hidden=!on;if(!on){wheelKey='';return}w.classList.toggle('out',out);w.classList.toggle('town',isPad(q)||isTown(q));if(out)return;
   const list=spokes_(q),n=list.length;
   // It stays with its tree, and keeps all of itself on the screen.
@@ -11315,7 +11394,7 @@ function showTag(now,nix){
 // #drop or #grow, which stays hidden in its bar meanwhile, so whatever those say or do holds here too.
 const PLAIN=['Tap or drag to aim','Tap again to change'];
 function showSure(){
-  const o=el('sure'),r=reachOut,q=aim&&aim.x!==null?aim:r&&r.x!==null?r:null,on=!!q&&!sling&&!fing&&!(aim&&aim.held&&pts.size)&&!globe&&!busy;
+  const o=el('sure'),r=reachOut,q=aim&&aim.x!==null?aim:r&&r.x!==null?r:null,on=!!q&&!sling&&!fing&&!(aim&&aim.held&&pts.size)&&!busy;
   if(o.hidden===on){o.hidden=!on;document.body.classList.toggle('sited',on);if(on&&match)showGame(true)}if(!on)return;
   const go=el(aim?'drop':'grow'),words=el(aim?'aiming_':'where').textContent,put=(id,t)=>{if(el(id).textContent!==t)el(id).textContent=t},t=PLAIN.includes(words)?'':words;
   put('sure_',t);el('sure_').hidden=!t;put('yes',go.textContent);el('yes').disabled=go.disabled;
@@ -11325,13 +11404,13 @@ function showSure(){
 el('yes').onclick=()=>el(aim?'drop':'grow').click();el('no').onclick=()=>aim?stopAim():stopReach();
 // Between strokes a tick stands just above where the brush was lifted. It puts the brush away.
 function showTick(){
-  const o=el('tick'),on=!!brush&&!!brush.last&&!brush.on&&!sling&&!pts.size&&!globe&&!busy;if(o.hidden===on)o.hidden=!on;if(!on)return;
+  const o=el('tick'),on=!!brush&&!!brush.last&&!brush.on&&!sling&&!pts.size&&!busy;if(o.hidden===on)o.hidden=!on;if(!on)return;
   const off=Math.max(20,Math.min(80,BRUSH.sizes[brushSize]*s+10)),u=ox+nearest(brush.last[0],(W/2-ox)/s)*s,v=oy+brush.last[1]*s,y=v-off-48>=126?v-off-48:v+off;
   o.style.transform='translate('+Math.round(Math.max(10,Math.min(W-58,u-24)))+'px,'+Math.round(Math.max(126,Math.min(H-160,y)))+'px)';
 }
 el('tick').onclick=()=>{stopBrush()};
 // A touch on the map while a tool from a tree or a silo is out. One finger aims, two move the map.
-function touchDown(e){if(!toolOf()||globe)return;if(aim)aim.held=false;const p=at(e);fing=pts.size===1?{id:e.pointerId,from:p,p,t0:performance.now(),lift:0,touch:e.pointerType!=='mouse'}:null}
+function touchDown(e){if(!toolOf())return;if(aim)aim.held=false;const p=at(e);fing=pts.size===1?{id:e.pointerId,from:p,p,t0:performance.now(),lift:0,touch:e.pointerType!=='mouse'}:null}
 function touchUp(e){if(!fing||fing.id!==e.pointerId)return false;const f=fing;f.p=at(e);if(toolOf())sightTo(f,performance.now());fing=null;return true}
 
 // ---- The hand of cards ----
@@ -11406,7 +11485,7 @@ function followCard(e){
     return;
   }
   if(d.live){d.live.p=at(e);if(p[1]>d.line+44){d.live=null;putDown(d)}}
-  else if(p[1]<d.line&&placed(d.q.id)&&!globe&&!busy){
+  else if(p[1]<d.line&&placed(d.q.id)&&!busy){
     // It turns into sights on the map, the same as a choice from the ring round a tree.
     takeOut(d.q.id,true);if(!aim&&!reachOut){endDrag();return}const o=at(e);d.live=sling={id:d.id,kind:'card',card:d.q.id,q:null,k:d.q.el,from:o,p:o,t0:performance.now(),lift:0,live:true,touch:d.touch};if(reachOut)cam=null;document.body.classList.add('slung','carded');
   }
@@ -11534,7 +11613,6 @@ const LAYOUTS={2:{left:['pause','rate'],right:['bomb','brush','random','more'],t
 function arrange(n){
   document.body.dataset.ui=n;shut();
   for(const e of[...document.querySelectorAll('.bar button,#tray>*')])el('spare').append(e);
-  el('ball').append(el('fit'));
   for(const place of['left','right','tray'])for(const id of LAYOUTS[n][place])el(place).append(el(id));
   el('random').classList.toggle('named',n==2);controls();
 }
@@ -11545,7 +11623,6 @@ function controls(){
   name('add',placing?'Cancel':'Add city');el('add').classList.toggle('on',placing);
   name('bomb',aim?'Cancel':'Seed bomb');el('bomb').classList.toggle('on',!!aim);name('brush',brush?'Done':'Tree brush');el('brush').classList.toggle('on',!!brush);name('stake',brush&&!brush.fire?'Done':'City brush');el('stake').classList.toggle('on',!!brush&&!brush.fire);name('torch',brush&&brush.fire?'Done':'Paint fire');el('torch').classList.toggle('on',!!brush&&!!brush.fire);const pads=siloJob(),laying=!!reachOut&&!pads;name('pave_',laying?'Cancel':'Build road');el('pave_').classList.toggle('on',laying);name('silo',pads?'Cancel':'Missiles');el('silo').classList.toggle('on',pads);
   name('push',reachOut?'Cancel':'Grow tendril');el('push').classList.toggle('on',!!reachOut);for(const id of['push','brush','bomb','pave_','stake','torch','silo'])el(id).disabled=!!match&&!(match.mother&&match.phase==='play'&&!match.over);
-  name('fit',globe?'Flat map':'Globe');el('fit').classList.toggle('on',globe);
   const level=PACES.indexOf(speed_),pace=level?'Speed '+(level+1)+' of '+PACES.length:'Normal speed';el('rate').querySelectorAll('path').forEach((e,n)=>e.classList.toggle('lit',n<=level));el('rate').title=pace;el('rate').setAttribute('aria-label',pace);
 }
 const shut=()=>{el('tray').hidden=true;el('more').classList.remove('on')};
@@ -11554,14 +11631,14 @@ for(const id of['push','pave_','silo'])el(id).addEventListener('click',shut);
 el('more').onclick=()=>{if(aim)stopAim();stopBrush();const open=el('tray').hidden;shut();el('tray').hidden=!open;el('more').classList.toggle('on',open)};
 // Each tap goes to the next speed, and round to normal again. Whatever is being aimed or painted carries on.
 el('rate').onclick=()=>{speed_=PACES[(PACES.indexOf(speed_)+1)%PACES.length];controls()};
-for(const id of['bomb','brush','stake','torch','add','random','fit','new'])el(id).addEventListener('click',shut);
+for(const id of['bomb','brush','stake','torch','add','random','new'])el(id).addEventListener('click',shut);
 c.addEventListener('pointerdown',shut);
 c.addEventListener('pointermove',()=>{if(pts.size&&moved>8)document.body.classList.add('dragging')});
 for(const e of['pointerup','pointercancel'])c.addEventListener(e,()=>{if(!pts.size)document.body.classList.remove('dragging')});
 arrange(2);
 matchMedia('(prefers-color-scheme:dark)').onchange=draw;
 new MutationObserver(draw).observe(document.documentElement,{attributes:true});
-for(const[id,kind]of[['play','tree'],['playcity','city']]){const q=el(id).querySelector('canvas').getContext('2d');SIGN_ART[kind][2].split(' ').forEach((row,j)=>[...row].forEach((c,i)=>{if(SIGN_INK[c]){q.fillStyle=SIGN_INK[c];q.fillRect(i,j,1,1)}}));el(id).onclick=()=>{el('title').close();if(!busy)begin(id==='play'?'nature':'city')}}
+for(const[id,kind]of[['play','tree'],['playcity','city']]){const q=el(id).querySelector('canvas').getContext('2d');SIGN_ART[kind][2].split(' ').forEach((row,j)=>[...row].forEach((c,i)=>{if(SIGN_INK[c]){q.fillStyle=SIGN_INK[c];q.fillRect(i,j,1,1)}}));el(id).onclick=()=>space.go(id==='play'?'nature':'city')}
 make();title();
 </script>
 <script>

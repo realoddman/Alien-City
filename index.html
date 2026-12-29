@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
-<meta name="build" content="2026-12-29T09:52:44Z">
+<meta name="build" content="2026-12-29T10:49:51Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -16,7 +16,7 @@
 The body is made as tall as the whole screen, and its transform makes every fixed thing in it measure from the body instead. -->
 <style>@media (display-mode:standalone){html:root{min-height:100lvh}html:root body{position:absolute;top:0;left:0;width:100%;height:100lvh;transform:translate(0)}}
 #title #build{margin:14px 0 0;font-size:11px;line-height:1.4;opacity:.6}</style>
-<meta name="claude:search" content="Alien City as a strategy game for a phone. Play as the planet or as the city. A rocket lands and a pixel-art city spreads from it, while a mother tree grows on the opposite side of the world. As the city, send out roads and explorers, mark land to build on, clear forest and paint fire across tendrils while nature plays against you. As the planet, spend points to push tendrils, paint and thicken forest, drop seed bombs and play cards, as the city steers its growth, sends explorers and burns your forest back. An eclipse icon shows the time of day. The rocket turns into the city's headquarters, with a missile silo beside it. Round tree and headquarters icons mark both sides and point to them from the screen edge, and a small icon marks every seed bomb tree. A bar over each missile silo fills while its next missile loads, and a health bar under each tree, silo, mine, headquarters and city centre shows what it has left. Seams of iron, coal, copper and gold turn into mines that earn the city points when its streets reach them. Tap any silo or seed bomb tree to see how far it reaches, and your own to open a ring of choices: hold one and slide to aim. Nature wins by destroying the headquarters, and the city by destroying the mother tree. Free play, a city-growth sandbox, is there too. Seed bomb trees earn points in a slow drip, more if they grow in water, and the city can poison the water with a pollution bomb. People run and cars turn back when an attack comes close. Horses, bears, deer and moose live in the forest and charge alongside the tendrils.">
+<meta name="claude:search" content="Alien City as a strategy game for a phone. Play as the planet or as the city. A rocket lands and a pixel-art city spreads from it, while a mother tree grows on the opposite side of the world. As the city, send out roads and explorers, mark land to build on, clear forest and paint fire across tendrils while nature plays against you. As the planet, spend points to push tendrils, paint and thicken forest, drop seed bombs and play cards, as the city steers its growth, sends explorers and burns your forest back. An eclipse icon shows the time of day. The rocket turns into the city's headquarters, with a missile silo beside it. Round tree and headquarters icons mark both sides and point to them from the screen edge, and a small icon marks every seed bomb tree. A bar over each missile silo fills while its next missile loads, and a health bar under each tree, silo, mine, headquarters and city centre shows what it has left. Seams of iron, coal, copper and gold turn into mines that earn the city points when its streets reach them. Tap any silo or seed bomb tree to see how far it reaches, and your own, or one of your cities, to open a ring of choices: hold one and slide to aim. Nature wins by destroying the headquarters, and the city by destroying the mother tree. Free play, a city-growth sandbox, is there too. Seed bomb trees earn points in a slow drip, more if they grow in water, and the city can poison the water with a pollution bomb. People run and cars turn back when an attack comes close. Horses, bears, deer and moose live in the forest and charge alongside the tendrils.">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#dfe6df;--fg:#17241e;--land:#b5d68c;--line:#a6bb9e;--road:#2f3b45;--water:#4a90d9;--bridge:#8a5a2b;--city:#99877b;--wild:#23751f;--pick:#ffbf1f;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#132019;--fg:#e4eee7;--land:#4a6b32;--line:#335040;--road:#c5d0d6;--water:#2f6fb5;--bridge:#e0a45c;--city:#8a7058;--wild:#0f6b22;color-scheme:dark}}
@@ -83,11 +83,13 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 .carded #nix{display:none!important}
 #armed{position:absolute;top:2px;right:2px;min-width:15px;padding:0 3px;border-radius:8px;background:#fbf4de;color:#23301f;font-size:10px;line-height:15px;text-shadow:none}@media(max-width:385px){body[data-ui="5"] #right button,body[data-ui="5"] #left button{min-width:36px;padding:0 6px}}@media(max-width:340px){body[data-ui="5"] #right button,body[data-ui="5"] #left button{min-width:30px;padding:0 3px}}.glass button:disabled{opacity:.45}
 :is([data-ui="4"],[data-ui="5"]) #right button{min-width:42px;padding:0 9px}[data-side="city"] #backs i{background:#3f8f35;border-color:#d8f5b8}[data-side="city"] #pts{color:#ffd98a}#pusher span{min-width:0;line-height:1.25}#pusher button{white-space:nowrap}#pusher.wide{flex-wrap:wrap;padding:8px}#pusher.wide span{flex:1 0 100%;padding:0 4px}#pusher.wide button{flex:1;padding:0 8px}#pusher button[hidden],#armed[hidden]{display:none}
-#wheel{position:fixed;left:0;top:0;width:0;height:0;z-index:3}#wheel[hidden],.spoke[hidden]{display:none}
+#wheel{position:fixed;left:0;top:0;width:0;height:0;z-index:4}#wheel[hidden],.spoke[hidden]{display:none}
 .spoke{position:absolute;width:84px;margin:-30px 0 0 -42px;padding:0;min-height:0;border:0;display:grid;justify-items:center;gap:0;color:#fff;font-size:12.5px;line-height:1.2;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
 .spoke *{pointer-events:none}.spoke i{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:rgba(10,17,26,.86);border:2.5px solid #b8f56a;box-shadow:0 0 0 2px #10240c;transition:transform .12s}.spoke canvas{width:36px;height:36px;image-rendering:pixelated}
 .spoke b,.spoke small{background:rgba(10,17,26,.8);padding:1px 7px}.spoke b{margin-top:4px;border-radius:7px 7px 7px 7px;white-space:nowrap}.spoke small{font-size:12px;border-radius:0 0 7px 7px;margin-top:-2px;color:#c9f58c;font-weight:600}
 .spoke.dim i{border-color:#8b98a4}.spoke.dim canvas{opacity:.4}.spoke.dim small{color:#ffb09a}.spoke.held i{transform:scale(1.18);background:#2c5a1e}.spoke:focus-visible{outline:none}.spoke:focus-visible i{outline:3px solid var(--pick)}
+.spoke[data-kind=small] i{width:44px;height:44px;margin:8px}.spoke[data-kind=small] canvas{width:24px;height:24px}.spoke[data-kind=large] i{width:76px;height:76px;margin:-8px}.spoke[data-kind=large] canvas{width:48px;height:48px}#wheel .spoke.last i{border-color:#fff;box-shadow:0 0 0 4px var(--pick)}.spoke.last b{background:var(--pick);color:#1b1503}#painter.ringed button{display:none}#painter.ringed{padding:10px 12px}
+#tick{position:fixed;z-index:3;left:0;top:0;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:var(--pick);color:#1b1503;box-shadow:0 0 0 3px rgba(10,17,26,.82);touch-action:manipulation;-webkit-tap-highlight-color:transparent}#tick[hidden]{display:none}#tick svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.5}
 #wheel.out .spoke{opacity:0}#wheel.town i{border-color:#ffb04a;box-shadow:0 0 0 2px #2a1208}#wheel.town small{color:#ffd98a}#wheel.town .held i{background:#6b3a12}#wheel.town .dim i{border-color:#8b98a4}#wheel.town .dim small{color:#ffb09a}
 #nix{position:fixed;z-index:4;left:0;right:0;margin:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:64px;height:64px;border-radius:50%;display:none;place-items:center;background:rgba(10,17,26,.8);border:2.5px solid #ff8a6a;color:#fff;pointer-events:none}#nix svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3}#nix span{position:absolute;bottom:72px;white-space:nowrap;font-size:13px;font-weight:600;background:rgba(10,17,26,.8);padding:3px 9px;border-radius:8px;visibility:hidden}
 .slung:not(.strokes) #nix{display:grid}#nix.on{background:#d8463c;transform:scale(1.15)}#nix.on span{visibility:visible}.slung #dock{opacity:0;pointer-events:none}
@@ -105,7 +107,7 @@ dialog::backdrop{background:rgba(7,11,22,.55)}dialog p{margin:0 0 16px}dialog di
 <output id="status" class="glass"><span id="info">Tap a tile</span></output><div id="folk" class="glass" aria-live="off"><span id="people">Population 0</span><b id="toll" hidden></b></div>
 <div id="sun" class="glass" hidden><button id="home" class="home"><canvas id="disc" width="30" height="30"></canvas></button><div><b id="dayno">Day 1</b><span id="sky">Calm day</span></div><div id="tally"><b id="pts">50</b><span>points</span></div></div>
 <button id="foe" class="glass" hidden>City’s cards <span id="backs"></span></button><div id="news" class="glass" role="status" hidden></div><button id="deal" class="glass" aria-live="polite" hidden></button>
-<div id="wheel" role="group" aria-label="What this can do" hidden></div><div id="nix" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg><span>Let go to cancel</span></div><div id="tag" role="status" hidden></div><div id="sure" class="glass" hidden><span id="sure_" role="status"></span><div><button id="no" aria-label="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="yes" class="on">Drop</button></div></div><div id="ball" class="glass"></div><div id="hands" role="group" aria-label="Your cards"></div><div id="fan" hidden></div><div id="offer" role="group" aria-label="Choose a card" hidden><p><span role="status">Tap a card to keep it. Hold to read</span><i id="clock_"></i></p></div><div id="dock"><div id="pusher" class="glass" hidden><span id="where">Tap where to grow</span><button id="calloff">Cancel</button><button id="swap" hidden>New silo</button><button id="grow" class="on">Grow</button></div><div id="reach" class="glass" hidden><span id="reach_" role="status"></span><button id="better" hidden>Upgrade</button><button id="unreach">Close</button></div><div id="tray" class="glass" hidden></div><div id="aimer" class="glass" hidden><span id="aiming_">Tap or drag to aim</span><button id="hold">Cancel</button><button id="drop" class="on">Drop</button></div><div id="painter" class="glass" hidden><span id="brushing_">Drag to paint, hold to thicken</span><button id="size">Medium</button><button id="done" class="on">Done</button></div><div id="left" class="bar glass"></div><div id="right" class="bar glass"></div></div>
+<div id="wheel" role="group" aria-label="What this can do" hidden></div><div id="nix" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg><span>Let go to cancel</span></div><div id="tag" role="status" hidden></div><div id="sure" class="glass" hidden><span id="sure_" role="status"></span><div><button id="no" aria-label="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="yes" class="on">Drop</button></div></div><button id="tick" aria-label="Done painting" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 7"/></svg></button><div id="ball" class="glass"></div><div id="hands" role="group" aria-label="Your cards"></div><div id="fan" hidden></div><div id="offer" role="group" aria-label="Choose a card" hidden><p><span role="status">Tap a card to keep it. Hold to read</span><i id="clock_"></i></p></div><div id="dock"><div id="pusher" class="glass" hidden><span id="where">Tap where to grow</span><button id="calloff">Cancel</button><button id="swap" hidden>New silo</button><button id="grow" class="on">Grow</button></div><div id="reach" class="glass" hidden><span id="reach_" role="status"></span><button id="better" hidden>Upgrade</button><button id="unreach">Close</button></div><div id="tray" class="glass" hidden></div><div id="aimer" class="glass" hidden><span id="aiming_">Tap or drag to aim</span><button id="hold">Cancel</button><button id="drop" class="on">Drop</button></div><div id="painter" class="glass" hidden><span id="brushing_">Drag to paint, hold to thicken</span><button id="size">Medium</button><button id="done" class="on">Done</button></div><div id="left" class="bar glass"></div><div id="right" class="bar glass"></div></div>
 <div id="spare" hidden><button id="silo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 3 3.5 6 3.5 9v5h-7v-5c0-3 .5-6 3.5-9zM8.5 12L5 16v3l3.5-2M15.5 12l3.5 4v3l-3.5-2M12 18v4"/></svg><span>Missiles</span><b id="armed">0</b></button><button id="pave_"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3L4 21M15 3l5 18M12 4v3M12 11v3M12 18v3"/></svg><span>Build road</span></button><button id="stake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V11l5-4v14M10 21V4h8v17M13 8h2M13 12h2M13 16h2"/></svg><span>City brush</span></button><button id="torch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9zM12 20c-2-2-2-4 0-6 2 2 2 4 0 6"/></svg><span>Paint fire</span></button><button id="push"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c2-8 5-9 9-9s6-3 7-8M15 4h5v5M9 13c-3-1-4-3-4-6 3 0 5 2 4 6M13 12c1 3 3 4 6 4 0-3-2-5-6-4"/></svg><span>Grow tendril</span></button><button id="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span>Zoom out</span></button><button id="in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span>Zoom in</span></button><button id="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg><span>Globe</span></button><button id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10h6v11M9 21V4h6v8M3 21h9M19 14v8M15 18h8"/></svg><span>Add city</span></button><button id="bomb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-6-2-7-8-3-12 2-2 4-2 6 0 4 4 3 10-3 12zM12 8V4M12 5c1-3 4-3 6-2-1 3-3 4-6 2"/></svg><span>Seed bomb</span></button><button id="brush"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6M12 3l5 7h-3l4 5H6l4-5H7z"/></svg><span>Tree brush</span></button><button id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8.5 8.5h.01M15.5 15.5h.01M15.5 8.5h.01M8.5 15.5h.01"/></svg><span>Random city</span></button><button id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pause</span></button><button id="rate" aria-label="Normal speed"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M3 6l5 6-5 6"/><path d="M9 6l5 6-5 6"/><path d="M15 6l5 6-5 6"/><path d="M21 6l5 6-5 6"/><path d="M27 6l5 6-5 6"/></svg></button><button id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg><span>New map</span></button><button id="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>More</span></button><output id="mem"></output></div>
 <canvas id="c" aria-label="Map of 2400 by 1200 tiles with roads, lakes and bridges"></canvas>
 <canvas id="road_" aria-hidden="true"></canvas>
@@ -7142,7 +7144,7 @@ let before_=null;const keepsake=()=>{if(!before_)before_=new Uint32Array(SZ*SZ);
 // at its edges and seeds the land beside it, and the city pushes back where its streets are busy.
 const BRUSH={sizes:[8,15,26],names:['Small','Medium','Large'],fill:2.6}; // How wide, in tiles from the middle, and how many seconds of holding still it takes to reach old forest.
 let brush=null,brushSize=1,sown=0; // sown: how many squares of trees have been painted on this map, for a cost later on.
-function startBrush(){if(busy||bomb&&!bomb.theirs)return;if(aim)stopAim();placing=false;brush={x:0,y:0,on:false,at:0,full:0,puffs:[]};if(globe)morph(false);el('painter').hidden=false;controls();info.textContent='Paint a forest'}
+function startBrush(){if(busy||bomb&&!bomb.theirs)return;if(aim)stopAim();placing=false;brush={x:0,y:0,on:false,at:0,full:0,puffs:[]};if(globe)morph(false);el('painter').hidden=false;el('painter').classList.remove('ringed');controls();info.textContent='Paint a forest'}
 function stopBrush(){if(!brush)return;brush=null;el('painter').hidden=true;controls();if(!bomb)info.textContent=hint()}
 function press(p){brush.on=true;brush.x=(p[0]-ox)/s;brush.y=(p[1]-oy)/s}
 function wake_(k){if(!inWood[k]){inWood[k]=1;woodland.push(k)}for(const o of[0,1,-1,TW,-TW,TW+1,TW-1,1-TW,-1-TW])near_wild[k+o]=1}
@@ -7177,7 +7179,7 @@ function brushing(now){
   if(!brush.on||globe||busy||!sling&&(pts.size!==1||moved<3&&now-brush.since<130))return;
   const r=BRUSH.sizes[brushSize],x=brush.x,y=brush.y,from=brush.from||[x,y],far=Math.hypot(x-from[0],y-from[1]),steps=Math.min(40,Math.ceil(far/(r*.7))||1);let most=0;brush.from=[x,y];
   for(let z=1;z<=steps;z++)most=Math.max(most,(brush.fire?fireOut:brush.city?stakeOut:dab)(from[0]+(x-from[0])*z/steps,from[1]+(y-from[1])*z/steps,r,dt/steps));
-  brush.full=most/255;
+  brush.full=most/255;brush.last=[x,y];
   // The squares under the brush are painted again at once, so the trees come up as you watch.
   const m=Math.ceil(r/T)+1,A=Math.floor(mod(x)/T),B=Math.floor(y/T);if(now-(brush.fresh||0)>200){brush.fresh=now;for(const store of[chunks,mids])for(let v=-m;v<=m;v++)for(let u=-m;u<=m;u++){const q=store.get((B+v)*128+((A+u)%(NX/T)+NX/T)%(NX/T));if(q&&q.stale)q.scorched=true}if(!detail())flush()}
   uncover(6);
@@ -8311,8 +8313,10 @@ function markAt(p){
 const REACH={finger:24,crown:[330,110]}; // finger: how close a tap has to be, in screen pixels. crown: how tall and half as wide a full-grown tree is, in the pixels of its picture.
 let shownOne=null;
 const siloReach=q=>typeof siloRange==='function'?siloRange(q):SILO.range;
+// Cities are the only things here that have roads of their own.
+const isTown=q=>!!q&&Array.isArray(q.roads);
 const spreadOf=o=>o.kind==='silo'?siloReach(o.q):spanOf(o.q,GAME.range);
-const stillThere=o=>!!match&&(o.kind==='silo'?sites[o.q.id]===o.q:!o.q.dead&&!o.q.fell&&pods.includes(o.q));
+const stillThere=o=>!!match&&(o.kind==='city'?cities.includes(o.q):o.kind==='silo'?sites[o.q.id]===o.q:!o.q.dead&&!o.q.fell&&pods.includes(o.q));
 // The silo or tree under a finger, or null. The mother tree's sign counts as the tree while it stands over her.
 function thingAt(p){
   const mid=(W/2-ox)/s,z=s/P;let best=null,least=1;
@@ -8329,11 +8333,24 @@ function thingAt(p){
   }
   return best;
 }
+// The player's own city under a finger, with the place that was tapped, or null. at: the ring of choices opens there, as the heart may be off the screen.
+const TOWNTAP={heart:26,near:20,block:14,out:1.1}; // heart, near: how close to the heart or to a street a finger has to come, in screen pixels. block: the same for a street in tiles, close up. out: how far from the heart still counts as the city, in city sizes.
+function cityAt(p){
+  if(!asCity()||!match.mother||match.over||match.phase!=='play')return null;const mid=(W/2-ox)/s,q=signs.find(q=>q.on&&Math.hypot(q.x-p[0],q.y-p[1])<26);
+  if(q){const o=q.go;if(q.kind==='tree'||Math.hypot(ox+nearest(o.x,mid)*s-q.x,oy+o.y*s-q.y)>=SIGN.over+14)return null;const c=nearestTo(o.x,o.y);return c?{kind:'city',q:c,at:{x:c.x,y:c.y}}:null} // A sign at the edge of the screen still flies there.
+  const x=(p[0]-ox)/s,y=(p[1]-oy)/s;if(y<0||y>=NY||nodeAt(x,y,Math.max(LODE.R,20/s)))return null;const at={x:mod(x),y},h=nearestTo(x,y);
+  if(h&&gap(h,at.x,y)<TOWNTAP.heart/s)return{kind:'city',q:h,at};
+  let best=null,least=Math.max(TOWNTAP.block,TOWNTAP.near/s);for(const c of big_())if(gap(c,at.x,y)<c.r*TOWNTAP.out)for(const o of c.roads){const d=gap(PT(o),at.x,y);if(d<least&&alive_(o[0],o[1])){least=d;best=c}}
+  return best&&{kind:'city',q:best,at};
+}
+// From far out a silo stands right beside the heart of its city. Then whichever of the two is closer to the finger is meant.
+function heartFirst(p,silo){const t=cityAt(p);if(!t)return false;const x=(p[0]-ox)/s,y=(p[1]-oy)/s,d=gap(t.q,mod(x),y);return d<TOWNTAP.heart/s&&d<gap(silo,mod(x),y)}
 // Shows the reach of what was tapped. A second tap on it, or one on open ground, puts it away. True if the tap was used.
 function tapReach(p){
   if(tapBreak(p))return true;
-  if(!match||busy||globe||aim||brush||reachOut||placing||opening())return false;const o=thingAt(p),was=shownOne;
-  if(was)unpick();if(!o)return tapHq(p);if(was&&was.q===o.q&&hasMenu(o.q))return true;if(was&&was.q===o.q)return !markAt(p)&&!signs.some(q=>q.on&&Math.hypot(q.x-p[0],q.y-p[1])<26); // A second tap on a sign goes there.
+  if(!match||busy||globe||aim||brush||reachOut||placing||opening())return false;let o=thingAt(p);const was=shownOne;
+  if(o&&o.kind==='silo'&&heartFirst(p,o.q))o=null;
+  if(was)unpick();if(!o){const t=cityAt(p);if(!t)return tapHq(p);if(was&&(was.kind==='silo'||was.q===t.q))return true;shownOne=t;shut();hideCards();el('reach').hidden=false;showReach();return true}if(was&&was.q===o.q&&hasMenu(o.q))return true;if(was&&was.q===o.q)return !markAt(p)&&!signs.some(q=>q.on&&Math.hypot(q.x-p[0],q.y-p[1])<26); // A second tap on a sign goes there.
   shownOne=o;shut();hideCards();el('reach').hidden=false;showReach();
   return true;
 }
@@ -8341,12 +8358,14 @@ function unpick(){if(shownOne){shownOne=null;el('reach').hidden=true}}
 function showReach(){
   const o=shownOne;if(!o)return;if(!stillThere(o)||globe||aim||brush||reachOut){unpick();return}
   const q=o.q,silo=o.kind==='silo',put=(id,t)=>{if(el(id).textContent!==t)el(id).textContent=t};
+  if(o.brush){put('reach_',SPOKES[o.brush].name+'. Tap a size, or hold it and slide to paint');el('better').hidden=true;return}
+  if(o.kind==='city'){put('reach_',(q===homeCity()&&hqOf()?'Headquarters city. '+wardWords('city'):q.alone?'City, cut off from the others':'City')+'. Tap a choice, or hold it and slide');el('better').hidden=true;return}
   put('reach_',silo?'Missile silo. '+(q.left?'Cut off, so it can’t fire':(adrift(q)?'Its city is cut off: no upgrades, loads at half speed. ':SILO.up?'Level '+(q.level||0)+'. ':'')+(loaded(q)?'Ready to fire':'Next missile in '+Math.max(1,Math.ceil(q.load-clock))+' s')+(!q.left&&!adrift(q)&&ofHome(q)&&wardPow('city')<WARD.most?'. Loads slower: the headquarters has '+(wardUp('city')?'only '+wardCount(wardUp('city')):'no shields'):'')+(!q.left&&SILO.shield?ofHome(q)&&!wardPow('city')?', so it can’t shoot down seeds':'. Red ring: shoots down seeds. Can’t hit anything within '+SILO.near+' tiles':'')+(hasMenu(q)?'. Tap a choice, or hold it and slide':'')):(q.mother?'Mother tree. '+wardWords('nature')+'. Bombs fly '+Math.round(spanOf(q,GAME.range))+' tiles':q.sick?'Poisoned tree':(q.wet?'Water tree':'Seed bomb tree')+(earns(q)&&adrift(q)?', cut off: only +'+earns(q)+' every '+GAME.drip.every*LINE.drip+' s':earns(q)?', +'+earns(q)+' every '+GAME.drip.every+' s':'')+growNote(q))+(hasMenu(q)?'. Tap a choice, or hold it and slide to aim':silo?'':'. Inner ring: seed bombs. Outer ring: tree brush'));
   // The city player can upgrade a silo from here.
   const price=silo&&!q.left&&asCity()&&typeof upgradePrice==='function'?upgradePrice(q):0;el('better').hidden=!price||hasMenu(q);if(price){put('better','Upgrade for '+price);el('better').disabled=!!upgradeNo(q)}
 }
 function drawReach(x,now){
-  const o=shownOne;if(!o||!stillThere(o))return;const q=o.q,D=BURST.dot,mid=(W/2-ox)/s,silo=o.kind==='silo',off=silo&&q.left,ink=off?'#b9b2a8':silo?'#ffb04a':'#b8f56a',dark=silo?'#2a1208':'#10240c',X=(ox+nearest(q.x,mid)*s)/D,Y=(oy+q.y*s)/D,r=spreadOf(o);
+  const o=shownOne;if(!o||!stillThere(o))return;if(o.kind==='city'){if(o.brush)outlineRoads(x,now,o.brush==='fire'?BLAZE.reach:TOWN.reach,REACH_INK.tool,REACH_INK.tint);else outlineRoads(x,now,TOWN.far,REACH_INK.tool,REACH_INK.tint,o.q);return}const q=o.q,D=BURST.dot,mid=(W/2-ox)/s,silo=o.kind==='silo',off=silo&&q.left,ink=off?'#b9b2a8':silo?'#ffb04a':'#b8f56a',dark=silo?'#2a1208':'#10240c',X=(ox+nearest(q.x,mid)*s)/D,Y=(oy+q.y*s)/D,r=spreadOf(o);
   x.save();x.beginPath();x.rect(0,Math.floor(oy/D),W/D+1,Math.ceil(NY*s/D));x.clip();
   x.globalAlpha=.13;x.fillStyle=ink;for(let n=-1;n<=1;n++){if(n&&!loops())continue;x.beginPath();x.arc(X+n*NX*s/D,Y,r*s/D,0,7);x.fill()}
   const ring=(r,a,on,of)=>{const N=Math.max(40,Math.min(1400,r*s/D*6.283/2.4|0));x.globalAlpha=a;for(let n=0;n<N;n++){if((n+(now/90|0))%of>=on)continue;const h=n/N*6.283185,v=Math.round(Y+Math.sin(h)*r*s/D);let u=X+Math.cos(h)*r*s/D;if(loops())u=mod_(u+2,NX*s/D)-2;u=Math.round(u);if(u<-2||v<-2||u>W/D+2||v>H/D+2)continue;x.fillStyle=dark;x.fillRect(u,v+1,2,2);x.fillStyle=ink;x.fillRect(u,v,2,2)}};
@@ -8880,8 +8899,16 @@ function roadLand(far,now){
   for(let k=0;k<map.length;k++)if(dens[k]-lost_[k]>3){const a=k%DW,b=k/DW|0;for(const[u,v]of round){const j=b+v;if(j>=0&&j<DH)map[j*DW+(a+u+DW)%DW]=1}}
   nearRoads={far,at:now,map,dens};return map;
 }
-function outlineRoads(x,now,far,[ink,dark],tint){
-  const map=roadLand(far,now),D=BURST.dot,C=20*s,lap=loops(),a0=lap?Math.floor(-ox/C):Math.max(0,Math.floor(-ox/C)),a1=lap?Math.floor((W-ox)/C):Math.min(DW-1,Math.floor((W-ox)/C)),b0=Math.max(0,Math.floor(-oy/C)),b1=Math.min(DH-1,Math.floor((H-oy)/C));
+// The same for the streets of one city.
+let townRoads={town:null,at:-1e9,map:null};
+function townLand(c,far,now){
+  const z=townRoads;if(z.map&&z.town===c&&z.far===far&&z.map.length===DW*DH&&now-z.at<400)return z.map;
+  const map=new Uint8Array(DW*DH),r=Math.floor(far/20),on=new Set();for(const p of c.roads)if(alive_(p[0],p[1]))on.add(dcell(p[0]|0,p[1]|0));
+  for(const k of on){const a=k%DW,b=k/DW|0;for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++){const j=b+v;if(j>=0&&j<DH&&Math.hypot(u,v)*20<=far)map[j*DW+(a+u+DW)%DW]=1}}
+  townRoads={town:c,far,at:now,map};return map;
+}
+function outlineRoads(x,now,far,[ink,dark],tint,town){
+  const map=town?townLand(town,far,now):roadLand(far,now),D=BURST.dot,C=20*s,lap=loops(),a0=lap?Math.floor(-ox/C):Math.max(0,Math.floor(-ox/C)),a1=lap?Math.floor((W-ox)/C):Math.min(DW-1,Math.floor((W-ox)/C)),b0=Math.max(0,Math.floor(-oy/C)),b1=Math.min(DH-1,Math.floor((H-oy)/C));
   const in_=(a,b)=>b>=0&&b<DH&&map[b*DW+mod_(a,DW)]>0,X=a=>Math.round((ox+a*C)/D),Y=b=>Math.round((oy+b*C)/D),go=now/45|0;
   x.globalAlpha=tint;x.fillStyle=ink;
   for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++){if(!in_(a,b))continue;const from=a;while(a<a1&&in_(a+1,b))a++;x.fillRect(X(from),Y(b),X(a+1)-X(from),Y(b+1)-Y(b))}
@@ -8898,7 +8925,7 @@ function outlineRoads(x,now,far,[ink,dark],tint){
 function drawTownReach(x,now){
   const m=match,job=reachOut&&reachOut.job,mum=m.mother&&!m.mother.dead?[m.mother]:[],{tool,silo,no,tint}=REACH_INK;
   if(brush)outlineRoads(x,now,brush.fire?BLAZE.reach:TOWN.reach,tool,tint);
-  else if(job==='road')outlineRoads(x,now,TOWN.far,tool,tint);
+  else if(job==='road')outlineRoads(x,now,TOWN.far,tool,tint,reachOut.town);
   else if(job==='explorer')reachLine(x,now,big_(),()=>TOWN.settle[0],tool,tint);
   else if(job==='burn')reachLine(x,now,big_(),()=>BURN.far,tool,tint);
   else if(job==='boom')reachLine(x,now,big_(),c=>c.r+40,tool,tint);
@@ -10755,10 +10782,10 @@ const funds=()=>match.foe.points+(match.foe.free||0);
 let route=null;
 const JOBS={...SILO_JOBS,
   road:{ask:'Tap where the road should go, a seam of ore, or a seed bomb tree to attack',verb:'Build',snap:(x,y)=>{const q=preyTree(x,y)?null:nodeAt(x,y,Math.max(LODE.R+2,16/s));return q&&!q.mine?[q.x,q.y]:[x,y]},
-    price:(x,y)=>{if(preyTree(x,y))return GAME.siege;route=planRoad(x,y);return route.price},
+    price:(x,y)=>{if(preyTree(x,y))return GAME.siege;route=planRoad(x,y,reachOut&&reachOut.town);return route.price},
     no:(x,y)=>{const q=preyTree(x,y);return q?campNo(q):route.no},
     line:(x,y)=>preyTree(x,y)?null:route.pts,label:(x,y)=>preyTree(x,y)?'Attack':route&&route.link?'Mend':'Build',
-    go:(m,x,y)=>{const q=preyTree(x,y);if(q){pressOn(q);say('Crews are fighting their way to the tree');return true}m.foe.gangs.push(route.link?mendGang(route):{pts:route.pts,n:1,due:0});return true}},
+    go:(m,x,y)=>{const q=preyTree(x,y);if(q){pressOn(q);say('Crews are fighting their way to the tree');return true}m.foe.gangs.push(route.link?mendGang(route):{pts:route.pts,n:1,due:0,c:reachOut&&reachOut.town||undefined});return true}},
   explorer:{ask:'Tap where the explorers should settle',verb:'Send',card:'explorer',price:()=>0,no:(x,y)=>settleNo(x,y),
     line:(x,y)=>{const c=nearestTo(x,y);return c?[[c.x,c.y],[x,y]]:null},
     go:(m,x,y)=>{const c=nearestTo(x,y);m.explorers.push({x:c.x,y:c.y,X:mod(Math.round(x)),Y:Math.round(y),h:0,stuck:0,went:0});return true}},
@@ -10772,12 +10799,12 @@ function startJob(id){
   if(busy||!asCity()||match.over||match.phase!=='play')return;stopBrush();shut();hideCards();reachOut={job:id,x:null,y:0,from:null,price:0,no:'',line:null};
   if(globe)morph(false);el('pusher').hidden=false;setReach();controls();
 }
-function aimJob(x,y){const r=reachOut;if(siloJob()&&!r.silo){const q=r.job==='upgrade'&&r.x===mod(x)&&r.y===y?r.pick:siloAt(x,y);r.pick=q;if(q){r.job='upgrade';x=q.x;y=q.y}else if(r.job==='upgrade')r.job=ownSilos().length?'missile':'silo'}const j=JOBS[r.job];if(j.snap)[x,y]=j.snap(mod(x),y);r.x=mod(x);r.y=Math.max(45,Math.min(NY-45,y));r.price=j.price(r.x,r.y);r.no=j.no(r.x,r.y);r.line=j.line?j.line(r.x,r.y):null;setReach()}
+function aimJob(x,y){const r=reachOut;if(r.raise){const q=r.pick&&r.x===mod(x)&&r.y===y?r.pick:ownSilos().sort((a,b)=>gap(a,mod(x),y)-gap(b,mod(x),y))[0];if(!q){r.no='You have no silo left';return}r.pick=q;x=q.x;y=q.y}else if(siloJob()&&!r.silo&&!r.town){const q=r.job==='upgrade'&&r.x===mod(x)&&r.y===y?r.pick:siloAt(x,y);r.pick=q;if(q){r.job='upgrade';x=q.x;y=q.y}else if(r.job==='upgrade')r.job=ownSilos().length?'missile':'silo'}const j=JOBS[r.job];if(j.snap)[x,y]=j.snap(mod(x),y);r.x=mod(x);r.y=Math.max(45,Math.min(NY-45,y));r.price=j.price(r.x,r.y);r.no=j.no(r.x,r.y);r.line=j.line?j.line(r.x,r.y):null;setReach()}
 function setJob(){
   const r=reachOut,j=JOBS[r.job];if(j.aims&&r.x!==null)r.no=j.no(r.x,r.y); // A missile gets ready while the player waits.
-  siloAim=j.aims?{kind:j.aims,x:r.x,y:r.y,from:r.silo}:null;el('pusher').classList.toggle('wide',!!j.aims&&!r.silo);el('swap').hidden=!j.aims||!!r.silo||j.aims==='silo'&&!ownSilos().length;el('swap').textContent=j.aims==='missile'?'New silo':'Fire missile';
+  siloAim=j.aims?{kind:j.aims,x:r.x,y:r.y,from:r.silo}:null;el('pusher').classList.toggle('wide',!!j.aims&&!r.silo&&!r.town);el('swap').hidden=!j.aims||!!r.silo||!!r.town||j.aims==='silo'&&!ownSilos().length;el('swap').textContent=j.aims==='missile'?'New silo':'Fire missile';
   const b=el('grow'),none=r.x===null,poor=!none&&!r.no&&r.price>funds();
-  el('where').textContent=none?r.silo?'Touch a target between the rings':j.ask:r.no||(poor?'You need '+r.price+' points':j.says?j.says():'Tap again to change');b.disabled=none||!!r.no||poor;
+  el('where').textContent=none?r.silo||r.town&&r.job==='missile'?'Touch a target between the rings':r.raise?'Touch the silo to upgrade':j.ask:r.no||(poor?'You need '+r.price+' points':j.says?j.says():'Tap again to change');b.disabled=none||!!r.no||poor;
   const verb=none?j.verb:j.label?j.label(r.x,r.y):j.verb;b.textContent=none||j.card||r.no?verb:verb+' for '+r.price;
 }
 function doJob(){
@@ -10798,13 +10825,14 @@ function drawJob(x,now,X,Y,dot_){
 const nearestTree=(x,y)=>pods.filter(q=>!q.dead&&!q.mother).sort((a,b)=>gap(a,x,y)-gap(b,x,y))[0];
 const preyTree=(x,y)=>{const q=nearestTree(x,y);return q&&gap(q,x,y)<Math.max(18,16/s)?q:null};
 // The nearest living road to a point: [x, y, distance], or nothing.
-function streetNear(x,y,most=1e9){let best=null,least=most;for(const c of big_())for(const p of c.roads){const d=gap(PT(p),x,y);if(d<least&&alive_(p[0],p[1])){least=d;best=[mod(p[0]),p[1],d]}}return best}
+function streetNear(x,y,most=1e9,only){let best=null,least=most;for(const c of only?[only]:big_())for(const p of c.roads){const d=gap(PT(p),x,y);if(d<least&&alive_(p[0],p[1])){least=d;best=[mod(p[0]),p[1],d]}}return best}
 const PT_={x:0,y:0},PT=p=>{PT_.x=mod(p[0]);PT_.y=p[1];return PT_};
 // Works out the way for a road from the nearest street to a place, round buildings and whatever else can't be crossed.
-function planRoad(X,Y){
+// only: start from the streets of just this city.
+function planRoad(X,Y,only){
   const gone_=breakAt(X,Y);if(gone_)return mendPlan(gone_);
-  const t=match.mother,home=t&&!t.dead&&gap(t,X,Y)<24?t:null,ore=home?null:nodeAt(X,Y,LODE.R+1),from=streetNear(X,Y,TOWN.far*1.5),out={pts:null,price:0,no:''};
-  if(!from){out.no=big_().length?'Too far from your roads':'You have no roads left';return out}
+  const t=match.mother,home=t&&!t.dead&&gap(t,X,Y)<24?t:null,ore=home?null:nodeAt(X,Y,LODE.R+1),from=only&&streetNear(X,Y,3)||streetNear(X,Y,TOWN.far*1.5,only),out={pts:null,price:0,no:''};
+  if(!from){out.no=only?'Too far from this city':big_().length?'Too far from your roads':'You have no roads left';return out}
   if(from[2]<3){out.no='There is a road there already';return out}
   let x=from[0]+.5,y=from[1]+.5,h=null,price=0,wet=0,land=0;const pts=[[x,y]],end=home?SEED.root+1:ore?LODE.R+2.6:1.2,tx=home?t.x:ore?ore.x:X,ty=home?t.y:ore?ore.y:Y,limit=from[2]*1.7+40;
   for(let n=0;;n++){
@@ -11048,60 +11076,84 @@ const treeFirst=list=>{const n=new Map(list.map(q=>[q,pods.some(p=>!p.mother&&!p
 // A tap on the mother tree or a seed bomb tree of your own, or on your own silo as the city, opens a ring of choices round it. Hold a choice and slide, and it is aimed in the
 // same movement: letting go sends it. Or tap a choice, aim with another touch, and press the button that stands above the target. A bomb, a tendril or a
 // missile comes from the very tree or silo that was picked. The brushes keep their own reach.
-// To add a choice: one line in SPOKES. on: 'tree' or 'silo'. art: its picture in ART. price: what the button says. no: why it can't be used now, or nothing.
+// To add a choice: one line in SPOKES. on: 'tree', 'silo' or 'city', or several with spaces between. art: its picture in ART. price: what the button says. no: why it can't be used now, or nothing.
 // paint: a brush, which works while the finger is down. now: happens at a tap, with nothing to aim.
 const WHEEL={lift:64,slide:14,edge:30,pan:.6,out:96,room:10}; // lift: how far above the finger the sights float, in screen pixels, so that the finger never covers them. slide: how far a finger moves before a tap counts as aiming. edge, pan: how close to the edge the map starts to move, and how fast.
 Object.assign(ART,{
   shot:'.....rr..... ....rrrr.... ....rrrr.... ....wwwn.... ....wddn.... ....wwwn.... ....wwwn.... ....wwwn.... ...rwwwnr... ..rrwwwnrr.. ..r.osso.r.. ....osso....',
+  pad:'....ssss.... ..sskkkkss.. .skkkrrkkks. .skkrrrrkks. skkkwwwnkkks skkkwddnkkks skkkwwwnkkks skkkwwwnkkks .skrwwwnrks. .skrrssrrks. ..sskkkkss.. ....ssss....',
+  way:'....kkkk.... ....ksnk.... ....knnk.... ...kknskk... ...knnsnk... ...knnnnk... ..kknnsnkk.. ..knnnsnnk.. ..knnnnnnk.. .kknnnsnnkk. .knnnnsnnnk. .knnnnnnnnk.',
+  plots:'............ ......nnnn.. ......nsnn.. .rrr..nnsn.. rrrrr.nsnn.. .wsw..nnsn.. .www..nsnn.. .wbw..nnnn.. ssssssssssss s.ss.ss.ss.s ............ ssssssssssss',
   flame:'.....r...... ....rr...... ....ror..r.. ...rror.rr.. ..rrooorrr.. ..rooosoor.. .rroosssorr. .roosswssor. .roosswwsor. .rroswwwsrr. ..rrosssrr.. ...rrrrrr...',
   better:'............ .....ss..... ....ssss.... ...ssssss... ..ssssssss.. ....ssss.... ....ssss.... ............ ..ssssssss.. ..ssssssss.. ............ ............'});
 const SPOKES={
+  small:{on:'',name:'Small',size:0},medium:{on:'',name:'Medium',size:1},large:{on:'',name:'Large',size:2}, // The second step, for a brush. See sizesOf().
+  way:{on:'city',name:'Build road',art:'way',price:()=>'By length',no:()=>funds()<TOWN.least?'A road costs at least '+TOWN.least+' points. You have '+Math.floor(funds()):''},
+  plots:{on:'city',name:'City brush',art:'plots',paint:true,price:()=>match.foe.free>=1?Math.floor(match.foe.free)+' free':'By area',no:()=>bomb&&!bomb.theirs?'Wait until the seed has landed':''},
+  pad:{on:'city',name:'New silo',art:'pad',price:()=>String(SILO.price),no:()=>funds()<SILO.price?'A silo costs '+SILO.price+' points. You have '+Math.floor(funds()):''},
+  salvo:{on:'city',name:'Fire missile',art:'shot',has:()=>ownSilos().length>0,price:()=>ownSilos().some(loaded)?String(SILO.shot):'In '+nextLoad()+' s',no:()=>!ownSilos().some(loaded)?'Your next missile is ready in '+nextLoad()+' seconds':funds()<SILO.shot?'A missile costs '+SILO.shot+' points. You have '+Math.floor(funds()):''},
+  raise:{on:'city',name:'Upgrade silo',art:'better',has:()=>ownSilos().some(q=>upgradePrice(q)>0),price:()=>{const l=ownSilos().map(upgradePrice).filter(p=>p>0),a=Math.min(...l);return(l.some(p=>p>a)?'From ':'')+a},no:()=>{const l=ownSilos().filter(q=>upgradePrice(q)>0).sort((a,b)=>upgradePrice(a)-upgradePrice(b));return l.length&&!l.some(q=>!upgradeNo(q))?upgradeNo(l.find(q=>!adrift(q))||l[0]):''}},
   bomb:{on:'tree',name:'Seed bomb',art:'ripe',price:()=>match.gift?'Free':String(bombPrice()),no:()=>bomb?'A seed is already falling':match.points<bombPrice()?'A seed bomb costs '+bombPrice()+' points. You have '+Math.floor(match.points):''},
   vine:{on:'tree',name:'Tendril',art:'surge',price:()=>'By length',no:()=>bomb?'A seed is falling':match.points<GAME.least?'A tendril costs at least '+GAME.least+' points':''},
   trees:{on:'tree',name:'Tree brush',art:'seeds',paint:true,price:()=>match.free>=1?Math.floor(match.free)+' free':'By area',no:()=>bomb?'A seed is falling':''},
   thicket:{on:'tree',name:'Thicket',art:'thicket',price:()=>'Your card',has:()=>match.hand.includes('thicket'),no:()=>bomb||volley?'Wait until the last one has landed':''},
   shot:{on:'silo',name:'Fire missile',art:'shot',price:q=>loaded(q)?String(SILO.shot):'In '+Math.max(1,Math.ceil(q.load-clock))+' s',no:q=>!loaded(q)?'This silo’s next missile is ready in '+Math.max(1,Math.ceil(q.load-clock))+' seconds':funds()<SILO.shot?'A missile costs '+SILO.shot+' points. You have '+Math.floor(funds()):''},
-  fire:{on:'silo',name:'Paint fire',art:'flame',paint:true,price:()=>match.foe.free>=1?Math.floor(match.foe.free)+' free':'By area',no:()=>bomb&&!bomb.theirs?'Wait until the seed has landed':''},
+  fire:{on:'silo city',name:'Paint fire',art:'flame',paint:true,price:()=>match.foe.free>=1?Math.floor(match.foe.free)+' free':'By area',no:()=>bomb&&!bomb.theirs?'Wait until the seed has landed':''},
   better:{on:'silo',name:'Upgrade',art:'better',has:q=>upgradePrice(q)>0,price:q=>String(upgradePrice(q)),no:q=>upgradeNo(q),now:q=>{if(upgradeSilo(match,q)){say('Silo upgraded. '+siloFacts(q)+'. Reach '+Math.round(siloRange(q))+' tiles',5000);showReach();showGame(true)}}},
 };
 // sling: a choice under a held finger. {id, kind, q, k: its button, from: where it went down, p: where it is, t0, lift, live}
 // fing: the same for a touch on the map while a tool from a tree is out.
 let sling=null,fing=null,wheelKey='',wheelAt=0,tagAt=0;
-const toolOf=()=>aim?aim.tree:reachOut?reachOut.tree||reachOut.silo:null; // The tree or silo that the tool in hand belongs to.
-const isPad=q=>q.kind===PAD,treeUp=q=>!!q&&(isPad(q)?sites[q.id]===q&&!q.left:!q.dead&&!q.fell&&pods.includes(q));
-const hasMenu=q=>!!q&&!!match&&!match.over&&treeUp(q)&&isPad(q)===asCity()&&match.phase==='play'&&!!match.mother;
-const spokes_=q=>Object.keys(SPOKES).filter(k=>SPOKES[k].on===(isPad(q)?'silo':'tree')&&(!SPOKES[k].has||SPOKES[k].has(q)));
+const toolOf=()=>aim?aim.tree:reachOut?reachOut.tree||reachOut.silo||reachOut.town:null; // The tree or silo that the tool in hand belongs to.
+const nextLoad=()=>Math.max(1,Math.ceil(Math.min(...ownSilos().map(q=>q.load))-clock)); // Seconds until any silo can fire.
+const isPad=q=>q.kind===PAD,treeUp=q=>!!q&&(isTown(q)?cities.includes(q):isPad(q)?sites[q.id]===q&&!q.left:!q.dead&&!q.fell&&pods.includes(q));
+const hasMenu=q=>!!q&&!!match&&!match.over&&treeUp(q)&&(isPad(q)||isTown(q))===asCity()&&match.phase==='play'&&!!match.mother;
+const brushOf=()=>shownOne&&shownOne.brush||'',sizesOf=Object.keys(SPOKES).filter(k=>SPOKES[k].size!==undefined);
+for(const k of sizesOf)Object.assign(SPOKES[k],{paint:true,art:'seeds',price:()=>BRUSH.sizes[SPOKES[k].size]*2+' tiles',no:q=>brushOf()?SPOKES[brushOf()].no(q):''});
+// A tap on a choice. A brush asks for its size first, and then stays out for as many strokes as you like.
+function tapSpoke(kind,q,as){
+  if(SPOKES[kind].paint&&!as&&shownOne&&shownOne.q===q){shownOne.brush=kind;wheelKey='';showReach();return}
+  const o=shownOne&&shownOne.at||q;takeTool(kind,q,as);if(brush&&as){brush.last=[o.x,o.y];el('painter').classList.add('ringed')}
+}
+const spokes_=q=>brushOf()&&shownOne.q===q?sizesOf:Object.keys(SPOKES).filter(k=>SPOKES[k].on.split(' ').includes(isTown(q)?'city':isPad(q)?'silo':'tree')&&(!SPOKES[k].has||SPOKES[k].has(q)));
 for(const kind of Object.keys(SPOKES)){
   const b=document.createElement('button'),n=document.createElement('b'),t=document.createElement('small'),i=document.createElement('i');b.className='spoke';b.dataset.kind=kind;n.textContent=SPOKES[kind].name;i.append(artOf(SPOKES[kind].art));b.append(i,n,t);el('wheel').append(b);
   b.onpointerdown=e=>{
     e.preventDefault();e.stopPropagation();const q=shownOne&&shownOne.q;if(sling||e.button||!hasMenu(q)||globe||busy)return;const no=SPOKES[kind].no(q);if(no){say(no);return}
-    b.setPointerCapture(e.pointerId);const p=at(e);sling={id:e.pointerId,kind,q,k:b,from:p,p,t0:performance.now(),lift:0,live:false,touch:e.pointerType!=='mouse'};cam=null;b.classList.add('held');
+    b.setPointerCapture(e.pointerId);const p=at(e);sling={id:e.pointerId,kind,q,k:b,as:brushOf(),from:p,p,t0:performance.now(),lift:0,live:false,touch:e.pointerType!=='mouse'};cam=null;b.classList.add('held');
   };
   b.onpointermove=e=>{const f=sling;if(!f||f.id!==e.pointerId)return;f.p=at(e);if(!f.live&&Math.hypot(f.p[0]-f.from[0],f.p[1]-f.from[1])>WHEEL.slide){if(SPOKES[kind].now){dropSling(false);return}goLive(f)}};
   b.onpointerup=e=>{const f=sling;if(!f||f.id!==e.pointerId)return;f.p=at(e);letFly(f)};
   b.onpointercancel=e=>{if(sling&&sling.id===e.pointerId)dropSling(true)};
-  b.onclick=e=>{const q=shownOne&&shownOne.q;if(e.detail||sling||!hasMenu(q))return;const no=SPOKES[kind].no(q);if(no)say(no);else takeTool(kind,q)}; // From a keyboard.
+  b.onclick=e=>{const q=shownOne&&shownOne.q;if(e.detail||sling||!hasMenu(q))return;const no=SPOKES[kind].no(q);if(no)say(no);else tapSpoke(kind,q,brushOf())}; // From a keyboard.
   b.oncontextmenu=e=>e.preventDefault();
 }
-// Gets the tool out, belonging to tree q.
-function takeTool(kind,q){
+// Gets the tool out, belonging to tree q. as: which brush, when kind is one of its sizes.
+function takeTool(kind,q,as){
+  if(SPOKES[kind].size!==undefined){brushSize=SPOKES[kind].size;el('size').textContent=BRUSH.names[brushSize];kind=as}
   const o=SPOKES[kind];if(o.now){o.now(q);return}
-  shut();hideCards();if(o.paint){stopReach();startBrush();if(brush&&kind==='fire'){brush.city=brush.fire=true;controls();info.textContent='Paint fire';showGame(true)}return}stopBrush();placing=false;
+  shut();hideCards();if(o.paint){stopReach();startBrush();if(brush&&kind==='plots'){brush.city=true;controls();info.textContent='Mark land to build on';showGame(true)}if(brush&&kind==='fire'){brush.city=brush.fire=true;controls();info.textContent='Paint fire';showGame(true)}return}stopBrush();placing=false;
+  const job={way:'road',pad:'silo',salvo:'missile',raise:'upgrade'}[kind];
+  if(job){
+    startJob(job);if(!reachOut)return;reachOut.town=q;setReach();
+    if(kind==='raise'){reachOut.raise=true;const l=ownSilos().filter(o=>upgradePrice(o)>0).sort((a,b)=>!!upgradeNo(a)-!!upgradeNo(b)||gap(a,q.x,q.y)-gap(b,q.x,q.y));if(l.length&&!sling)aimJob(l[0].x,l[0].y)} // One is picked already. A tap near another picks that one.
+    return;
+  }
   if(kind==='shot'){startJob('missile');if(reachOut){reachOut.silo=q;setReach()}return}
   if(kind==='vine'){reachOut={x:null,y:0,from:null,price:0,tree:q};el('pusher').hidden=false;setReach();controls();return}
   aim={x:null,y:0,tree:q};if(kind==='thicket')aim.wood=true;el('aimer').hidden=false;el('drop').textContent=kind==='thicket'?'Send':'Drop';controls();info.textContent=kind==='thicket'?'Aim the thicket':'Aim the seed bomb';
 }
 const putAway=()=>{if(aim)stopAim();stopReach();stopBrush()};
-function goLive(f){f.live=true;takeTool(f.kind,f.q);document.body.classList.add('slung');document.body.classList.toggle('strokes',!!SPOKES[f.kind].paint);if(brush){brush.since=performance.now()-1e3;brush.owed={}}}
+function goLive(f){f.live=true;takeTool(f.kind,f.q,f.as);document.body.classList.add('slung');document.body.classList.toggle('strokes',!!SPOKES[f.kind].paint);if(brush){brush.since=performance.now()-1e3;brush.owed={}}}
 function dropSling(away){
   const f=sling;sling=null;if(!f)return;f.k.classList.remove('held');document.body.classList.remove('slung','strokes');el('nix').classList.remove('on');el('tag').hidden=true;if(brush){brush.on=false;brush.from=null}if(away)putAway();
 }
 // The finger comes up. A tap leaves the tool out, to aim with another touch. After a slide it is sent, unless the finger is on the cross.
 function letFly(f){
-  if(!f.live){dropSling(false);takeTool(f.kind,f.q);return}
+  if(!f.live){dropSling(false);tapSpoke(f.kind,f.q,f.as);return}
   if(SPOKES[f.kind].paint||onNix(f.p)){dropSling(true);return}
   sightTo(f,performance.now());dropSling(false);if(!match||match.over)return putAway();
-  if(reachOut&&reachOut.job){const no=reachOut.no;if(no)say(no);else doJob()}else if(reachOut){const r=reachOut;if(r.price>match.points){say('That tendril costs '+r.price+' points. You have '+Math.floor(match.points));return}sendTendril()}else launch();
+  if(reachOut&&reachOut.job){const no=reachOut.no;if(no)say(no);else if(reachOut.price>funds())say('You need '+reachOut.price+' points. You have '+Math.floor(funds()));else doJob()}else if(reachOut){const r=reachOut;if(r.price>match.points){say('That tendril costs '+r.price+' points. You have '+Math.floor(match.points));return}sendTendril()}else launch();
   // If it couldn't be sent, the tool stays out with its sights where they were, so that it can be moved a little and sent with the button.
 }
 function onNix(p){if(document.body.classList.contains('strokes')||sling&&sling.card)return false;const r=el('nix').getBoundingClientRect(),o=c.getBoundingClientRect();return Math.hypot(r.left+r.width/2-o.left-p[0],r.top+r.height/2-o.top-p[1])<48}
@@ -11124,27 +11176,27 @@ function edgePan(f,dt){
 // Runs in every frame.
 function wheelStep(now){
   const dt=Math.min(50,now-(wheelAt||now));wheelAt=now;const q=toolOf();
-  if(q&&(!treeUp(q)||globe)){if(!globe)say(isPad(q)?'That silo is gone or cut off':'That tree has fallen');fing=null;if(sling)dropSling(true);else putAway()}
+  if(q&&(!treeUp(q)||globe)){if(!globe)say(isTown(q)?'That city is gone':isPad(q)?'That silo is gone or cut off':'That tree has fallen');fing=null;if(sling)dropSling(true);else putAway()}
   if(sling&&(!match||match.over||globe||!sling.live&&!hasMenu(sling.q)))dropSling(true);
   const f=sling&&sling.live?sling:fing;
   if(f&&(aim||reachOut||brush)){const nix=f===sling&&onNix(f.p);el('nix').classList.toggle('on',nix);if(!nix){edgePan(f,dt);if(f!==sling||!brush||Math.hypot(f.p[0]-f.from[0],f.p[1]-f.from[1])>38)sightTo(f,now);else brush.on=false}if(f===sling)showTag(now,nix)}
   if(aim&&aim.tree)el('drop').disabled=aim.x===null;else if(el('drop').disabled)el('drop').disabled=false;
-  showWheel();showSure(now);
+  showWheel();showSure(now);showTick();
 }
 function showWheel(){
-  const w=el('wheel'),q=sling?sling.q:shownOne?shownOne.q:null,out=!!sling&&sling.live,X=q?ox+nearest(q.x,(W/2-ox)/s)*s:0,Y=q?oy+q.y*s-(isPad(q)?6:20):0,on=hasMenu(q)&&!globe&&!busy&&(!!sling||X>-30&&X<W+30&&Y>-30&&Y<H+30);
-  if(w.hidden===on)w.hidden=!on;if(!on){wheelKey='';return}w.classList.toggle('out',out);w.classList.toggle('town',isPad(q));if(out)return;
+  const w=el('wheel'),q=sling?sling.q:shownOne?shownOne.q:null,out=!!sling&&sling.live,o_=shownOne&&shownOne.q===q&&shownOne.at||q,X=q?ox+nearest(o_.x,(W/2-ox)/s)*s:0,Y=q?oy+o_.y*s-(isTown(q)?0:isPad(q)?6:20):0,on=hasMenu(q)&&!globe&&!busy&&(!!sling||X>-30&&X<W+30&&Y>-30&&Y<H+30);
+  if(w.hidden===on)w.hidden=!on;if(!on){wheelKey='';return}w.classList.toggle('out',out);w.classList.toggle('town',isPad(q)||isTown(q));if(out)return;
   const list=spokes_(q),n=list.length;
   // It stays with its tree, and keeps all of itself on the screen.
-  const wide=WHEEL.out+(n>3?12:0),A=n>3?[-180,-119,-61,0]:n>2?[-156,-90,-24]:[-135,-45],x=Math.max(wide+46,Math.min(W-wide-46,X)),y=Math.max(wide+110,Math.min(H-120,Y));w.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
-  const key=q.x+list.map(k=>k+SPOKES[k].price(q)+!SPOKES[k].no(q)).join();if(key===wheelKey)return;const fresh=!wheelKey;wheelKey=key;
-  for(const b of w.children){const k=b.dataset.kind,m=list.indexOf(k);b.hidden=m<0;if(m<0)continue;const a=A[m]/57.29578;b.style.left=Math.round(Math.cos(a)*wide)+'px';b.style.top=Math.round(Math.sin(a)*wide)+'px';b.lastChild.textContent=SPOKES[k].price(q);b.classList.toggle('dim',!!SPOKES[k].no(q));if(fresh){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
+  const full=n>4,off=full?Math.min(H-60,...['reach','offer'].filter(id=>!el(id).hidden).map(id=>el(id).getBoundingClientRect().top)):H,wide=WHEEL.out+(n>3?12:0),A=n>5?[-150,-90,-30,30,90,150]:full?[-162,-90,-18,54,126]:n>3?[-180,-119,-61,0]:n>2?[-156,-90,-24]:[-135,-45],x=Math.max(wide+46,Math.min(W-wide-46,X)),y=Math.max(wide+(full?140:110),Math.min(full?off-74-wide:H-120,Y));w.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+  const kin=list===sizesOf?brushOf():'',key=kin+brushSize+q.x+list.map(k=>k+SPOKES[k].price(q)+!SPOKES[k].no(q)).join();if(key===wheelKey)return;const fresh=!wheelKey;wheelKey=key;
+  for(const b of w.children){const k=b.dataset.kind,m=list.indexOf(k);b.hidden=m<0;if(m<0)continue;const a=A[m]/57.29578;b.style.left=Math.round(Math.cos(a)*wide)+'px';b.style.top=Math.round(Math.sin(a)*wide)+'px';b.lastChild.textContent=SPOKES[k].price(q);if(kin){if(b.dataset.art!==kin){b.dataset.art=kin;b.firstChild.replaceChildren(artOf(SPOKES[kin].art))}b.classList.toggle('last',SPOKES[k].size===brushSize)}b.classList.toggle('dim',!!SPOKES[k].no(q));if(fresh){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
 }
 // While a choice is held: what letting go will do, over the sights.
 function showTag(now,nix){
   const o=el('tag'),r=reachOut,m=match;let t='',bad=false,at_=null;
   if(nix){o.hidden=true;return}
-  if(r&&r.job&&r.x!==null){at_=[r.x,r.y];bad=!!r.no||r.price>funds();const w=JOBS[r.job].says?JOBS[r.job].says():'';t=bad?r.no||'You need '+r.price+' points':(CARD_GO[r.job]||'Let go to fire for '+r.price)+(!w||PLAIN.includes(w)?'':'\n'+w)}
+  if(r&&r.job&&r.x!==null){at_=[r.x,r.y];bad=!!r.no||r.price>funds();const w=JOBS[r.job].says?JOBS[r.job].says():'';t=bad?(r.no||'You need '+r.price+' points').replace('. ','\n'):r.job==='road'?'Let go to '+(preyTree(r.x,r.y)?'attack the tree':route&&route.link?'mend the highway':'build')+' for '+r.price:r.job==='silo'?'Let go to build a silo for '+r.price:r.job==='upgrade'?'Let go to upgrade for '+r.price+'\n'+w.split(', ').join('\n'):(CARD_GO[r.job]||'Let go to fire for '+r.price)+(!w||PLAIN.includes(w)?'':'\n'+w)}
   else if(r&&r.x!==null){at_=[r.x,r.y];const wall=r.victim?wardedThing(r.victim):warded(r.x,r.y);bad=wall||r.price>m.points;t=wall?wardNo('city').replace('. ','\n'):bad?'You need '+r.price+' points':r.victim?'Let go to attack the '+nameOf(r.victim)+' for '+r.price:'Let go to grow for '+r.price}
   else if(aim&&aim.x!==null){at_=[aim.x,aim.y];const w=aim.wood;const wall=w?warded(aim.x,aim.y):wardedSeed(aim.x,aim.y);bad=!inRange(aim.x,aim.y)||wall||!w&&gap(m.mother,aim.x,aim.y)<GAME.keep;
     if(now-tagAt<120&&!o.hidden)t=null;else{tagAt=now;t=bad?inRange(aim.x,aim.y)?wall?wardNo('city').replace('. ','\n'):'Too close to your mother tree':'Too far':(w?'Let go to send':'Let go to drop'+(m.gift?', free':' for '+bombPrice()))+(w?'':guarded(aim.x,aim.y)?'\nA silo can shoot this down':watery(aim.x,aim.y)?nourished(aim.x,aim.y)?'\nIn water: earns double':'\nThis water is polluted':firedOn(aim.x,aim.y)?'\nIn reach of missiles':'')}}
@@ -11166,6 +11218,13 @@ function showSure(){
   o.style.transform='translate('+Math.round(Math.max(8,Math.min(W-w-8,u-w/2)))+'px,'+Math.round(Math.max(126,Math.min(low,y)))+'px)';
 }
 el('yes').onclick=()=>el(aim?'drop':'grow').click();el('no').onclick=()=>aim?stopAim():stopReach();
+// Between strokes a tick stands just above where the brush was lifted. It puts the brush away.
+function showTick(){
+  const o=el('tick'),on=!!brush&&!!brush.last&&!brush.on&&!sling&&!pts.size&&!globe&&!busy;if(o.hidden===on)o.hidden=!on;if(!on)return;
+  const off=Math.max(20,Math.min(80,BRUSH.sizes[brushSize]*s+10)),u=ox+nearest(brush.last[0],(W/2-ox)/s)*s,v=oy+brush.last[1]*s,y=v-off-48>=126?v-off-48:v+off;
+  o.style.transform='translate('+Math.round(Math.max(10,Math.min(W-58,u-24)))+'px,'+Math.round(Math.max(126,Math.min(H-160,y)))+'px)';
+}
+el('tick').onclick=()=>{stopBrush()};
 // A touch on the map while a tool from a tree or a silo is out. One finger aims, two move the map.
 function touchDown(e){if(!toolOf()||globe)return;if(aim)aim.held=false;const p=at(e);fing=pts.size===1?{id:e.pointerId,from:p,p,t0:performance.now(),lift:0,touch:e.pointerType!=='mouse'}:null}
 function touchUp(e){if(!fing||fing.id!==e.pointerId)return false;const f=fing;f.p=at(e);if(toolOf())sightTo(f,performance.now());fing=null;return true}

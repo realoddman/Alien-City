@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
+<meta name="build" content="2026-12-29T09:52:44Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -11,8 +12,10 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<!-- iPhone gives a Home Screen page a view shorter than the screen by the clock's height until the page itself is as tall as the screen (WebKit 301108). -->
-<style>@media (display-mode:standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}</style>
+<!-- From the Home Screen, an iPhone lays out fixed things in a space too short by the clock's height (WebKit 313800).
+The body is made as tall as the whole screen, and its transform makes every fixed thing in it measure from the body instead. -->
+<style>@media (display-mode:standalone){html:root{min-height:100lvh}html:root body{position:absolute;top:0;left:0;width:100%;height:100lvh;transform:translate(0)}}
+#title #build{margin:14px 0 0;font-size:11px;line-height:1.4;opacity:.6}</style>
 <meta name="claude:search" content="Alien City as a strategy game for a phone. Play as the planet or as the city. A rocket lands and a pixel-art city spreads from it, while a mother tree grows on the opposite side of the world. As the city, send out roads and explorers, mark land to build on, clear forest and paint fire across tendrils while nature plays against you. As the planet, spend points to push tendrils, paint and thicken forest, drop seed bombs and play cards, as the city steers its growth, sends explorers and burns your forest back. An eclipse icon shows the time of day. The rocket turns into the city's headquarters, with a missile silo beside it. Round tree and headquarters icons mark both sides and point to them from the screen edge, and a small icon marks every seed bomb tree. A bar over each missile silo fills while its next missile loads, and a health bar under each tree, silo, mine, headquarters and city centre shows what it has left. Seams of iron, coal, copper and gold turn into mines that earn the city points when its streets reach them. Tap any silo or seed bomb tree to see how far it reaches, and your own to open a ring of choices: hold one and slide to aim. Nature wins by destroying the headquarters, and the city by destroying the mother tree. Free play, a city-growth sandbox, is there too. Seed bomb trees earn points in a slow drip, more if they grow in water, and the city can poison the water with a pollution bomb. People run and cars turn back when an attack comes close. Horses, bears, deer and moose live in the forest and charge alongside the tendrils.">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#dfe6df;--fg:#17241e;--land:#b5d68c;--line:#a6bb9e;--road:#2f3b45;--water:#4a90d9;--bridge:#8a5a2b;--city:#99877b;--wild:#23751f;--pick:#ffbf1f;color-scheme:light}
@@ -11393,6 +11396,17 @@ matchMedia('(prefers-color-scheme:dark)').onchange=draw;
 new MutationObserver(draw).observe(document.documentElement,{attributes:true});
 for(const[id,kind]of[['play','tree'],['playcity','city']]){const q=el(id).querySelector('canvas').getContext('2d');SIGN_ART[kind][2].split(' ').forEach((row,j)=>[...row].forEach((c,i)=>{if(SIGN_INK[c]){q.fillStyle=SIGN_INK[c];q.fillRect(i,j,1,1)}}));el(id).onclick=()=>{el('title').close();if(!busy)begin(id==='play'?'nature':'city')}}
 make();title();
+</script>
+<script>
+// Home Screen version only: which version this is, and a look for a newer one each time the game opens.
+(()=>{const mine=document.querySelector('meta[name=build]').content,box=document.getElementById('title'),line=document.createElement('p');line.id='build';box.append(line);
+const say=()=>{const p=document.createElement('i');p.style.cssText='position:absolute;visibility:hidden;height:100lvh;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);box-sizing:border-box';document.documentElement.append(p);const q=getComputedStyle(p),r=document.getElementById('c');
+line.textContent='Updated '+new Date(mine).toLocaleString([],{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'. Screen '+[screen.width+'x'+screen.height,innerHeight,document.documentElement.clientHeight,p.offsetHeight,r.clientHeight,parseInt(q.paddingTop),parseInt(q.paddingBottom),matchMedia('(display-mode:standalone)').matches?'full':'tab'].join(' ');p.remove()};
+addEventListener("scroll",()=>scrollY&&scrollTo(0,0));say();addEventListener('resize',()=>setTimeout(say,300));setTimeout(say,1500);
+const look=async()=>{if(!box.open)return;try{const t=await(await fetch(location.pathname,{cache:'no-cache'})).text(),m=t.match(/<meta name="build" content="([^"]+)"/);
+// Never in the middle of a game, and never twice for the same version.
+if(m&&m[1]>mine&&box.open&&sessionStorage.getItem('tried')!==m[1]){sessionStorage.setItem('tried',m[1]);location.reload()}}catch(e){}};
+look();document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()})})();
 </script>
 </body>
 </html>

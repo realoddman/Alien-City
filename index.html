@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
-<meta name="build" content="2026-12-29T13:31:50Z">
+<meta name="build" content="2026-12-29T20:18:56Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -103,8 +103,8 @@ dialog::backdrop{background:rgba(7,11,22,.55)}dialog p{margin:0 0 16px}dialog di
 /* Before a game: the planet from space, with the choice of side along the bottom. */
 #space,#craft{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}#space[hidden],#craft[hidden]{display:none}#craft{pointer-events:none}
 .afar :is(.glass,.sign,.hcard,#fan,#offer){opacity:0!important;pointer-events:none!important}
-#title{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:560px;max-height:100%;overflow:auto;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 14px);background:none;border:0;border-radius:0;color:#fff;text-shadow:0 1px 3px #000}#title::backdrop{background:none}#title:focus{outline:none}
-#title h1{margin:0 0 12px;font-size:26px;text-align:center}#title #rules{padding:10px 14px;border-radius:12px;background:rgba(8,13,26,.86);font-size:14px}
+#title{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;overflow:auto;padding:10px max(12px,calc(50% - 268px)) calc(env(safe-area-inset-bottom,0px) + 14px);background:none;border:0;border-radius:0;color:#fff;text-shadow:0 1px 3px #000;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}#title[open]{display:flex;flex-direction:column}#title:active{cursor:grabbing}#title button{cursor:pointer}#title::backdrop{background:none}#title:focus{outline:none}
+#title h1{margin:auto 0 12px;font-size:26px;text-align:center}#title #rules{padding:10px 14px;max-height:45vh;overflow:auto;flex:none;touch-action:pan-y;border-radius:12px;background:rgba(8,13,26,.86);font-size:14px}
 #title .sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}#title .pick_{flex-direction:column;align-items:flex-start;gap:6px;margin:0;padding:12px;font-size:13.5px;border:2px solid rgba(255,255,255,.55);border-radius:12px;text-shadow:none}#title #play{background:#2a6b25;border-color:#9ddc7c}#title #playcity{background:#99332c;border-color:#ffab9b}#title .pick_ b.goal{font-size:13.5px;margin-top:5px}
 #title .less{display:flex;justify-content:center;gap:10px;margin:10px 0 0}#title .less button{border-color:rgba(255,255,255,.4);background:rgba(8,13,26,.72);padding:8px 16px;font-size:14px}#title :focus-visible{outline:3px solid var(--pick);outline-offset:2px}
 </style>
@@ -4015,7 +4015,7 @@ function closeUp(full,under){
       slot(store,key,t0);paint(key);
     }
     // Refreshes wait until the finger is still, then the squares that changed most go first.
-    if(!left&&!moving){
+    if(!left&&!moving&&!space.on){ // Not while the rocket is still coming down, so that nothing stutters.
       const due=want.map(w=>[store.get(w[2]),w[2]]).filter(([q,key])=>(q.stale||!q.lit&&nightSoon((key&127)*T,T))&&t0-q.at>rest).sort((p,q)=>q[0].stale-p[0].stale);
       for(const[q,key]of due){
         if(performance.now()-t0>=(q.stale>40?14:8)){left=true;break}
@@ -4702,7 +4702,7 @@ function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
   const t0=performance.now();
   const was=clock;
-  if(!paused)for(let left=dt*speed_;left>0&&performance.now()-t0<24;left-=.1)tick(Math.min(.1,left));
+  if(!paused&&!space.falling)for(let left=dt*speed_;left>0&&performance.now()-t0<24;left-=.1)tick(Math.min(.1,left));
   hours+=match?0:(clock-was)*hurry(speed_);airTime+=(clock-was)*calm(speed_);windTime+=(clock-was)*(1+hurry(speed_));moveTrains((clock-was)*calm(speed_));if(clock>was&&crews.length)for(let n=0,t=dt*hasten(speed_),m=Math.ceil(t/.12);n<m;n++)moveCrews(t/m);
   traffic(dt*hasten(speed_),dt*amble(speed_));
   story(now);showSigns();wheelStep(now);handStep(now);brushing(now);burst(now);showPeople(now);if(bomb&&bomb.hit>1||pods.length&&clock-pods[pods.length-1].at<12||now-struckAt<2500)uncover();
@@ -5088,6 +5088,7 @@ function*newSky(){
 function turnSky(){[sky.from,sky.to,sky.next]=[sky.to,sky.next,sky.from];sky.mix=sky.ready?0:1;sky.waiting=false}
 // Does a little of the work each frame, and melts one sky into the next while the game runs.
 function cloudWork(now,dt){
+  if(space.falling)return; // Nothing else may take time on the way down from space.
   if(sky.ready&&!paused)sky.mix=Math.min(1,sky.mix+dt/FRESH);
   if(busy&&!space.on||pts.size)return;
   if(sky.waiting){if(sky.mix>=1)turnSky();return}
@@ -8087,22 +8088,25 @@ function rocketPic(){
   return rocketArt=p.k;
 }
 // ---- A new game opens from space ----
-// Before a game the planet is seen from space: this very map wrapped round a ball, with its own clouds, and the rocket drifting in front of it. Once a side is
-// chosen the view follows the rocket down. The ball unrolls into the flat map on the way, clouds rush past, and begin() takes over with the rocket already in the air.
-// The planet is drawn by the graphics chip (WebGL 2) in dots of one screen point, and everything it used is let go again after the landing. Without WebGL 2 there
+// Before a game the planet is seen from space: this very map wrapped round a ball, with its own clouds, and the rocket drifting in front of it. A finger can spin it. Once a side is
+// chosen the view follows the rocket down. The ball flattens into the map as it comes closer, clouds rush past, and begin() takes over with the rocket already in the air.
+// The planet is drawn by the graphics chip (WebGL 2), and everything it used is let go again after the landing. Without WebGL 2 there
 // are only the stars and the rocket, and the game starts straight away, as it also does with Reduce Motion on.
 const VOYAGE={
   wide:.62,high:.72, // How big the planet is: its radius as a share of the screen's width, and at most this share of its height.
   spin:.022,tilt:.3, // How fast it turns, in radians a second, and how far its axis leans.
-  secs:5.9, // When the game takes over. All the times below are in seconds from the choice.
-  turn:[0,2.6],unroll:[1.1,3.9],back:[.9,2.7],dive:[2.7,5.7],cloud:[3.2,7],leave:[4,5.9],haze:[3.1,4.1], // Turning to the landing place, unrolling, drawing back to show it, diving, the clouds, which last until after the game has taken over, the rocket falling behind towards the top, and space turning to sky.
-  sheet:.5, // How wide the whole map is when the view is furthest back: tiles are this share smaller than in the first view.
-  meet:.27,fade:.5, // How far through its landing the rocket is when the game takes over, 0 to 1, and how long the two pictures melt into each other.
+  secs:4.8, // How long the way down takes, in seconds. One slow start and one slow stop cover all of it: the zoom, the turn and the rocket all follow the same curve.
+  turn:.74,level:.62, // By what share of that time the landing place faces us, and the planet is upright in the middle of the screen.
+  cloud:[1.75,6.1],drop:1.8, // When the clouds rush past, in seconds, which goes on until after the game has taken over. The last seconds in which the rocket speeds up to its landing.
+  flat:[.25,.9], // The ball flattens over the last part of the way in. It begins as early as it can, between these two, with the map's edges still behind the horizon or off the screen: edge.js checks that.
+  free:2.6, // Free play begins this many times closer than the map filling the screen, for the same reason.
+  meet:.6,fade:.9, // How far through its landing the rocket is when the game takes over, 0 to 1, and how long the two pictures melt into each other.
+  coast:1.5,fling:5, // How long a spun planet keeps going, in seconds, and the fastest it can turn, in radians a second.
 };
 const space=(()=>{
   const sheet=el('space'),craft=el('craft'),q=craft.getContext('2d'),TAU=6.283185;
-  let on=false,gl=null,parts=null,site=null,siteFor=null,t0=0,last=0,run=0,going=-1,side=null,lon=0,lat=0,from=null,done=0,ship={x:0,y:0,a:0,z:1},skies=new Map(),made=null;
-  const span=([a,b],t=going)=>ramp(a,b,t);
+  let on=false,gl=null,parts=null,site=null,siteFor=null,t0=0,last=0,run=0,going=-1,side=null,lon=0,lat=0,vlon=0,vlat=0,idle=1,held=null,from=null,done=0,ship={x:0,y:0,a:0,z:1},skies=new Map(),made=null,fine=1,slow=[0,0],warmAt=0;
+  const glide=t=>{t=clamp(t);return t*t*t*(t*(t*6-15)+10)}; // From 0 to 1 without a jerk at either end.
   const VERT=`#version 300 es
 in vec2 p;uniform float k,lat,lift,f,d,roll;uniform vec2 mid,size;uniform float lon;out vec2 uv;out vec3 n,e;
 void main(){
@@ -8114,8 +8118,9 @@ void main(){
   vec2 s=vec2(mid.x+f*P.x/w,mid.y-f*P.y/w);gl_Position=vec4((s.x/size.x*2.-1.)*w,(1.-s.y/size.y*2.)*w,(1.-2.*.02/max(w,.001))*w,w);
 }`;
   const HEAD=`#version 300 es
-precision highp float;precision highp int;out vec4 o;uniform vec2 size;
-float dots(){ivec2 c=ivec2(gl_FragCoord.xy)&3;int m=c.y*4+c.x;const float D[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);return(D[m]+.5)/16.-.5;}
+precision highp float;precision highp int;out vec4 o;uniform vec2 size;uniform float px;
+#define AT (floor(gl_FragCoord.xy/px)+.5)
+float dots(){ivec2 c=ivec2(AT)&3;int m=c.y*4+c.x;const float D[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);return(D[m]+.5)/16.-.5;}
 float steps(float v,float n){return clamp(floor(v*n+.5+dots()*.9)/n,0.,1.);}
 float hash(vec2 p){uvec2 q=uvec2(ivec2(p)+32768)*uvec2(1597334677u,3812015801u);uint n=(q.x^q.y)*1597334677u;n^=n>>15;return float(n*2246822519u>>8)/16777216.;}
 float noise(vec2 p){vec2 i=floor(p),f=p-i;f*=f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -8124,7 +8129,9 @@ float fluff(vec2 p){return noise(p)*.5+noise(p*2.1+7.)*.27+noise(p*4.3+19.)*.15+
   // The ground: the map itself, with cloud shadows, sunlight from the top left, a glint on the sea and blue air towards the edge. flat: daylight as the game shows it.
   const GROUND=HEAD+`in vec2 uv;in vec3 n,e;uniform sampler2D map,was,now;uniform float melt,gather,drift,k;
 void main(){
-  vec3 N=normalize(n),V=normalize(e),L=normalize(vec3(-.62,.55,.56)),c=texture(map,uv,-.6).rgb;
+  vec3 N=normalize(n),V=normalize(e),L=normalize(vec3(-.62,.55,.56)),c;
+  // Every tile stays a crisp square, but its edge falls between screen pixels, so nothing crawls or flickers as it comes closer.
+  vec2 T=vec2(textureSize(map,0)),t=uv*T,m=floor(t+.5);c=textureGrad(map,(m+clamp((t-m)/min(fwidth(t),vec2(1)),-.5,.5))/T,dFdx(uv)*.75,dFdy(uv)*.75).rgb;
   vec2 w=uv-vec2(drift+.006,.012);float veil=mix(texture(was,w).a,texture(now,w).a,melt)*gather;
   float sea=smoothstep(.04,.16,c.b-max(c.r,c.g*.8)),sun=dot(N,L),day=steps(smoothstep(-.22,.62,sun),9.),rim=pow(1.-clamp(dot(N,V),0.,1.),2.6);
   vec3 lit=c*(1.-veil*.42)*(.2+1.12*day)+vec3(.02,.03,.06);
@@ -8142,9 +8149,9 @@ void main(){
 }`;
   const FULL_='#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}';
   // Behind it all: stars, a faint band of them, and the glow of the air round the planet.
-  const STARS=HEAD+`uniform vec2 ball,slide;uniform float R,glow,t,haze;
+  const STARS=HEAD+`uniform vec2 ball,slide;uniform float R,glow,t;
 void main(){
-  vec2 p=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y),s=p+slide;vec3 c=vec3(.016,.024,.052);
+  vec2 p=vec2(AT.x,size.y-AT.y),s=p+slide;vec3 c=vec3(.016,.024,.052);
   float band=exp(-pow(dot(s-size*.5,vec2(.5,.87))/(size.y*.16)-.4,2.)),dust=fluff(s/46.)*band;c+=steps(max(0.,dust-.3)*1.5,7.)*vec3(.13,.12,.24);
   for(int l=0;l<3;l++){
     float G=l==0?13.:l==1?31.:83.;vec2 m=floor(s/G),r=vec2(hash(m+float(l)*71.),hash(m+float(l)*71.+37.));float h=hash(m+float(l)*71.+91.);if(h>(l==0?.3+band*.4:.62))continue;
@@ -8153,12 +8160,12 @@ void main(){
   }
   vec2 q=p-ball;float r=length(q)/R,sun=dot(normalize(q),normalize(vec2(-.62,-.55)));
   if(r>.98&&glow>0.)c+=vec3(.3,.6,1.)*steps(exp(-(r-1.)*(r>1.?17.:0.))*smoothstep(-.75,.8,sun)*glow,12.)*.85;
-  o=vec4(mix(c,vec3(.9,.94,.98),haze),1);
+  o=vec4(c,1);
 }`;
   // Flying down through the clouds: three sheets of them rushing outwards, one behind the other.
   const RUSH=HEAD+`uniform float go;
 void main(){
-  vec2 p=(gl_FragCoord.xy-size*vec2(.5,.52))/min(size.x,size.y);vec4 c=vec4(0);
+  vec2 p=(AT-size*vec2(.5,.52))/min(size.x,size.y);vec4 c=vec4(0);
   for(int l=0;l<4;l++){
     float at=go*1.75-float(l)*.25;if(at<=0.||at>=1.)continue;
     float near=exp(mix(2.3,-1.5,at)),v=fluff(p*near*3.+float(l)*vec2(37.,17.)+100.),a=smoothstep(.5-.16*sin(at*3.1416),.66,v)*smoothstep(0.,.25,at)*(1.-smoothstep(.62,1.,at));
@@ -8167,6 +8174,7 @@ void main(){
   }
   o=c;
 }`;
+  const COPY='#version 300 es\nprecision highp float;out vec4 o;uniform sampler2D from;uniform float px;void main(){o=texelFetch(from,ivec2(gl_FragCoord.xy/px),0);}';
   function start(){
     gl=sheet.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,powerPreference:'high-performance'});if(!gl||gl.isContextLost()){gl=null;return}
     const make_=(vs,fs)=>{const p=gl.createProgram();for(const[kind,text]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(kind);gl.shaderSource(h,text);gl.compileShader(h);gl.attachShader(p,h)}
@@ -8176,14 +8184,14 @@ void main(){
       const A=128,B=64,v=[],n=[];for(let j=0;j<=B;j++)for(let i=0;i<=A;i++)v.push((i/A-.5)*TAU,(.5-j/B)*TAU/2);
       for(let j=0;j<B;j++)for(let i=0;i<A;i++){const k=j*(A+1)+i;n.push(k,k+A+1,k+1,k+1,k+A+1,k+A+2)}
       const buffer=(kind,data)=>{const b=gl.createBuffer();gl.bindBuffer(kind,b);gl.bufferData(kind,data,gl.STATIC_DRAW);return b};
-      parts={ground:make_(VERT,GROUND),clouds:make_(VERT,CLOUDS),stars:make_(FULL_,STARS),rush:make_(FULL_,RUSH),ball:buffer(gl.ARRAY_BUFFER,new Float32Array(v)),order:buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(n)),n:n.length,
-        full:buffer(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3])),map:null,none:image(1,1,new Uint8Array(4),false)};
+      parts={ground:make_(VERT,GROUND),clouds:make_(VERT,CLOUDS),stars:make_(FULL_,STARS),rush:make_(FULL_,RUSH),copy:make_(FULL_,COPY),far:gl.createFramebuffer(),ball:buffer(gl.ARRAY_BUFFER,new Float32Array(v)),order:buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(n)),n:n.length,
+        full:buffer(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3])),map:null,puffs:null,none:image(1,1,new Uint8Array(4),false)};
     }catch(e){console.warn(e);gl=null}
   }
   function image(w,h,data,fine){
     const k=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,k);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
     if(fine)gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,fine?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,fine?gl.NEAREST:gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,fine?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return k;
   }
   const bytes=a=>new Uint8Array(a.buffer,a.byteOffset,a.byteLength);
@@ -8201,44 +8209,56 @@ void main(){
   }
   // Where things are at this moment: the planet, how curved and how near it is, and which place faces us.
   const mixed=(a,b,t)=>a+(b-a)*t;
-  function view(){
-    const top=el('title').open?el('title').getBoundingClientRect().top:0;if(top>60&&(!view.top||el('rules').hidden))view.top=top;const room=view.top||H*.62;
-    const R=Math.min(VOYAGE.wide*W,VOYAGE.high*H),f=3.2*R,d0=Math.hypot(f/R,1)-1,y0=room*.4+R,S0=f/d0,end=(side?Math.max(fitScale(),4):fitScale())*NX/TAU;
-    if(going<0)return{R,f,d:d0,k:1,x:W/2,y:y0,lon,lat,roll:VOYAGE.tilt,ballR:R};
-    const e=span(VOYAGE.turn),k=1-span(VOYAGE.unroll),out=span(VOYAGE.back),down=span(VOYAGE.dive),far=Math.max(W/TAU*1.06,S0*VOYAGE.sheet),S=Math.exp(mixed(mixed(Math.log(S0),Math.log(Math.min(S0,far)),out),Math.log(end),down));
-    const d=f/S,D=1/Math.max(k,.02)+d;return{R,f,d,k,x:W/2,y:mixed(y0,H/2,span([.2,2.7])),lon:mixed(from.lon,from.to,e),lat:mixed(mixed(from.lat,from.lat1*.35,e),from.lat1,down),roll:VOYAGE.tilt*(1-span([.6,3])),ballR:f/Math.sqrt(Math.max(1e-6,(D*Math.max(k,.02))**2-1))};
+  // Everything about the view at time t of the way down. u0: how far in the flattening starts.
+  function view(t=going,u0=from?from.u0:1){
+    const top=el('title').open?el('t1').getBoundingClientRect().top-10:0;if(top>60&&(!view.top||el('rules').hidden))view.top=top;const room=view.top||H*.62;
+    const R=Math.min(VOYAGE.wide*W,VOYAGE.high*H),f=3.2*R,d0=Math.hypot(f/R,1)-1,y0=room*.4+R,S0=f/d0,end=(side?Math.max(fitScale(),4):fitScale()*VOYAGE.free)*NX/TAU;
+    if(t<0)return{R,f,d:d0,k:1,x:W/2,y:y0,lon,lat,roll:VOYAGE.tilt,ballR:R};
+    const T=VOYAGE.secs,u=glide(t/T),q=clamp(t/T/VOYAGE.turn),e=glide(q),up=glide(t/T/VOYAGE.level),on_=T*VOYAGE.turn*q*(1-q)**3; // on_: carries on at first with the spin it had.
+    const k=1-glide((u-u0)/(1-u0)),d=f/Math.exp(mixed(Math.log(S0),Math.log(end),u)),c_=Math.max(k,.002),D=1+c_*d;
+    return{R,f,d,k,u,x:W/2,y:mixed(y0,H/2,up),lon:mixed(from.lon,from.to,e)+from.vlon*on_,lat:mixed(from.lat,from.lat1,e)+from.vlat*on_,roll:VOYAGE.tilt*(1-up),ballR:f/Math.sqrt(Math.max(1e-6,D*D-1))};
+  }
+  // Could the top or bottom edge of the flattened map be seen?
+  function edged(v){
+    if(v.k>.9999)return false;const c=Math.max(v.k,.002);
+    return[1,-1].some(way=>{const a=TAU/4-way*v.lat,h=Math.cos(Math.min(c*a,TAU/2)),far=v.d+(1-h)/c;return h*(1+c*v.d)>.97&&v.f*Math.sin(c*a)/c/far<(way>0?v.y:H-v.y)*1.14+10});
   }
   function paint_(v){
-    if(sheet.width!==Math.round(W)||sheet.height!==Math.round(H)){sheet.width=Math.round(W);sheet.height=Math.round(H)}
+    const w=Math.round(W),h=Math.round(H),z=[Math.round(w*fine),Math.round(h*fine)];if(sheet.width!==z[0]||sheet.height!==z[1]){sheet.width=z[0];sheet.height=z[1]}
     if(made!==g){if(parts.map)gl.deleteTexture(parts.map);parts.map=image(HX,HY,bytes(tex),true);made=g}
-    const size=[sheet.width,sheet.height],both={size,k:v.k,lat:v.lat,lon:v.lon,f:v.f,d:v.d,roll:v.roll,mid:[v.x,v.y],map:parts.map,was:skyOf(sky.from),now:skyOf(sky.to),melt:sky.mix,gather:inSky(),drift:drifted()/NX};
-    gl.viewport(0,0,...size);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
-    use(parts.stars,{size,ball:[v.x,v.y],R:v.ballR,glow:clamp(v.k*1.6-.6),t:run,haze:going<0?0:span(VOYAGE.haze),slide:[v.lon*18,(going<0?0:span([.2,3])*60)]},false);
+    const size=[w,h],both={size,px:fine,k:v.k,lat:v.lat,lon:v.lon,f:v.f,d:v.d,roll:v.roll,mid:[v.x,v.y],map:parts.map,was:skyOf(sky.from),now:skyOf(sky.to),melt:sky.mix,gather:inSky(),drift:drifted()/NX};
+    gl.viewport(0,0,...z);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+    use(parts.stars,{size,px:fine,ball:[v.x,v.y],R:v.ballR,glow:clamp(v.k*1.6-.6),t:run,slide:[v.lon*18,v.lat*-18]},false);
     gl.enable(gl.DEPTH_TEST);use(parts.ground,{...both,lift:0},true);
-    const thick=(going<0?1:1-span([VOYAGE.dive[0]+.6,VOYAGE.dive[1]-.6]))*.94;
+    const thick=(going<0?1:1-ramp(.35,.85,v.u))*.94;
     if(thick>0&&sky.ready){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);use(parts.clouds,{...both,lift:.014,thick},true)}
-    const go=going<0?0:clamp((going-VOYAGE.cloud[0])/(VOYAGE.cloud[1]-VOYAGE.cloud[0]));
-    if(go>0||done){gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);
+    const go=going<0?0:ramp(...VOYAGE.cloud,going);
+ if(go>0||done){
+      gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);
       // The game shows through as the planet melts away under the clouds.
-      if(done){gl.blendColor(0,0,0,1-ramp(0,VOYAGE.fade,(performance.now()-done)/1000));gl.blendFunc(gl.ZERO,gl.CONSTANT_ALPHA);use(parts.rush,{size,go:0},false)}
-      gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);use(parts.rush,{size,go},false)}
+      if(done){gl.blendColor(0,0,0,1-ramp(0,VOYAGE.fade,(performance.now()-done)/1000));gl.blendFunc(gl.ZERO,gl.CONSTANT_ALPHA);use(parts.rush,{size,px:fine,go:0},false)}
+      // The clouds are the most work, so they are made at one dot for each screen point and then laid over the rest.
+      const P_=parts;if(!P_.puffs||P_.wide!==w||P_.high!==h){if(P_.puffs)gl.deleteTexture(P_.puffs);P_.puffs=image(w,h,null,false);P_.wide=w;P_.high=h}
+      gl.bindFramebuffer(gl.FRAMEBUFFER,P_.far);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,P_.puffs,0);gl.viewport(0,0,w,h);gl.disable(gl.BLEND);use(P_.rush,{size,px:1,go},false);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,...z);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);use(P_.copy,{from:P_.puffs,px:fine},false);
+    }
   }
   // The rocket. It drifts and rolls slowly, then rights itself, lights its engine and goes down tail first, the way it lands.
   function sail(v){
-    const w=Math.round(W),h=Math.round(H);if(craft.width!==w||craft.height!==h){craft.width=w;craft.height=h}q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,w,h);
+    const w=Math.round(W),h=Math.round(H),Z=Math.min(2,devicePixelRatio||1);if(craft.width!==Math.round(w*Z)||craft.height!==Math.round(h*Z)){craft.width=Math.round(w*Z);craft.height=Math.round(h*Z)}q.setTransform(Z,0,0,Z,0,0);q.clearRect(0,0,w,h);
     if(!gl){q.fillStyle='#04060d';q.fillRect(0,0,w,h);for(let n=0;n<220;n++){q.fillStyle=n%7?'#8f9bb8':'#eef3ff';q.fillRect((n*137.5+31)%w|0,(n*n*47.3+n*11)%h|0,n%11?1:2,n%11?1:2)}}
     const room=view.top||H*.62,big=Math.min(1.1,Math.max(.62,room/520)),t=run,still=calmer.matches;
     const X0=W/2+(still?0:Math.sin(t*.11+.6)*W*.17),Y0=room*.36+(still?0:Math.sin(t*.23)*room*.035),A0=-.72+(still?0:Math.sin(t*.17)*.16);let burn=0;
     if(going<0)ship={x:X0,y:Y0,a:A0,z:big};
     else{
-      const e=span([0,1.5]),z=mixed(big,.5,span([.6,5])),l=clamp((going-VOYAGE.leave[0])/(VOYAGE.leave[1]-VOYAGE.leave[0])),T=VOYAGE.leave[1]-VOYAGE.leave[0],m=1-VOYAGE.meet;burn=ramp(.5,1.3,going);
-      // In the end it has the place and the speed that the game's own landing has at that moment.
-      const end=H/2-m*m*H*.75-72*z,speed=2*m*.75*H/FALLS*T,low=H*.44,l2=l*l,l3=l2*l;
-      ship={x:mixed(ship.x0,W/2,span([0,2.2])),y:mixed(ship.y0,low,span([.3,2.8]))*(1-(3*l2-2*l3))+end*(3*l2-2*l3)+speed*(l3-l2),a:ship.a0*(1-e),z,x0:ship.x0,y0:ship.y0,a0:ship.a0};
+      const T=VOYAGE.secs,z=mixed(big,.5,glide(going/T)),m=1-VOYAGE.meet,L=VOYAGE.drop;burn=ramp(.2,1.1,going);
+      // In the end it has the place and the speed that the game's own landing has at that moment, and it never turns back on the way there.
+      const end=H/2-m*m*H*.75-36,run_=2*m*.75*H/FALLS*L/3,o=ship;
+      ship={x:mixed(o.x0,W/2,glide(going/T/.7)),y:mixed(o.y0,end-run_,glide(going/T/.9))+run_*clamp((going-T+L)/L)**3,a:o.a0*(1-glide(going/2)),z,x0:o.x0,y0:o.y0,a0:o.a0};
       if(done&&match){const p=clamp((performance.now()-match.t0)/1000/FALLS);ship.y=H/2-(1-p)**2*H*.75-72*z;ship.x=W/2}
     }
-    const{x,y,a,z}=ship,jolt=burn&&!still?Math.sin(t*71)*burn*.7*(1-span([4,5])):0;q.imageSmoothingEnabled=false;q.translate(Math.round(x+jolt),Math.round(y));q.rotate(a);
-    const dot_=(u,b,s_,c,f)=>{q.globalAlpha=f;q.fillStyle=c;q.fillRect(Math.round(u-s_/2),Math.round(b-s_/2),s_,s_)};
+    const{x,y,a,z}=ship;q.imageSmoothingEnabled=true;q.translate(Math.round(x*Z)/Z,Math.round(y*Z)/Z);q.rotate(a);
+    const dot_=(u,b,s_,c,f)=>{q.globalAlpha=f;q.fillStyle=c;q.fillRect(Math.round((u-s_/2)*Z)/Z,Math.round((b-s_/2)*Z)/Z,s_,s_)};
     if(burn)for(let n=0;n<90;n++){const f=(n*.137+t*3.8)%1,w=(1-f*.7)*12*z;dot_(Math.sin(n*7.1)*w*(.4+f*.5),(66+f*(58+26*Math.sin(t*14+n))*burn)*z,Math.max(1,Math.round((1-f)*7*z+1)),f<.25?'#fff6d0':f<.55?'#ffcf5a':f<.8?'#f08a3c':'#8a5a52',(1-f*.6)*burn)}
     q.globalAlpha=1;q.drawImage(rocketPic(),-28*z,-72*z,56*z,144*z);
     // A light that blinks on its nose, and now and then a puff from a small thruster while it drifts.
@@ -8255,31 +8275,58 @@ void main(){
     }
     return best;
   }
+  // The planet turns by itself, and faster for a while after it has been spun. It goes on in the direction it was spun.
+  function turn_(dt){
+    const own=calmer.matches?0:idle*VOYAGE.spin;if(held){tidy_();return}
+    const keep=Math.exp(-dt/VOYAGE.coast);vlon=own+(vlon-own)*keep;vlat*=keep;lon+=vlon*dt;lat+=vlat*dt;tidy_();
+  }
+  // It can be tipped until a pole nearly faces us, and no further.
+  function tidy_(){const most=1.2;if(Math.abs(lat)>most){lat=Math.sign(lat)*most;vlat=0}}
+  // The place under the finger stays under it.
+  function grab(e){if(!on||going>=0||held||!e.isPrimary||e.button||e.target.closest('button,#rules'))return;held={id:e.pointerId,p:[e.clientX,e.clientY],past:[[e.timeStamp,lon,lat]]};vlon=vlat=0;try{el('title').setPointerCapture(e.pointerId)}catch(_){}}
+  function drag(e){
+    if(!held||e.pointerId!==held.id||going>=0)return;const v=view(),S=v.f/v.d,dx=e.clientX-held.p[0],dy=held.p[1]-e.clientY,c=Math.cos(v.roll),n=Math.sin(v.roll),now=e.timeStamp;held.p=[e.clientX,e.clientY];
+    lon-=(c*dx+n*dy)/S/Math.max(.4,Math.cos(lat));lat-=(c*dy-n*dx)/S;tidy_();held.past.push([now,lon,lat]);while(held.past.length>2&&now-held.past[0][0]>90)held.past.shift();
+  }
+  function drop(e){
+    if(!held||e.pointerId!==held.id)return;const now=e.timeStamp,a=held.past[0],b=held.past[held.past.length-1],t=(b[0]-a[0])/1000,c=held.past[held.past.length-2]||b,hold=v=>Math.max(-VOYAGE.fling,Math.min(VOYAGE.fling,v));held=null;
+    if(t>.008&&now-b[0]<Math.max(100,Math.min(250,3*(b[0]-c[0])))&&!calmer.matches){vlon=hold((b[1]-a[1])/t);vlat=hold((b[2]-a[2])/t);if(Math.abs(vlon)>.1)idle=Math.sign(vlon)}
+  }
+  {const o=el('title');o.addEventListener('pointerdown',grab);o.addEventListener('pointermove',drag);for(const n of['pointerup','pointercancel','lostpointercapture'])o.addEventListener(n,drop)}
+  // While the planet waits, the ground at the landing place is painted close up, a square at a time, so that nothing has to be painted when the game takes over.
+  // It also watches how quickly the planet is drawn, and draws it more coarsely if this device can't keep up.
+  function ready(now){
+    if(!sky.ready||held)return;
+    if(site&&now-warmAt>70){warmAt=now;const p=site.base.hq;look_(p.x,p.y,Math.max(fitScale(),4));const full=detail()===2,store=full?chunks:mids,next=around(s).find(w=>!store.has(w[2]));if(next){slot(store,next[2],now-1e4);paint(next[2]);slow=[0,0];return}}
+    if(fine>1){slow[0]+=now-slow[2]||0;slow[1]++;if(slow[1]>45){if(slow[0]/slow[1]>21)fine=1;slow=[0,0]}}slow[2]=now;
+  }
   function frame(now){
     if(!on)return;requestAnimationFrame(frame);if(!W)return;const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;run+=dt;
-    if(going>=0)going+=dt;else if(!calmer.matches)lon+=dt*VOYAGE.spin;
+    if(going>=0)going+=dt;else{turn_(dt);ready(now)}
     if(gl&&gl.isContextLost())gl=null;const v=view();if(gl)paint_(v);sail(v);
     if(going<0)return;
     if(!done&&(!gl||going>=VOYAGE.secs)){arrive();return}
-    if(done){const f=clamp((now-done)/1000/VOYAGE.fade);craft.style.opacity=side?1:1-f;if(f>=1&&!craft.hidden&&(!side||performance.now()-match?.t0>FALLS*990))craft.hidden=true;if(going>=VOYAGE.cloud[1]&&f>=1)shut_()}
+    if(done){const f=clamp((now-done)/1000/VOYAGE.fade);craft.style.opacity=side?1:1-f;if(f>=1&&!craft.hidden&&(!side||performance.now()-match?.t0>FALLS*990))craft.hidden=true;if(going>=VOYAGE.cloud[1]&&f>=1&&(!side||craft.hidden))shut_()}
   }
   function arrive(){
-    busy=false;done=1;if(side){begin(side);if(match)match.t0=performance.now()-VOYAGE.meet*FALLS*1000;else side=null}else{fit();controls()}
+    busy=false;done=1;if(side){begin(side);if(match)match.t0=performance.now()-VOYAGE.meet*FALLS*1000;else side=null}else{DAY=600;hours=0;fit(fitScale()*VOYAGE.free);controls()}
     done=performance.now();document.body.classList.remove('afar');
   }
   function shut_(){
     on=false;busy=false;document.body.classList.remove('afar');sheet.hidden=craft.hidden=true;sheet.style.opacity=craft.style.opacity=1;craft.width=craft.height=1;
     // The planet's pictures are given back straight away, as a phone has little memory for them.
-    if(gl){for(const k of[...skies.values(),parts.map,parts.none])if(k)gl.deleteTexture(k);for(const k of[parts.ball,parts.order,parts.full])gl.deleteBuffer(k);for(const k of['ground','clouds','stars','rush'])gl.deleteProgram(parts[k].p);sheet.width=sheet.height=1}
+    if(gl){for(const k of[...skies.values(),parts.map,parts.none,parts.puffs])if(k)gl.deleteTexture(k);for(const k of[parts.ball,parts.order,parts.full])gl.deleteBuffer(k);for(const k of['ground','clouds','stars','rush','copy'])gl.deleteProgram(parts[k].p);gl.deleteFramebuffer(parts.far);sheet.width=sheet.height=1}
     skies.clear();gl=parts=made=null;
   }
   return{
     get on(){return on},
+    get falling(){return on&&going>=0&&!done},
     // The landing place, worked out beforehand so that the view knows where to go.
     site:()=>siteFor===g?site:null,
     open(){
       if(on)shut_();let at=findSites();for(let n=0;n<4&&!at;n++){make();at=findSites()}siteFor=g;site=at&&{at,base:hqPlan(at[0],at[1])};
-      on=busy=true;done=0;going=-1;side=null;view.top=0;[lon,lat]=vista();last=performance.now();
+      if(site){DAY=GAME.day;hours=mod_(.17-at[2]/NX-clock/DAY,1)*DAY} // The time of day that the game will start with, so that the ground painted beforehand has the right lights.
+      on=busy=true;done=0;going=-1;side=null;view.top=0;[lon,lat]=vista();vlon=vlat=0;held=null;from=null;idle=1;fine=Math.min(2,devicePixelRatio||1);slow=[0,0];last=performance.now();
       document.body.classList.add('afar');sheet.hidden=craft.hidden=false;sheet.style.opacity=craft.style.opacity=1;start();requestAnimationFrame(frame);
     },
     // A side was chosen, or free play with none.
@@ -8287,7 +8334,9 @@ void main(){
       el('title').close();if(!on||going>=0)return;side=who;
       if(calmer.matches||!gl){arrive();shut_();return}
       const p=side&&site?site.base.hq:{x:NX/2,y:NY/2},want=(p.x/NX-.5)*TAU,lon1=lon+mod_(want-lon+TAU/2,TAU)-TAU/2;
-      from={lon,lat,to:lon1,lat1:(.5-p.y/NY)*TAU/2};ship.x0=ship.x;ship.y0=ship.y;ship.a0=ship.a;going=0;
+      held=null;const calm_=v=>Math.max(-1.2,Math.min(1.2,v));from={lon,lat,vlon:calm_(vlon),vlat:calm_(vlat)*.5,to:lon1,lat1:(.5-p.y/NY)*TAU/2,u0:VOYAGE.flat[1]};
+      for(let u=VOYAGE.flat[0];u<VOYAGE.flat[1];u+=.05){let ok=true;for(let n=0;n<=80&&ok;n++)ok=!edged(view(n/80*VOYAGE.secs,u));if(ok){from.u0=u;break}}
+      ship.x0=ship.x;ship.y0=ship.y;ship.a0=ship.a;going=0;
     }};
 })();
 function title(){if(match||el('title').open)return;el('rules').hidden=true;space.open();el('title').showModal();el('title').focus()}

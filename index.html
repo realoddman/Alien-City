@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
-<meta name="build" content="2026-12-29T20:18:56Z">
+<meta name="build" content="2026-12-30T01:35:01Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -566,8 +566,11 @@ function paintRoads(i0,j0){
   }
 }
 // Buildings stand up from their footprint: walls with windows and doors, then the roof on top.
-function paintBuildings(i0,j0){
+// What stands on a base or a mine is painted in turn with the houses around it, so that whatever is further south is in front. Other sites are painted before all houses.
+const amongHouses=q=>q.kind===PAD||q.kind===MINE;
+function paintBuildings(i0,j0,near=[]){
   const list=[];
+  for(const[q,x]of near)q.things.forEach((o,n)=>{const u=x*P+o[0],v=q.y*P+o[1];if(u>X0-120&&u<X0+SZ+120&&v>Y0-120&&v<Y0+SZ+170)list.push({id:n-1e6,y:v/P-.5,site:q,at:x,u,v,draw_:o[2]})});
   for(const id of cellsInView(gridB,i0,j0,i0+T,j0+T)){
     const q=blds[id];if(!q||!q.info)continue;
     const[bx,by,h,w,d,kind]=q.info,a=mod(bx),near=nearest(bx,i0+T/2);
@@ -581,6 +584,7 @@ function paintBuildings(i0,j0){
   list.sort((p,q)=>(p.kind===2?0:1)-(q.kind===2?0:1)||p.y-q.y||p.id-q.id);
   paintShade(list.filter(b=>b.kind>3));
   for(const b of list){
+    if(b.site){hue=b.site.city&&b.site.city.hue||0;awake=1;weathered(b.site,b.at,()=>b.draw_(b.u,b.v),b.site.kind===PAD?HQ.tall:LODE.tall);continue}
     hue=b.hue||0;if(!b.item)awake=b.kind===0?rand(b.id,615)<HOME?.72:0:b.look>3?.42:.5;
     faded=deserted(b.id);if(b.item){standing(b.item,b.u,b.v);continue}
     const cx=(b.at+.5)*P,cy=(b.y+.5)*P;const wild_=covered(b.id);if(wild_>.35||deserted(b.id))awake=0;const bare=wild_&&b.kind?keepsake():null;
@@ -3945,7 +3949,7 @@ function paint(key){
   const lit=nightSoon(a*T,T),lamps=lampsNear(a*T,b*T,T);
   level_off(253); // The ground. Whatever is painted over it from here on also hides the traffic.
   paintTrees(a*T,b*T);for(const l of lamps)if(l.post)lampPost(l);for(const[f,x]of farms)paintFarm(f,x);if(lit)level_off(252);
-  if(tracks.size)crossings(tracks);paintCoils(a*T,b*T,0);for(const[q,x]of near)weathered(q,x,paintThings,q.kind===PAD?HQ.tall:q.kind===MINE?LODE.tall:24);paintBuildings(a*T,b*T);paintCoils(a*T,b*T,1);
+  if(tracks.size)crossings(tracks);paintCoils(a*T,b*T,0);for(const[q,x]of near)if(!amongHouses(q))weathered(q,x,paintThings,24);paintBuildings(a*T,b*T,near.filter(([q])=>amongHouses(q)));paintCoils(a*T,b*T,1);
   const any=lit&&shine(lamps,a*T,b*T);
   keepCover(key);
   for(let k=0;k<SZ*SZ;k++)px[k]|=0xff000000;

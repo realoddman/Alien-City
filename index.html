@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
-<meta name="build" content="2026-12-30T02:46:49Z">
+<meta name="build" content="2026-12-30T03:30:37Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -7441,8 +7441,8 @@ const GAME={
   sow:1.1, // New squares of trees along the tendrils each second, to begin with. It rises with their length.
   strait:[60,130], // The widest water a tendril crosses by itself, and when pushed.
   keep:120, // A seed bomb can't be dropped closer to the mother tree than this.
-  range:[300,650], // How far a seed bomb can fly from any seed bomb tree that still stands, and from the mother tree, in tiles.
-  paint:[350,750],spare:150,town:.2, // The same for the tree brush. spare: how far short of the place where the rocket lands the mother tree's reach always stops. town: how busy land has to be to count as city, where the brush only gets in at the edges or beside a tendril.
+  range:[300,460], // How far a seed bomb can fly from any seed bomb tree that still stands, and from the mother tree, in tiles.
+  paint:[350,530],spare:150,town:.2, // The same for the tree brush. spare: how far short of the place where the rocket lands the mother tree's reach always stops. town: how busy land has to be to count as city, where the brush only gets in at the edges or beside a tendril.
   grow:{days:2,more:[0,40,80,120]}, // A seed bomb tree goes up a level every so many days, and how many tiles further it then reaches with the bomb and the brush. Full-grown it has to stay a little ahead of a silo with every upgrade: SILO.range times the last of SILO.up.range.
   steer:25,drive:40, // What the city pays to steer its growth, and to drive a road at the mother tree.
   chop:29, // Seconds it takes to cut the mother tree down once a road or a building has got to it.
@@ -9879,7 +9879,7 @@ function siloTurn(m,busy_=false){
 const WARD={
   most:3,grace:4, // The most shields, and the last day on which both hearts are at full strength without any.
   fall:12,back:90,open:180, // Seconds between shields when several are lost at once, seconds until one comes back, and the least that takes after the last one is lost.
-  reach:[350,450,550,650],load:[2,1.5,1.25,1], // With 0, 1, 2 and 3 shields: how far a seed bomb flies from the mother tree, and how many times longer the silos of the Home Base load.
+  reach:[250,320,390,460],load:[2,1.5,1.25,1], // With 0, 1, 2 and 3 shields: how far a seed bomb flies from the mother tree, and how many times longer the silos of the Home Base load.
   wide:20, // How far round the centre of the first city nothing can be broken up while it has a shield, in tiles.
   breath:14,march:5,heart:6, // For the game when it plays: the seconds it waits after the last shield is gone, the first day it moves up to the other side's heart, and the first day it strikes there. People can at any time.
   ink:{city:['#7fd0ff','#f2fbff','#10263f'],nature:['#c8f56a','#fbffe0','#16301f']}};

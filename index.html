@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
-<meta name="build" content="2026-12-30T02:24:44Z">
+<meta name="build" content="2026-12-30T02:46:49Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -8451,6 +8451,7 @@ const ALERT={
   close:1.6,zoom:[3.2,8], // From this zoom on a place in view counts as seen. How near a tap goes: no further out than the first, no closer than the second.
   tip:70,wild:20,crew:60,road:18,settler:110, // How close to the player's land counts: attacking tendrils, wild ones inside a city, burners, roads past a crater's edge, and settlers.
   news:30, // For how many seconds of the game a lit fire is news.
+  blast:1.4, // How far from the middle of a seed bomb houses count as hit, in crater widths. Further out few are damaged.
   apart:50}; // How far apart icons keep, in screen pixels.
 const ALERT_ART={
   missile:['A missile strike','......ww...... .....wwww..... .....wrrw..... .....wrrw..... .....wwnn..... .....wwnn..... .....wwnn..... .....wwnn..... ....rwwnne.... ...rrwwnnee... ...rr.aa.ee... ......ss...... .....assa..... ......aa......'],
@@ -8474,11 +8475,20 @@ let alerts=[],alertsFor=null,alertAt=0,alertRects=[],alertRectAt=0,lifeOf=new We
 function losing(q,life){const was=lifeOf.get(q);if(was===undefined||life>=was){lifeOf.set(q,life);return false}if(was-life<.012)return false;lifeOf.set(q,life);return true}
 // Is there still something of nature's to lose on burning square k? Fire on ground that is already bare is no attack.
 const alight=k=>fed[k]>0||planted[k]>40||lush[k]>90;
+// Will this seed bomb break anything of the city's? One that comes down on empty land is news, not an attack. Worked out once for each bomb.
+function seedHarms(q){
+  if(q.harms!==undefined)return q.harms;const R=SEED.crater,far=R*ALERT.blast,list=[...sites.filter(o=>o&&!o.left&&o.kind!==NODE)];if(list.some(o=>gap(o,mod(q.x),q.y)<R*1.1+Math.max(o.L||0,o.D||0)))return q.harms=true;
+  for(let v=-far|0;v<=far;v++)for(let u=-far|0;u<=far;u++){
+    const d=Math.hypot(u,v),i=mod(Math.floor(q.x)+u),j=Math.floor(q.y)+v;if(d>far||j<1||j>NY-2)continue;const id=bid[j*NX+i];
+    if(id&&stands(id)&&!deserted(id)||d<R*1.05&&alive_(i,j))return q.harms=true;
+  }
+  return q.harms=false;
+}
 // Everything the enemy is doing to the player's side just now, as [kind, x, y, red].
 function dangers(m){
   const out=[],add=(kind,x,y,red)=>out.push([kind,mod(x),y,red]),town=big_(),own=pods.filter(q=>!q.dead&&!q.fell),edge=(x,y)=>Math.min(1e9,...town.map(c=>gap(c,mod(x),y)-c.r)),wood=(x,y)=>Math.min(1e9,...own.map(q=>gap(q,mod(x),y)-q.R));
   if(asCity()){
-    if(bomb&&bomb.theirs&&!bomb.hit)add('seed',bomb.x,bomb.y,true);
+    if(bomb&&bomb.theirs&&!bomb.hit&&seedHarms(bomb))add('seed',bomb.x,bomb.y,true);
     if(volley){const p=volley.list[volley.list.length>>1];if(p)add('seed',p.x,p.y,true)}
     for(const q of saplings)if(q.strike&&!q.fell&&!q.dry)add('tree',q.x,q.y,true);
     for(const v of creepers){

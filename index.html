@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
-<meta name="build" content="2026-12-30T03:33:51Z">
+<meta name="build" content="2026-12-30T03:39:32Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -26,7 +26,7 @@ body{background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;overflo
 #c,#road_,#burst{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #road_,#burst{pointer-events:none}#burst{image-rendering:pixelated}#burst[hidden]{display:none}
 .sign{position:fixed;left:0;top:0;width:72px;height:72px;image-rendering:pixelated;pointer-events:none}.sign[hidden]{display:none}
-.alert_{position:fixed;z-index:1;left:0;top:0;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:50%;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.alert_[hidden]{display:none}.alert_ canvas{position:absolute;left:-12px;top:-12px;width:72px;height:72px;image-rendering:pixelated;pointer-events:none;animation:alert_in .3s ease-out}.alert_.red canvas{animation:alert_in .3s ease-out,alert_on 1s steps(2,jump-none) .3s infinite}.alert_:focus-visible{outline:3px solid #fff}@keyframes alert_in{from{transform:scale(1.9);opacity:0}}@keyframes alert_on{50%{filter:brightness(1.5)}}
+.alert_{position:fixed;z-index:1;left:0;top:0;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:50%;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.alert_[hidden]{display:none}.rigpin{position:fixed;left:0;top:0;width:72px;height:94px;image-rendering:pixelated;pointer-events:none}.rigpin[hidden]{display:none}.alert_ canvas{position:absolute;left:-12px;top:-12px;width:72px;height:72px;image-rendering:pixelated;pointer-events:none;animation:alert_in .3s ease-out}.alert_.red canvas{animation:alert_in .3s ease-out,alert_on 1s steps(2,jump-none) .3s infinite}.alert_:focus-visible{outline:3px solid #fff}@keyframes alert_in{from{transform:scale(1.9);opacity:0}}@keyframes alert_on{50%{filter:brightness(1.5)}}
 button{font:inherit;color:inherit;background:transparent;border:2px solid var(--fg);border-radius:6px;padding:8px 10px;min-height:44px}
 /* Controls float over the map on see-through dark glass. No blur behind them: it is slow on phones. */
 .glass{background:rgba(10,17,26,.62);color:#fff;border-radius:12px;transition:opacity .2s;-webkit-user-select:none;user-select:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
@@ -4710,7 +4710,7 @@ function loop(now){
   if(!paused&&!space.falling)for(let left=dt*speed_;left>0&&performance.now()-t0<24;left-=.1)tick(Math.min(.1,left));
   hours+=match?0:(clock-was)*hurry(speed_);airTime+=(clock-was)*calm(speed_);windTime+=(clock-was)*(1+hurry(speed_));moveTrains((clock-was)*calm(speed_));if(clock>was&&crews.length)for(let n=0,t=dt*hasten(speed_),m=Math.ceil(t/.12);n<m;n++)moveCrews(t/m);
   traffic(dt*hasten(speed_),dt*amble(speed_));
-  story(now);showSigns();showAlerts(now);wheelStep(now);handStep(now);brushing(now);burst(now);showPeople(now);if(bomb&&bomb.hit>1||pods.length&&clock-pods[pods.length-1].at<12||now-struckAt<2500)uncover();
+  story(now);showSigns();showAlerts(now);showRigs();wheelStep(now);handStep(now);brushing(now);burst(now);showPeople(now);if(bomb&&bomb.hit>1||pods.length&&clock-pods[pods.length-1].at<12||now-struckAt<2500)uncover();
   meter(now);relight(now);cloudWork(now,dt);
   if(!paused)upgrade();
   ahead(now);
@@ -5571,7 +5571,7 @@ function drawTraffic(){
   if(s>BEAST.from){if(s>PEOPLE.from)gatherPeople(ready,z,mid);gatherBeasts(ready,z,mid);ready.sort((p,q)=>p[8]-q[8])}
   for(const[from,u,v,X,Y,a,w,h,,f=1]of ready){x.globalAlpha=a;x.drawImage(from,u,v,w,h,X,Y,w*z*f,h*z*f)}
   x.globalAlpha=1;
-  drawCries(x,mid);drawSirens(x,show);if(fires.size||marks.size||match&&match.blaze&&match.blaze.size)drawFires(x);drawHoses(x);
+  drawRigs(x,z,mid);drawCries(x,mid);drawSirens(x,show);if(fires.size||marks.size||match&&match.blaze&&match.blaze.size)drawFires(x);drawHoses(x);
 }
 // How fast vehicles go at each game speed. Fast ones hurry them along much more than the trains: about 7 times as fast at 6 times, and 11 at 9 times.
 const hasten=speed=>speed<1?speed**.37:speed**1.1;
@@ -6633,7 +6633,7 @@ function impact(x,y){
       c.x=mod(best[0]);c.y=best[1];c.core=Math.max(9,c.core*.5);
     }else if(heart||left.length<=5&&gap(c,x,y)<R*2)c.wake=clock+SEED.cool+8;
   }
-  q.hit=true;farAt=-1e9;
+  q.hit=true;farAt=-1e9;jolt(x,y);
   for(const store of[chunks,mids])for(const[k,s_]of store){const a=(k&127)*T+T/2,b=(k>>7)*T+T/2;if(Math.hypot(nearest(a,x)-x,b-y)<far+T*2){s_.stale=999;s_.at=-1e9;s_.scorched=true}}
   return q;
 }
@@ -7452,6 +7452,17 @@ const GAME={
   wild:[25,250], // How many tiles further a seed bomb tree's green reaches each day, and the furthest it gets.
   explorer:3.63,convoy:4.4,towns:24, // How fast explorers and back-burning convoys travel, and the most cities there can be. High, so that Settlers stay among the cards all game.
 };
+// The siege crawler, the city's one unit that moves. THE NUMBERS TO TUNE.
+const RIG={
+  day:7,most:1, // The first day its card can turn up, and how many there can be at a time.
+  price:400,first:30, // What it costs to build, and the seconds until its first missile.
+  speed:1.2,thick:.5,turn:.3, // Tiles a second (settlers do GAME.explorer), how much of that is left in thick forest, and how fast it turns.
+  brace:10, // Seconds it has to stand still before it can fire.
+  up:{range:.9,load:2,blast:1.7,hit:3}, // Its missiles beside those of a base without upgrades: see SILO.
+  seeds:3,near:54, // How many seed bombs destroy it, and how close one has to come down, in tiles.
+  grip:50,extra:40, // Seconds one tendril takes to crush it, and points on top of the price of the way there.
+  keep:60,bare:40, // How close it gets to the mother tree, in tiles, and for how many seconds nothing grows back where it has driven.
+  kind:9,L:4.8,D:2.9}; // L, D: half its length and width.
 // One of these is drawn at each dawn and holds for both sides until the next. city, nature: how fast each grows. fire: how often fires start.
 const WEATHER=[
   {id:'calm',name:'Calm day',text:'Nothing out of the ordinary.',city:1,nature:1,fire:1},
@@ -7479,6 +7490,7 @@ const PLOTS={
   funds:{name:'City funds',text:'30 points of building are free.',words:'Your next 30 points of roads, land and clearing are free.',own:true,mine:m=>{m.foe.free+=30}},
   pour:{name:'Heavy rain',text:'Puts out every fire in the world, and none can start. But your forest grows twice as fast for half a day.',words:'Puts out every fire in the world, and none can start. But the forest grows twice as fast for half a day.',mine:m=>castSpell(m,'pour'),play:m=>castSpell(m,'pour')},
   frost:{name:'Hard frost',text:'Your tendrils freeze where they are for a quarter of a day. The city builds at half speed.',words:'Every tendril freezes where it is for a quarter of a day. Your city builds at half speed meanwhile.',mine:m=>castSpell(m,'frost'),play:m=>castSpell(m,'frost')},
+  rig:{name:'Siege crawler',text:'A huge launcher on tracks. It comes for your mother tree, slowly. Three seed bombs destroy it, and a tendril can hold it and crush it.',job:'rig',words:'Costs 400 points. A slow, heavily armoured launcher that you drive around the map. Its missiles hit three times as hard as a base’s.',play:m=>playRig(m)},
   spill:{name:'Pollution bomb',text:'Poisons a patch of land or a stretch of water. Trees in it die, and nothing can be built or grown there until it clears.',job:'spill',words:'Poisons land or water near your cities. Trees die, buildings slowly fall down, and neither side can build there for about a day.',play:m=>poisonTree(m)},
   boom:{name:'Building boom',text:'One city grows twice as fast for half a day.',job:'boom',words:'The city you choose grows twice as fast for half a day.',play:m=>{const c=nearestCity(m);if(!c||MIND.on.city&&m.weather.city<1)return false;steerCity(m,c);c.boom=clock+DAY*.6;return true}}};
 let match=null,cam=null,reachOut=null,paying=false,roots_=null,rootsAt=0;
@@ -7512,7 +7524,7 @@ function begin(side='nature'){
   if(!at){info.textContent='No room for a game here. Try a new map';return}
   const[X,Y,x,y]=at;placing=false;paused=false;DAY=GAME.day;
   hours=mod_(.17-x/NX-clock/DAY,1)*DAY; // Dawn is about to break where the mother tree will stand.
-  match={side,sap:{next:clock+12,push:clock+DAY*.12,strike:clock+DAY*.4,lob:clock+DAY*.35,card:clock+DAY*.3,stroke:null,bomb:null},X,Y,x,y,phase:'landing',t0:performance.now(),mother:null,points:GAME.start,day:0,dawns:0,weather:WEATHER[0],hand:['gift'],gift:false,free:0,half:false,surge:-1,sow:0,explorers:[],burners:[],spills:[],foul:new Map(),base:known?known.base:hqPlan(X,Y),hq:null,over:false,said:0,
+  match={side,sap:{next:clock+12,push:clock+DAY*.12,strike:clock+DAY*.4,lob:clock+DAY*.35,card:clock+DAY*.3,stroke:null,bomb:null},X,Y,x,y,phase:'landing',t0:performance.now(),mother:null,points:GAME.start,day:0,dawns:0,weather:WEATHER[0],hand:['gift'],gift:false,free:0,half:false,surge:-1,sow:0,explorers:[],burners:[],rigs:[],spills:[],foul:new Map(),base:known?known.base:hqPlan(X,Y),hq:null,over:false,said:0,
     foe:{points:GAME.fund,hand:['explorer'],next:0,steer:0,drive:0,wait:clock+DAY*.4,keen:true,free:0,rush:-1,gangs:[],stakes:new Map(),hew:new Map()}};
   el('foe').firstChild.textContent=side==='city'?'Nature’s cards ':'City’s cards ';document.body.dataset.side=side;wasHand='';mine_=visits=0;
   placeNodes(match);match.apart=gap(match,X,Y);newTrail(true);match.dawns=Math.floor(spins(match)-.25);match.halves=Math.floor(spins(match)*2-.5);
@@ -7912,6 +7924,7 @@ function foeTurn(m){
     ()=>MIND.on.city&&parry(m),
     ()=>mendLine(m),
     ()=>MIND.on.city&&tendHome(m),
+    ()=>rigTurn(m),
     // Trees from seed bombs come first while the city is set on fighting them.
     ...[cityRush,heartWar,comeFight,besiege].map(go=>()=>{if(!sieged)sieged=!!go(m)&&!(MIND.on.city&&f.points>MIND.purse)}),
     ()=>{sieged=siloTurn(m,sieged)&&!(MIND.on.city&&f.points>MIND.purse)||sieged},
@@ -7934,7 +7947,7 @@ const pickOne=list=>list[Math.random()*list.length|0];
 function play(dt){
   const m=match;if(!m||!m.mother||m.over)return;tendSpell(m);
   if(clock>=rootsAt||rootsAt>clock+5){rootsAt=clock+3;traceRoots();if(asCity())warnCity(m);else warn(m)}
-  sowAlong(m,dt);moveExplorers(m,dt);moveBurners(m,dt);blazes(m,dt);if(!asCity())torchTurn(m,dt);dripTrees(m,dt);moveSpills(m,dt);tendLagoons();if(asCity()){workGangs(m,dt);buildStakes(m,dt);natureTurn(m,dt)}else{foeTurn(m);workGangs(m,dt)}
+  sowAlong(m,dt);moveExplorers(m,dt);moveBurners(m,dt);moveRigs(m,dt);blazes(m,dt);if(!asCity())torchTurn(m,dt);dripTrees(m,dt);moveSpills(m,dt);tendLagoons();if(asCity()){workGangs(m,dt);buildStakes(m,dt);natureTurn(m,dt)}else{foeTurn(m);workGangs(m,dt)}
   followRoads();tendSilos();tendLines(m);tendLinks(m);tendWards(m);tendHearts();tendBases(m);if(m.over)return;tendCoils();tendMines(m);
   const n=Math.floor(spins(m)-.25),h=Math.floor(spins(m)*2-.5);if(n>m.dawns){m.dawns=n;dawn(m)}
   if(h>m.halves){m.halves=h;if(h&1&&m.day>0){payday(m);m.foe.shown=clock+DAY*.06;deal(m,drawCards(m),true)}}
@@ -7953,10 +7966,10 @@ function drawCards(m){
   const f=m.foe;let got=null;
   if(asCity()){
     if(m.hand.length<GAME.hand)m.hand.push(pickOne(natureDeck(m)));
-    return offerOf([...fewTowns(f),'explorer','explorer','burn','boom','crew','funds','spill','pour','frost'].filter(id=>id!=='explorer'||big_().length+f.hand.filter(o=>o==='explorer').length<GAME.towns));
+    return offerOf([...fewTowns(f),...rigCard(m)?['rig','rig']:[],'explorer','explorer','burn','boom','crew','funds','spill','pour','frost'].filter(id=>id!=='explorer'||big_().length+f.hand.filter(o=>o==='explorer').length<GAME.towns));
   }
   got=offerOf(natureDeck(m));
-  if(f.hand.length<GAME.hand){const prey_=f.hand.includes('spill')?null:spillSpot(m),wet=!prey_?[]:tile(Math.floor(prey_[0]),Math.floor(prey_[1]))===2?['spill','spill']:['spill'];f.hand.push(oftener([...wet,...fewTowns(f),...['pour','frost'].filter(id=>m.day>1&&!f.hand.includes(id)),...big_().length>=GAME.towns?['burn','boom']:m.day<5?['explorer','explorer','boom']:['explorer','burn','burn','boom']]))} // It only finds a pollution bomb once there is a tree to throw it at, and more often if that one stands in the water.
+  if(f.hand.length<GAME.hand){const prey_=f.hand.includes('spill')?null:spillSpot(m),wet=!prey_?[]:tile(Math.floor(prey_[0]),Math.floor(prey_[1]))===2?['spill','spill']:['spill'];f.hand.push(oftener([...wet,...rigCard(m)?['rig','rig']:[],...fewTowns(f),...['pour','frost'].filter(id=>m.day>1&&!f.hand.includes(id)),...big_().length>=GAME.towns?['burn','boom']:m.day<5?['explorer','explorer','boom']:['explorer','burn','burn','boom']]))} // It only finds a pollution bomb once there is a tree to throw it at, and more often if that one stands in the water.
   return got;
 }
 function dawn(m){
@@ -7997,6 +8010,7 @@ function say(text,ms=5000){if(performance.now()<newsKeep&&!match?.over)return;co
 // Little pictures for the cards: 12 by 12 squares, one letter for each colour.
 const INKS={k:'#1c2a22',g:'#4f9e3f',l:'#9bdc62',b:'#7a5a3c',s:'#ffd45c',o:'#f08a3c',r:'#d8463c',w:'#f2f6f0',c:'#8fd0f4',d:'#3f7fd0',n:'#8b98a4'};
 const ART={
+  rig:'.......rr... ......rrrr.. ......wwww.. ......wwww.. ......wnww.. .rrr..wnww.. .wcw.rwwwwr. .www.rrwwrr. nnnnnnnnnnnn sksksksksksk knnkknnkknnk .kk..kk..kk.',
   calm:'............ .....s...... ..s.....s... ....sss..... ...sssss.... .s.sssss.s.. ...sssss.... ....sss..... ..s.....s... .....s...... ggggggllgggg gggllggggggg',
   dry:'....sssss... ...sssssss.. ...sssssss.. ....sssss... ............ .....o...... ....oo...o.. ..o.oro.oo.. .oo.rro.oro. .orororrorr. bbbbbbbbbbbb kbbkbbbkbbbk',
   rain:'...wwww..... ..wwwwwww... .wwwwwwwwww. nnnnnnnnnnnn .nnnnnnnnnn. ............ .d..c..d..c. c..d..c..d.. ..c..d..c..d .d..c..d..c. ............ ggglgggglggg',
@@ -8060,7 +8074,7 @@ function showGame(now_=false){
   const wall=!!aim&&aim.x!==null&&(aim.wood?warded(aim.x,aim.y):wardedSeed(aim.x,aim.y));const foul_=!!aim&&!aim.wood&&aim.x!==null&&poisonAt(aim.x,aim.y);if(wall)put_('aiming_',wardNo('city'));else if(foul_)put_('aiming_',TAINT_NO);else if(aim)put_('aiming_',aim.x!==null&&!aim.wood&&guarded(aim.x,aim.y)?'A silo is ready to shoot this down':aim.x!==null&&!aim.wood&&watery(aim.x,aim.y)?nourished(aim.x,aim.y)?'In water: earns double'+(firedOn(aim.x,aim.y)?', but missiles reach it':''):'This water is polluted':aim.x!==null&&!aim.wood&&firedOn(aim.x,aim.y)?'In reach of the city’s missiles':'Tap or drag to aim');if(aim&&aim.x!==null){const far=!inRange(aim.x,aim.y),near=!aim.wood&&!!m.mother&&gap(m.mother,aim.x,aim.y)<GAME.keep;put_('drop',far?'Too far':near?'Too close':wall?'Shielded':foul_?'Poisoned':aim.wood?'Send':m.gift?'Drop for free':'Drop for '+bombPrice())}if(reachOut)setReach();if(shownOne)showReach();
 }
 // Things that move on their own, drawn in large dots on the same sheet as the seed bomb.
-const moving_=()=>!!match&&!busy&&(match.phase==='landing'||match.hq&&performance.now()-match.hq.at<HQ.settle*1000||match.explorers.length>0||match.burners.length>0||s<TRAFFIC.from&&!!match.blaze&&match.blaze.size>0||match.spills.length>0||mireSeen()||pops.length>0||asCity()&&match.foe.gangs.length>0||!!reachOut||!!volley||flights.length>0||!!siloAim||!!shownOne||linesShown()||sparksOn()||!!match.spell);
+const moving_=()=>!!match&&!busy&&(match.phase==='landing'||match.hq&&performance.now()-match.hq.at<HQ.settle*1000||match.explorers.length>0||match.burners.length>0||match.rigs.length>0||s<TRAFFIC.from&&!!match.blaze&&match.blaze.size>0||match.spills.length>0||mireSeen()||pops.length>0||asCity()&&match.foe.gangs.length>0||!!reachOut||!!volley||flights.length>0||!!siloAim||!!shownOne||linesShown()||sparksOn()||!!match.spell);
 function drawMoving(x,now){
   const m=match,D=BURST.dot,mid=(W/2-ox)/s,X=a=>(ox+nearest(a,mid)*s)/D,Y=b=>(oy+b*s)/D,dot_=(u,v,w,c,a=1)=>{x.globalAlpha=a;x.fillStyle=c;x.fillRect(Math.round(u-w/2),Math.round(v-w/2),w,w)};
   drawLines(x,now);drawReach(x,now);if(reachOut){if(!reachOut.job){outlineRoads(x,now,vineLand(now),['#b8f56a','#10240c'],.05);drawFireReach(x,now)}else if(!JOBS[reachOut.job].aims)drawTownReach(x,now)}drawVolley(x,now);drawSiloAim(x,now);drawShots(x,now);
@@ -8083,7 +8097,7 @@ function drawMoving(x,now){
     for(let n=14;n>2;n--){const[a,b]=trekAt(e,n*4);if(n*4<e.went)dot_(X(a),Y(b),1,wetAt(Math.floor(a),Math.floor(b))?'#e8f4fa':'#d9c8a2',.6*(1-n/15))}
     for(let n=2;n>=0;n--){const u=X(e.x)-Math.cos(e.h)*n*3.4,v=Y(e.y)-Math.sin(e.h)*n*3.4,z=2;dot_(u+1,v+1,z,'#14181c',.5);dot_(u,v,z,e.burn?n?'#ffb02e':'#ff6a1e':n?'#eee6d2':'#d8463c')}
   }
-  drawGangs(X,Y,now,dot_);blazeAfar(X,Y,now,dot_);drawMires(x,now,X,Y,dot_);drawSpills(x,now,X,Y,dot_);
+  rigDots(X,Y,now,dot_);drawGangs(X,Y,now,dot_);blazeAfar(X,Y,now,dot_);drawMires(x,now,X,Y,dot_);drawSpills(x,now,X,Y,dot_);
   const r=reachOut;if(r&&r.job){if(r.x!==null)drawJob(x,now,X,Y,dot_)}else if(r&&r.x!==null){
     const[,,a,b]=r.from,p=X(r.x),q=Y(r.y),u=p-nearestGap(r.x,a)*s/D,v=Y(b),n=Math.max(2,Math.hypot(p-u,q-v)/5|0),ok=r.price<=match.points,c=ok?'#b8f56a':'#ff9a7a';
     for(let k=0;k<=n;k++){const t=(k+now/420%1)/(n+1);dot_(u+(p-u)*t+1,v+(q-v)*t+1,2,'#0c1c0a',.7);dot_(u+(p-u)*t,v+(q-v)*t,2,c)}
@@ -8501,6 +8515,7 @@ function dangers(m){
     }
     const f=m.sap.stroke;if(f)add('tree',f.x,f.y,true);
     for(const o of outbreaks)if(o.enemy&&clock-o.at<ALERT.news)for(const f of o.list){add('fire',f.x,f.y,true);break}
+    for(const q of m.rigs)if(losing(q,clamp(1-q.hurt)))add('hurt',q.x,q.y,true);
     for(const q of sites)if(q&&!q.left){
       if(losing(q,clamp(1-(q.hurt||0))))add('hurt',q.x,q.y,true);
       else if(q.kind===PAD&&q.city){const c=q.city;if(c.life!==undefined&&losing(c,c.life)&&circle5(c.x,c.y,heartOf(c)).some(k=>forced(k)>0))add('hurt',c.x,c.y,true)}
@@ -8511,6 +8526,7 @@ function dangers(m){
     for(const o of outbreaks)if(o.planned&&clock-o.at<ALERT.news)for(const f of o.list){add('fire',f.x,f.y,true);break}
     for(const p of m.spills)if(!p.cells||p.n<p.cells.length)add('poison',p.x,p.y,true);
     for(const e of m.burners)if(!e.back&&!e.done&&gap({x:e.X,y:e.Y},mod(e.x),e.y)<ALERT.crew)add('crew',e.x,e.y,false);
+    for(const q of m.rigs)if(wood(q.x,q.y)<RIG.up.range*SILO.range+30)add('crew',q.x,q.y,false);
     for(const e of m.explorers)if(wood(e.x,e.y)<ALERT.settler)add('crew',e.x,e.y,false);
     for(const q of own){
       if(losing(q,treeLife(q)))add(q.sick?'poison':q.mother&&q.chop?'axe':'hurt',q.x,q.y,true);
@@ -8641,12 +8657,13 @@ const siloReach=q=>typeof siloRange==='function'?siloRange(q):SILO.range;
 // Cities are the only things here that have roads of their own.
 const isTown=q=>!!q&&Array.isArray(q.roads);
 const spreadOf=o=>o.kind!=='tree'?siloReach(o.kind==='city'?o.q.base:o.q):spanOf(o.q,GAME.range);
-const stillThere=o=>!!match&&(o.kind==='city'?cities.includes(o.q)&&!!baseOf(o.q):o.kind==='silo'?sites[o.q.id]===o.q:!o.q.dead&&!o.q.fell&&pods.includes(o.q));
+const stillThere=o=>!!match&&(o.kind==='city'?cities.includes(o.q)&&!!baseOf(o.q):o.kind==='rig'?rigUp(o.q):o.kind==='silo'?sites[o.q.id]===o.q:!o.q.dead&&!o.q.fell&&pods.includes(o.q));
 // The silo or tree under a finger, or null. The mother tree's sign counts as the tree while it stands over her.
 function thingAt(p){
   const mid=(W/2-ox)/s,z=s/P;let best=null,least=1;
   const near=(kind,q,d,r)=>{if(d/r<least){least=d/r;best={kind,q}}};
   for(const q of silosOf())near('silo',q,Math.hypot(ox+nearest(q.x,mid)*s-p[0],oy+q.y*s-(s<2.2?12:0)-p[1]),Math.max(REACH.finger,HQ.L*s));
+  for(const q of match?match.rigs:[])near('rig',q,Math.hypot(ox+nearest(q.x,mid)*s-p[0],oy+q.y*s-(s<MARK.near?16:4)-p[1]),Math.max(REACH.finger+4,q.L*s));
   for(const q of launchers()){
     if(q.fell)continue;const g_=clamp(q.size||0),x=ox+nearest(q.x,mid)*s,y=oy+q.y*s,top=y-REACH.crown[0]*g_*z,r=Math.max(REACH.finger,REACH.crown[1]*g_*z);
     near('tree',q,Math.hypot(x-p[0],p[1]-Math.max(top,Math.min(y,p[1]))),r);
@@ -8683,6 +8700,7 @@ function showReach(){
   const q=o.q,silo=o.kind==='silo',put=(id,t)=>{if(el(id).textContent!==t)el(id).textContent=t};
   if(o.brush){put('reach_',SPOKES[o.brush].name+'. Tap a size, or hold it and slide to paint');el('better').hidden=true;return}
   if(o.kind==='city'){put('reach_',baseWords(baseOf(q))+(hasMenu(q)?'. Tap a choice, or hold it and slide':''));el('better').hidden=true;return}
+  if(q.rig){put('reach_',rigWords(q));el('better').hidden=true;return}
   put('reach_',silo?baseWords(q):(q.mother?'Mother tree. '+wardWords('nature')+'. Bombs fly '+Math.round(spanOf(q,GAME.range))+' tiles':q.sick?'Poisoned tree':(q.wet?'Water tree':'Seed bomb tree')+(earns(q)&&adrift(q)?', cut off: only +'+earns(q)+' every '+GAME.drip.every*LINE.drip+' s':earns(q)?', +'+earns(q)+' every '+GAME.drip.every+' s':'')+growNote(q))+(hasMenu(q)?'. Tap a choice, or hold it and slide to aim':silo?'':'. Inner ring: seed bombs. Outer ring: tree brush'));
   el('better').hidden=true;
 }
@@ -8692,11 +8710,11 @@ function baseWords(q){
   return(q.home?'Home Base':'Outpost')+(adrift(q)?', cut off: works as level 0 and loads at half speed':', level '+n)+'. '+(loaded(q)?'Missile ready':'Next missile in '+Math.max(1,Math.ceil(q.load-clock))+' s')+(q.home?'. '+wardWords('city'):'')+(short_?'. Loads slower until more outposts are linked to it':'');
 }
 function drawReach(x,now){
-  const o=shownOne;if(!o||!stillThere(o))return;if(o.brush&&o.kind==='city'){outlineRoads(x,now,o.brush==='fire'?BLAZE.reach:TOWN.reach,REACH_INK.tool,REACH_INK.tint);return}const q=o.kind==='city'?o.q.base:o.q,D=BURST.dot,mid=(W/2-ox)/s,silo=o.kind!=='tree',off=silo&&q.left,ink=off?'#b9b2a8':silo?'#ffb04a':'#b8f56a',dark=silo?'#2a1208':'#10240c',X=(ox+nearest(q.x,mid)*s)/D,Y=(oy+q.y*s)/D,r=spreadOf(o);
+  const o=shownOne;if(!o||!stillThere(o))return;if(o.brush&&o.kind==='city'){outlineRoads(x,now,o.brush==='fire'?BLAZE.reach:TOWN.reach,REACH_INK.tool,REACH_INK.tint);return}const q=o.kind==='city'?o.q.base:o.q,D=BURST.dot,mid=(W/2-ox)/s,silo=o.kind!=='tree',off=silo&&(q.left||q.going),ink=off?'#b9b2a8':silo?'#ffb04a':'#b8f56a',dark=silo?'#2a1208':'#10240c',X=(ox+nearest(q.x,mid)*s)/D,Y=(oy+q.y*s)/D,r=spreadOf(o);
   x.save();x.beginPath();x.rect(0,Math.floor(oy/D),W/D+1,Math.ceil(NY*s/D));x.clip();
   x.globalAlpha=.13;x.fillStyle=ink;for(let n=-1;n<=1;n++){if(n&&!loops())continue;x.beginPath();x.arc(X+n*NX*s/D,Y,r*s/D,0,7);x.fill()}
   const ring=(r,a,on,of)=>{const N=Math.max(40,Math.min(1400,r*s/D*6.283/2.4|0));x.globalAlpha=a;for(let n=0;n<N;n++){if((n+(now/90|0))%of>=on)continue;const h=n/N*6.283185,v=Math.round(Y+Math.sin(h)*r*s/D);let u=X+Math.cos(h)*r*s/D;if(loops())u=mod_(u+2,NX*s/D)-2;u=Math.round(u);if(u<-2||v<-2||u>W/D+2||v>H/D+2)continue;x.fillStyle=dark;x.fillRect(u,v+1,2,2);x.fillStyle=ink;x.fillRect(u,v,2,2)}};
-  ring(r,.95,off?2:5,8);if(silo&&!off&&!(ofHome(q)&&!wardPow('city')))drawShields(x,now,[q]);if(!silo)ring(spanOf(q,GAME.paint),.7,1,4);
+  ring(r,.95,off?2:5,8);if(silo&&!q.rig&&!off&&!(ofHome(q)&&!wardPow('city')))drawShields(x,now,[q]);if(!silo)ring(spanOf(q,GAME.paint),.7,1,4);
   x.restore();x.globalAlpha=1;
 }
 
@@ -8794,11 +8812,12 @@ function look_over(q){
   if(q.green>=1){tearDown(q);return}
   if(q.green-q.drawn_>.14){q.drawn_=q.green;repaint(q)}
 }
-function tearDown(q){if(q.trade==='station')noTrains(q);closeSite(q);wilder(q)}
+function tearDown(q){if(q.rig){wreckRig(q);return}if(q.trade==='station')noTrains(q);closeSite(q);wilder(q)}
 // Its railway lines are taken up, beginning at the station.
 function noTrains(q){if(search&&search.S===q)search=null;cutLines({x:q.x,y:q.y,R:20,edge:new Float32Array(256)},[q]);q.linked=false;q.wait=Infinity}
 function wilder(q){for(let v=-q.D-3;v<=q.D+3;v+=4)for(let u=-q.L-3;u<=q.L+3;u+=4){const y=q.y+u*q.sn+v*q.cs;if(y<45||y>NY-45)continue;const w=cellOf5(q.x+u*q.cs-v*q.sn,y);if(!waste[w]){waste[w]=1;wake_(w)}}}
 function repaint(q){
+  if(q.rig)return;
   const r=reachOf(q);relit(q.x,q.y);
   for(let b=Math.floor(q.y-r);b<q.y+r;b+=T)for(let a=Math.floor(q.x-r);a<q.x+r;a+=T)unlaid.push([q,a,b]);
   for(let b=-r;b<=r;b+=8)for(let a=-r;a<=r;a+=8)touch(mod(q.x+a|0),q.y+b|0);
@@ -8962,7 +8981,7 @@ const HQ={L:8.7,D:4.5,tall:92, // Half its width and depth, in tiles, and how hi
   first:45}; // Seconds until a new outpost has its first missile.
 const baseOf=c=>{const q=c&&c.base;return q&&sites[q.id]===q?q:null};
 const baseName=q=>q&&q.home?'Home Base':'outpost';
-const partAt=(q,d)=>({x:mod(q.x+d*q.cs),y:q.y+d*q.sn}),padOf=q=>partAt(q,HQ.pad),houseOf=q=>partAt(q,HQ.house);
+const partAt=(q,d)=>({x:mod(q.x+d*q.cs),y:q.y+d*q.sn}),padOf=q=>q.rig?{x:q.x,y:q.y-4}:partAt(q,HQ.pad),houseOf=q=>partAt(q,HQ.house);
 const topOf_=q=>HQ.top[q.home?1:0],topReach=q=>SILO.range*SILO.up.range[topOf_(q)];
 // The Home Base while it stands. Otherwise null.
 const hqOf=()=>{const q=match&&match.hq;return q&&sites[q.id]===q?q:null};
@@ -9345,7 +9364,7 @@ function drawSpread(x,now,X,Y,ink,far){
   x.globalAlpha=1;
 }
 // While a seed bomb is aimed: how far the missiles of each silo fly, as one outline round them all. A tree inside it can be fired at.
-const reachers=()=>silosOf().filter(q=>!q.left),firedOn=(x,y)=>reachers().some(q=>canHit(q,x,y));
+const reachers=()=>guns().filter(q=>!q.left),firedOn=(x,y)=>reachers().some(q=>canHit(q,x,y));
 function drawFireReach(x,now){
   const list=reachers();if(!list.length)return;const D=BURST.dot,mid=(W/2-ox)/s,Z=s/D,X=q=>(ox+nearest(q.x,mid)*s)/D,Y=q=>(oy+q.y*s)/D;
   x.save();x.beginPath();x.rect(0,Math.floor(oy/D),W/D+1,Math.ceil(NY*Z));x.clip();
@@ -9412,7 +9431,7 @@ function drawTownReach(x,now){
   else if(job==='burn')reachLine(x,now,big_(),()=>BURN.far,tool,tint);
   else if(job==='spill')reachLine(x,now,big_(),()=>SPILL.far,tool,tint);
   else if(job==='boom')reachLine(x,now,big_(),c=>c.r+40,tool,tint);
-  reachLine(x,now,reachers(),siloRange,silo);
+  reachLine(x,now,reachers(),siloRange,silo);if((job==='rig'||job==='drive')&&reachOut.x!==null)reachLine(x,now,[{x:reachOut.x,y:reachOut.y}],()=>SILO.range*RIG.up.range,tool,tint);
   if(job==='explorer')reachLine(x,now,mum,()=>TOWN.settle[1],no);else if(job==='burn'||job==='spill'||brush&&brush.fire)reachLine(x,now,mum,()=>BURN.keep,no);
 }
 // ---- What grows in the water round a water tree ----
@@ -9728,14 +9747,14 @@ const SILO={
   fly:[1.5,3]}; // How long a missile is in the air, in real seconds, near and far.
 let flights=[],siloAim=null,struckAt=-1e9; // siloAim: {kind:'missile' or 'upgrade',x,y} shows the rings while a place is being chosen. x is null until there is one.
 const silosOf=()=>sites.filter(q=>q&&q.kind===PAD);
-const loaded=q=>sites[q.id]===q&&!q.left&&clock>=q.load;
+const loaded=q=>q.rig?rigUp(q)&&!q.going&&clock>=q.load:sites[q.id]===q&&!q.left&&clock>=q.load;
 const onPad=(q,i,j)=>{const u=nearest(i,q.x)+.5-q.x,v=j+.5-q.y;return Math.abs(u*q.cs+v*q.sn)<=q.L&&Math.abs(v*q.cs-u*q.sn)<=q.D};
 const isBurnt=k=>{if(tox[k]>90)return true;const b=match&&match.burnt;if(!b||!b.size)return false;const t=b.get(k);if(t===undefined)return false;if(t>clock)return true;b.delete(k);return false};
 // ---- Upgrades ----
 // Each silo can be upgraded three times. q.level is 0 to 3; everything that gets better with it is read through these.
-const lift=(q,what)=>SILO.up[what][q&&!adrift(q)&&q.level||0];
-const siloRange=q=>SILO.range*lift(q,'range'),siloLoad=q=>SILO.load*lift(q,'load')*Math.max(adrift(q)?LINE.load:1,ofHome(q)?WARD.load[wardPow('city')]:1),siloBlast=q=>SILO.blast*lift(q,'blast');
-const upgradePrice=q=>(q.level||0)<topOf_(q)?SILO.up.price[q.level||0]||0:0; // 0 when there is nothing left to upgrade.
+const lift=(q,what)=>q&&q.rig?RIG.up[what]:SILO.up[what][q&&!adrift(q)&&q.level||0];
+const siloRange=q=>SILO.range*lift(q,'range'),siloLoad=q=>q.rig?SILO.load*RIG.up.load:SILO.load*lift(q,'load')*Math.max(adrift(q)?LINE.load:1,ofHome(q)?WARD.load[wardPow('city')]:1),siloBlast=q=>SILO.blast*lift(q,'blast');
+const upgradePrice=q=>q.rig?0:(q.level||0)<topOf_(q)?SILO.up.price[q.level||0]||0:0; // 0 when there is nothing left to upgrade.
 function upgradeNo(q){
   if(!q||sites[q.id]!==q)return'That outpost is gone';if(adrift(q))return'It is cut off. Join it to the others first';const price=upgradePrice(q);
   return!price?q.home?'Fully upgraded. '+siloFacts(q):'Only the Home Base can be upgraded further':match&&funds()<price?'The upgrade costs '+price+' points':'';
@@ -9797,16 +9816,16 @@ function drawMeeting(x,at,t){
 }
 // The nearest silo that reaches a place. ready: only those with a missile in them.
 const canHit=(q,x,y)=>{const d=gap(q,mod(x),y);return d<=siloRange(q)&&d>=SILO.near};
-const siloFor=(x,y,ready)=>silosOf().filter(q=>!q.left&&canHit(q,x,y)&&(!ready||loaded(q))).sort((a,b)=>gap(a,mod(x),y)-gap(b,mod(x),y))[0]||null;
+const siloFor=(x,y,ready)=>guns().filter(q=>!q.left&&canHit(q,x,y)&&(!ready||loaded(q))).sort((a,b)=>gap(a,mod(x),y)-gap(b,mod(x),y))[0]||null;
 function missileNo(x,y,q){
-  const m=match;if(!silosOf().some(q=>!q.left))return'You need an outpost first';if(spellOn('fog'))return'The fog is too thick to aim';if(m&&m.mother&&gap(m.mother,mod(x),y)<SILO.trunk&&wardSafe('nature'))return wardNo('nature');
-  if(q?!canHit(q,x,y):!siloFor(x,y))return q?gap(q,mod(x),y)<SILO.near?'Too close to fire at':'Too far for this silo':silosOf().some(o=>!o.left&&gap(o,mod(x),y)<SILO.near)?'Too close to your base':'Too far from your bases';
-  if(q?!loaded(q):!siloFor(x,y,true))return(q?'The next missile is ready in ':'The base in reach is still loading. Ready in ')+Math.max(1,Math.ceil(Math.min(...(q?[q]:silosOf().filter(o=>!o.left&&canHit(o,x,y))).map(o=>o.load))-clock))+' seconds';
+  const m=match;if(!guns().some(q=>!q.left))return'You need an outpost first';if(spellOn('fog'))return'The fog is too thick to aim';if(m&&m.mother&&gap(m.mother,mod(x),y)<SILO.trunk&&wardSafe('nature'))return wardNo('nature');
+  if(q?!canHit(q,x,y):!siloFor(x,y))return q?gap(q,mod(x),y)<SILO.near?'Too close to fire at':'Too far for this silo':guns().some(o=>!o.left&&gap(o,mod(x),y)<SILO.near)?'Too close to your base':'Too far from your bases';
+  if(q?!loaded(q):!siloFor(x,y,true))return(q?'The next missile is ready in ':'The base in reach is still loading. Ready in ')+Math.max(1,Math.ceil(Math.min(...(q?[q]:guns().filter(o=>!o.left&&canHit(o,x,y))).map(o=>o.load))-clock))+' seconds';
   return m&&funds()<SILO.shot?'A missile costs '+SILO.shot+' points':'';
 }
 function fireMissile(m,q,x,y){
   if(!mayMove()||missileNo(x,y,q))return false;moved_();q=q||siloFor(x,y,true);spend(m,SILO.shot);q.load=clock+siloLoad(q);q.ready=false;q.fired++;repaint(q);
-  const far=gap(q,mod(x),y)/siloRange(q);flights.push({from:Object.values(padOf(q)),x:mod(x),y,t0:performance.now(),fly:SILO.fly[0]+(SILO.fly[1]-SILO.fly[0])*far,salt:Math.random()*999|0,hit:0,level:adrift(q)?0:q.level});return true;
+  const far=gap(q,mod(x),y)/siloRange(q);flights.push({from:Object.values(padOf(q)),x:mod(x),y,t0:performance.now(),fly:SILO.fly[0]+(SILO.fly[1]-SILO.fly[0])*far,salt:Math.random()*999|0,hit:0,rig:q.rig,level:adrift(q)?0:q.level});return true;
 }
 // Lands the missiles, and shows a new one in each silo that has loaded. Missiles fly in real time, like seed bombs.
 function moveShots(now){
@@ -9823,7 +9842,7 @@ function strikeAt(x,y,by){
   for(const q of pods)if(!q.mother&&!q.dead&&d_(q.x,q.y)<SILO.trunk){const hit=lift(by,'hit')*(adrift(q)?LINE.hurt:1);q.wounds=(q.wounds||0)+(q.size<.35?SILO.hits:hit);if(q.wounds>=SILO.hits)fellGiant(q);else{const more=(SILO.hits-q.wounds>hit?'Two more':'One more')+' will bring it down';tell('A missile hit your seed bomb tree. '+more,'Direct hit on the tree. '+more,6000)}}
   const M=m.mother;if(M&&!M.dead&&!m.over&&d_(M.x,M.y)<SILO.trunk)if(wardSafe('nature'))wardStops('nature');else{
     M.wounds=(M.wounds||0)+hit;if(M.wounds>=SILO.mother){m.shelled=true;fellGiant(M);tell('Missiles have brought your mother tree down','Your missiles have brought the mother tree down',7000)}
-    else{const n=hitsLeft(M,by),more=inWords(n)+' more '+(n>1?'hits':'hit')+' will bring her down';tell('A missile hit your mother tree! '+more+'. Destroy the outpost that fired it','Direct hit on the mother tree. '+more,7000)}
+    else{const n=hitsLeft(M,by),more=inWords(n)+' more '+(n>1?'hits':'hit')+' will bring her down';tell('A missile hit your mother tree! '+more+'. Destroy the '+(by.rig?'siege crawler':'outpost')+' that fired it','Direct hit on the mother tree. '+more,7000)}
   }
   const burnt=m.burnt||(m.burnt=new Map()),n=Math.ceil(r*1.4/5),A=Math.floor(x/5),B=Math.floor(y/5);
   for(let b=Math.max(7,B-n);b<=Math.min(TH-8,B+n);b++)for(let a=A-n;a<=A+n;a++){
@@ -9839,7 +9858,7 @@ function strikeAt(x,y,by){
 }
 // ---- The computer's silos ----
 // What is worth a missile from silo q: [score, x, y, kind]. Trees from seed bombs come first, then tendrils, most of all long ones close to the city.
-const menaces=(m,q)=>!!m.mother&&!m.mother.dead&&q.kind===PAD&&canHit(q,m.mother.x,m.mother.y);
+const menaces=(m,q)=>!!m.mother&&!m.mother.dead&&(q.kind===PAD||q.rig&&!q.going)&&canHit(q,m.mother.x,m.mother.y);
 function siloTarget(m,q){
   let best=null;const near=(x,y)=>canHit(q,x,y),add=(v,x,y,kind)=>{if((!best||v>best[0])&&near(x,y)){v-=Math.min(3,ownHarm(mod(x),y,siloBlast(q))*HAVOC.shy);if(!best||v>best[0])best=[v,mod(x),y,kind]}};
   for(const p of pods)if(!p.mother&&!p.dead)add(6+(p.wounds||0)+(MIND.on.city&&hqOf()&&gap(p,hqOf().x,hqOf().y)<=spanOf(p,GAME.range)?2:0),p.x,p.y,'seed bomb tree');
@@ -9856,7 +9875,7 @@ function siloTarget(m,q){
 }
 // The computer city's choices about missiles and upgrades.
 function siloTurn(m,busy_=false){
-  const f=m.foe;if(m.side==='city'||m.day<2)return false;const list=silosOf().filter(q=>!q.left);
+  const f=m.foe;if(m.side==='city'||m.day<2)return false;const list=ownGuns();
   // The last missile that can shield the Home Base isn't spent on tendrils while a seed bomb could reach it.
   const h=hqOf(),watch=h?guards(h.x,h.y):[],keep_=h&&watch.length===1&&inRange(h.x,h.y)?watch[0]:null;
   if(clock>(f.shoot||0)&&f.points>=SILO.shot)for(const q of treeFirst(list)){
@@ -9869,6 +9888,181 @@ function siloTurn(m,busy_=false){
     if(q&&f.points>=upgradePrice(q)+SILO.shot+GAME.drive&&upgradeSilo(m,q)){f.lift=clock+DAY*rnd(.6,1.1);say('The city has upgraded '+(q.home?'its Home Base':'an outpost')+'. It reaches further and loads faster',6000)}
   }
   return false;
+}
+// ---- The siege crawler ----
+// The city's only unit that moves: a huge launcher on tracks, built once with a card that turns up late in the game. It is slow, it flattens forest on its way
+// and goes over water on a barge. Standing still it fires missiles like a base, with a much bigger blast. Nature stops it with seed bombs, or with a tendril, which
+// holds it fast and crushes it. match.rigs holds them. A crawler looks enough like a site ({x,y,h,cs,sn,L,D,hurt}) for a tendril to go after it. going: on its way to X,Y.
+const rigUp=q=>!!q&&!!match&&match.rigs.includes(q);
+// Everything that can fire: bases, and crawlers that stand still.
+const guns=()=>match?silosOf().concat(match.rigs.filter(q=>!q.going)):silosOf(),ownGuns=()=>guns().filter(q=>!q.left);
+const gripped=q=>creepers.some(v=>v.grip&&v.victim&&v.victim.site===q);
+// May the card turn up for the city?
+const rigCard=m=>m.day>=RIG.day&&m.rigs.length<RIG.most&&!m.foe.hand.includes('rig');
+// Why a crawler can't stop at a place, or an empty text.
+function rigNo(x,y){
+  const i=mod(Math.floor(x)),j=Math.floor(y),k=j*NX+i,m=match;if(j<60||j>NY-60)return'It can’t go out on the ice';if(tile(i,j)>1)return'It needs dry land to stop on';
+  if(m.mother&&!m.mother.dead&&gap(m.mother,x,y)<RIG.keep)return'Too close to the mother tree';if(bid[k]||held[k])return'There is something in the way there';return'';
+}
+const rigCardNo=m=>!big_().length?'You have no base to build it at':m.rigs.length>=RIG.most?'You already have a siege crawler':funds()<RIG.price?'It costs '+RIG.price+' points. You have '+Math.floor(funds()):'';
+// Builds one at the edge of the nearest town, on the side of the place it is sent to.
+function sendRig(m,x,y){
+  const c=nearestTo(x,y);if(!c||rigNo(x,y)||m.rigs.length>=RIG.most)return false;const h=Math.atan2(y-c.y,nearest(x,c.x)-c.x),all=gap(c,x,y);let at_=null;
+  for(let d=Math.min(all,14);d<=all;d+=2){const X=c.x+Math.cos(h)*d,Y=c.y+Math.sin(h)*d;if(rigNo(X,Y))continue;if(!at_)at_=[X,Y];if(!rigWall(X,Y,h)&&!crowdedAt(X,Y)){at_=[X,Y];break}if(d>c.r*1.6+30)break}
+  const[X,Y]=at_||[x,y],q={rig:true,kind:RIG.kind,id:'rig'+(++creeperId),x:mod(X),y:Y,h,cs:Math.cos(h),sn:Math.sin(h),L:RIG.L,D:RIG.D,hurt:0,load:clock+RIG.first,fired:0,level:0,went:0,going:false,X:0,Y:0,side:1};
+  m.rigs.push(q);driveTo(q,x,y);return true;
+}
+const crowdedAt=(x,y)=>{for(let v=-9;v<=9;v+=3)for(let u=-9;u<=9;u+=3){const k=Math.max(0,Math.min(NY-1,Math.floor(y+v)))*NX+mod(Math.floor(x+u));if(bid[k]||held[k]===2)return true}return false};
+function driveTo(q,x,y){q.X=mod(x);q.Y=y;q.going=true;q.slow=0}
+// Standing again: it has to be braced before it can fire.
+function parkRig(q){q.going=false;q.load=Math.max(q.load,clock+RIG.brace)}
+// Is there a building or a giant tree on the next stretch that way?
+function rigWall(x,y,h){
+  const cs=Math.cos(h),sn=Math.sin(h);for(let d=5;d<=13;d+=2)for(const o of[-3.4,0,3.4]){const a=x+cs*d-sn*o,b=y+sn*d+cs*o;if(b<50||b>NY-50)return true;const k=Math.floor(b)*NX+mod(Math.floor(a));if(bid[k]||held[k]===2)return true}
+  return pods.some(p=>!p.dead&&gap(p,mod(x+cs*11),y+sn*11)<11);
+}
+// Forest under the tracks is flattened.
+function crush(q){
+  for(const k of circle5(q.x,q.y,RIG.D+1.6)){if(!planted[k]&&!lush[k]&&!trees[k])continue;planted[k]=0;lush[k]=0;if(trees[k])trees[k]=rand(k,83)<.4?3:0;match.burnt=match.burnt||new Map();match.burnt.set(k,Math.max(match.burnt.get(k)||0,clock+RIG.bare));shown_[k]&=240;wake_(k);wither(k%TW,k/TW|0)}
+}
+function moveRigs(m,dt){
+  for(const q of[...m.rigs]){
+    for(const v of creepers)if(v.goal&&!v.grip&&v.victim&&v.victim.site===q)v.goal=[q.x,q.y]; // A tendril follows it.
+    const held_=gripped(q);if(held_&&!q.held)tell('','A tendril holds your siege crawler. Cut it to get free',7000);q.held=held_;
+    if(!q.going||held_)continue;
+    const dx=nearest(q.X,q.x)-q.x,dy=q.Y-q.y,d=Math.hypot(dx,dy);
+    if(d<1.2){parkRig(q);tell(q.told?'':'A siege crawler has taken up position','Your siege crawler is in position',6000);q.told=true;continue}
+    // It goes round buildings: it looks for the first free way, starting on the side it took last.
+    if(!(clock<q.look)){q.look=clock+.7;const to=Math.atan2(dy,dx);q.to=to;if(d>13)for(const t of[0,.4,.8,1.2,1.6,2]){let ok=false;for(const e of t?[q.side,-q.side]:[1])if(!rigWall(q.x,q.y,to+t*e)){q.to=to+t*e;if(t)q.side=e;ok=true;break}if(ok)break}}
+    const off=Math.atan2(Math.sin(q.to-q.h),Math.cos(q.to-q.h)),turn=RIG.turn*dt;q.h+=Math.max(-turn,Math.min(turn,off));q.cs=Math.cos(q.h);q.sn=Math.sin(q.h);
+    const a=mod(q.x+q.cs*6),b=Math.max(1,Math.min(NY-2,q.y+q.sn*6)),thick=lushAt(a,b)>.42||planted[cellOf5(a,b)]>95,v=Math.min(d,dt*RIG.speed*(thick?RIG.thick:1)*Math.max(0,1-Math.abs(off)*1.6));
+    // Close to the goal it slides in sideways rather than circle round it.
+    const u=d<9?[dx/d,dy/d]:[q.cs,q.sn];q.x=mod(q.x+u[0]*(d<9?Math.min(d,dt*RIG.speed*.7):v));q.y+=u[1]*(d<9?Math.min(d,dt*RIG.speed*.7):v);q.went+=v||dt*.4;
+    if(!(clock<q.crushAt)){q.crushAt=clock+1;crush(q)}
+  }
+}
+// A seed bomb has come down.
+function jolt(x,y){
+  const m=match;if(!m)return;for(const q of[...m.rigs])if(gap(q,x,y)<=RIG.near){
+    q.hurt+=1/RIG.seeds;if(q.hurt>.99)wreckRig(q);else{const n=Math.max(1,Math.round((1-q.hurt)*RIG.seeds)),more=inWords(n)+' more '+(n>1?'hits':'hit')+' will destroy it';tell('Your seed bomb hit the siege crawler. '+more,'A seed bomb hit your siege crawler. '+more,7000)}
+  }
+}
+function wreckRig(q){
+  const m=match;if(!rigUp(q))return;m.rigs=m.rigs.filter(o=>o!==q);const now=performance.now();flights.push({from:[q.x,q.y],x:q.x,y:q.y,t0:now-2000,fly:1.5,salt:Math.random()*999|0,hit:now,level:0,feared:true});scareAt(q.x,q.y,FRIGHT.missile);
+  if(shownOne&&shownOne.q===q)unpick();tell('You have destroyed the city’s siege crawler','Your siege crawler has been destroyed',8000);
+}
+function rigWords(q){
+  const life=Math.round((1-q.hurt)*100);return'Siege crawler, '+life+'% left. '+(q.held?'Held by a tendril: cut it to get free. ':'')+(q.going?'On its way. It can only fire standing still':clock>=q.load?'Missile ready':'Next missile in '+Math.max(1,Math.ceil(q.load-clock))+' s');
+}
+const driveTime=(q,x,y)=>{const t=gap(q,mod(x),y)/RIG.speed;return t<55?'Takes about '+Math.max(5,Math.round(t/5)*5)+' seconds':'Takes about '+(t<90?'a minute':Math.round(t/60)+' minutes')+' at normal speed'};
+// ---- How the computer uses it, and answers it ----
+// The best place to stand: in reach of the mother tree, on the side it comes from.
+function rigGoal(m,from){
+  const M=m.mother;if(!M||M.dead)return null;const to=Math.atan2(from.y-M.y,nearest(from.x,M.x)-M.x);let best=null,least=1e9;
+  for(let n=0;n<90;n++){const a=to+(Math.random()-.5)*Math.min(6.2,1+n*.08),d=siloRange({rig:true})*rnd(.72,.95),x=mod(M.x+Math.cos(a)*d),y=M.y+Math.sin(a)*d;if(rigNo(x,y))continue;const v=gap(from,x,y)+rnd(0,40);if(v<least){least=v;best=[x,y]}}
+  return best;
+}
+function playRig(m){
+  const M=m.mother;if(!M||rigCardNo(m))return false;const c=nearestTo(M.x,M.y),p=c&&rigGoal(m,c);if(!p||!sendRig(m,...p))return false;spend(m,RIG.price);return true;
+}
+function rigTurn(m){
+  for(const q of m.rigs)if(!q.going&&!q.held&&!(clock<q.think)&&!canHit(q,m.mother.x,m.mother.y)){q.think=clock+20;const p=rigGoal(m,q);if(p){driveTo(q,...p);moved_();return true}}
+  return false;
+}
+// Nature sends a tendril after it first, and then seeds. True if it did something or is saving up for it.
+function rigGuard(m,f){
+  const M=m.mother;for(const q of m.rigs){
+    if(gap(M,q.x,q.y)>MIND.see&&!pods.some(p=>!p.dead&&gap(p,q.x,q.y)<160))continue;if(clock<(q.seen||0))continue;
+    const r=rootNear(q.x,q.y),o={site:q},price=Math.max(GAME.least,Math.ceil(r[4]*GAME.tendril))+victimPrice(o);
+    if(r[4]<300&&!creepers.some(v=>v.victim&&v.victim.site===q)){if(price>m.points)return true;if(pushVine(m,q.x,q.y,r,price,o)){q.seen=clock+DAY*.08;say('Nature has sent a tendril after your siege crawler. Cut it or burn it before it gets there',7000);return true}}
+    const ahead=q.going&&!q.held?7*RIG.speed:0,x=mod(q.x+q.cs*ahead),y=q.y+q.sn*ahead;
+    if(!f.bomb&&!bomb&&inRange(x,y)&&gap(M,x,y)>GAME.keep&&!wardedSeed(x,y)){
+      if(m.gift||m.points>=bombPrice()){m.points-=bombPrice();if(m.gift)m.gift=false;else m.half=false;f.bomb={x,y,at:clock+5};q.seen=clock+DAY*.12;f.lob=Math.max(f.lob,clock+DAY*.2);say('Nature is throwing a seed bomb at your siege crawler!',7000);return true}
+      if(m.points>bombPrice()*.5)return true;
+    }
+  }
+  return false;
+}
+// ---- What it looks like ----
+// Painted once for each heading, light and state, at 8 pixels to a tile like everything else. The middle of the ground under it is at (64, 84).
+const RIGPIC=128,rigShots=new Map();
+function rigPic(q){
+  const n=duskAt(q.x),m=mod_(Math.round(q.h/6.283185*48),48),wet=wetAt(Math.floor(q.x),Math.floor(q.y)),up=!q.going,full=clock>=q.load||q.going&&q.load-clock<1,step_=q.going&&!q.held?Math.floor(q.went*4)%4:0,key=[n,m,wet,up,full,step_].join();let k=rigShots.get(key);if(k)return k;
+  if(rigShots.size>240)rigShots.clear();const was=[px,X0,Y0];px=pen32;X0=Y0=0;px.fill(0,0,RIGPIC*SZ);pens.shade=true;paintRig(64,84,m/48*6.283185,{wet,up,full,step:step_});[px,X0,Y0]=was;
+  const p=picture(RIGPIC,RIGPIC),im=new ImageData(RIGPIC,RIGPIC),o=new Uint32Array(im.data.buffer),ink=dusk(n);
+  for(let j=0;j<RIGPIC;j++)for(let i=0;i<RIGPIC;i++){let c=pen32[j*SZ+i];const a=c>>>24;if(!a)continue;if(a>=240){const f=a<249&&n>1?SHINE[a-240]:n?ink([c&255,c>>8&255,c>>16&255]):null;c=f?pack(f[0],f[1],f[2]):c|0xff000000}o[j*RIGPIC+i]=c}
+  p.g.putImageData(im,0,0);rigShots.set(key,k=p.k);return k;
+}
+function paintRig(u,v,h,o){
+  const cs=Math.cos(h),sn=Math.sin(h),at=(a,b=0)=>[u+a*cs-b*sn,v+a*sn+b*cs],glass=glow(pack(168,214,226),1),steel=[126,132,124],dark=[66,72,72];
+  if(o.wet){ // The barge.
+    turned(u+3,v+5,h,96,58,(I,J)=>dim(I,J,.6));turned(u,v+4,h,96,58,(I,J,a,b)=>{const e=Math.min(48-Math.abs(a),29-Math.abs(b));put(I,J,e<1.5?pack(206,226,232):pack(70,76,84))});
+    turned(u,v,h,92,54,(I,J,a,b)=>{const e=Math.min(46-Math.abs(a),27-Math.abs(b));put(I,J,e<2?tone([196,92,56],1.05):tone([138,118,92],(wrap(a+60,7)<1?.78:1)*(.92+nz(I,J)*.12)))});
+  }else turned(u+5,v+6,h,82,52,(I,J)=>dim(I,J,.58));
+  // Four sets of tracks, the further ones first.
+  for(const[a,b]of[[-25,-16],[25,-16],[-25,16],[25,16]].sort((p,q)=>p[0]*sn+p[1]*cs-q[0]*sn-q[1]*cs)){
+    const[x,y]=at(a,b);rise(x,y,h,29,14,8,(al,z,end,lit)=>z<1||z>6?tone([50,52,54],lit*1.15):al%7<4?tone([104,106,102],lit):tone([40,42,44],lit));
+    turned(x,y-8,h,30,15,(I,J,p,q)=>put(I,J,Math.abs(q)>6.3?pack(30,32,34):wrap(p+20-o.step,4)<1.6?tone([58,60,62]):tone([92,94,92],q<0?1.08:.94)));
+  }
+  // The deck, with a striped edge.
+  rise(u,v-8,h,74,42,6,(al,z,end,lit)=>z>3?((al+z)/5&1?pack(226,176,44):pack(40,40,42)):tone(dark,lit*1.25));
+  turned(u,v-14,h,75,43,(I,J,a,b)=>{const e=Math.min(37.5-Math.abs(a),21.5-Math.abs(b));put(I,J,e<1.4?tone(steel,1.3):tone(steel,(wrap(a+40,13)<1||wrap(b+26,13)<1?.8:1)*(.93+nz(I,J)*.12)*(b<0?1.04:.97)))});
+  const parts=[];
+  // The driver's cab at the front.
+  parts.push([27,-9,(x,y)=>{rise(x,y,h,15,17,13,(al,z,end,lit)=>z>5&&z<10&&al%8>0?glass:tone([232,226,204],lit*1.15));turned(x,y-13,h,16,18,(I,J,a,b)=>put(I,J,tone([208,66,54],Math.abs(a)>6.6||Math.abs(b)>7.6?.82:b<0?1.12:1)));block(x-1|0,y-18|0,3,3,glow(pack(255,170,60),2));block(x-1|0,y-15|0,3,1,pack(60,60,62))}]);
+  parts.push([27,12,(x,y)=>{rise(x,y,h,12,12,7,(al,z,end,lit)=>al%4===0?tone(dark,lit):tone([112,120,100],lit*1.2));turned(x,y-7,h,12,12,(I,J,a,b)=>put(I,J,Math.hypot(a,b)<3.6?pack(48,52,52):tone([128,136,114],b<0?1.1:.98)))}]);
+  // The engine at the back, with two exhausts.
+  parts.push([-30,0,(x,y)=>{rise(x,y,h,11,34,9,(al,z,end,lit)=>z>2&&z<7&&al%3===0?pack(34,36,38):tone([112,120,100],lit*1.2));turned(x,y-9,h,12,35,(I,J,a,b)=>put(I,J,wrap(b+20,4)<1.4&&Math.abs(a)<4?pack(44,48,48):tone([132,140,118],b<0?1.08:.98)));for(const b of[-12,12]){const r=[x-b*sn,y+b*cs];block(r[0]-1|0,r[1]-17|0,3,9,pack(86,88,88));block(r[0]-1|0,r[1]-17|0,3,1,pack(26,26,28))}}]);
+  if(o.up){
+    // Raised to fire: a ring on the deck, the arm that holds it, and the missile standing up.
+    parts.push([-13,0,(x,y)=>{for(let z=0;z<36;z++)for(const w of[-5,5]){block(x+w-1|0,y-z|0,2,1,z%6<1?pack(240,190,60):pack(88,94,98))}for(let z=2;z<34;z+=6)line(x-5,y-z,x+5,y-z-5,pack(116,122,124));block(x-6|0,y-37|0,13,3,pack(208,66,54))}]);
+    parts.push([-2,0,(x,y)=>{oval(x,y,11,8,(I,J,a,b)=>put(I,J,Math.hypot(a,b)>.74?((Math.atan2(b,a)*2.6+20|0)&1?pack(226,176,44):pack(38,38,40)):pack(30,32,36)));if(!o.full)return;
+      const tall=48;for(const e of[-1,1])for(let z=0;z<11;z++)block(e<0?x-9+z*.35|0:x+5|0,y-z|0,Math.max(1,5-z*.35|0),1,tone([208,60,46],e<0?1.1:.8));
+      for(let z=0;z<tall;z++){const t=z/tall,w=t<.62?5.6:5.6*Math.sqrt(Math.max(0,1-((t-.62)/.38)**2));for(let i=-Math.floor(w);i<=w;i++)put(x+i|0,y-z|0,tone(t>.72?[208,60,46]:t>.4&&t<.47||t>.1&&t<.14?[52,58,64]:[236,238,234],1.12-(i+5)*.055))}}]);
+  }else parts.push([-4,0,(x,y)=>{ // Lying along the deck while it drives.
+    for(const a of[-15,13]){const c=[x+a*cs,y+a*sn];rise(c[0],c[1],h,5,16,6,(al,z,end,lit)=>tone([226,176,44],lit*1.1));turned(c[0],c[1]-6,h,5,16,(I,J)=>put(I,J,pack(236,188,60)))}
+    turned(x+2,y-2,h,50,11,(I,J)=>dim(I,J,.7));
+    for(let z=5;z<=11;z++){const w=11.4*Math.sqrt(Math.max(0,1-((z-7.5)/5.2)**2));turned(x,y-z,h,52,w,(I,J,a,b)=>{const t=(a+26)/52;if(t>.76&&Math.abs(b)>w/2*Math.sqrt(Math.max(0,1-((t-.76)/.24)**2)))return;put(I,J,tone(t>.8?[208,60,46]:t>.5&&t<.55||t<.05?[52,58,64]:[236,238,234],.74+(z-5)*.055+(b<0?.05:0)))})}
+    for(const b of[-7.5,7.5])turned(x-21*cs-b*sn,y-21*sn+b*cs-7,h,10,5,(I,J)=>put(I,J,pack(208,60,46)));
+  }]);
+  for(const[a,b,f]of parts.sort((p,q)=>p[0]*sn+p[1]*cs-q[0]*sn-q[1]*cs)){const[x,y]=at(a,b);f(x,y-14)}
+  for(const b of[-18,-12,12,18]){const[x,y]=at(37,b);block(x-1|0,y-11|0,2,2,glow(pack(255,244,206),1))}
+}
+// Close up, on the sheet of the traffic, about thirty times a second. From further away it is drawn larger than life, like the settlers.
+const rigSize=()=>Math.max(1,2.8/s);
+function drawRigs(x,z,mid){
+  if(!match||!match.rigs.length)return;x.save();x.globalAlpha=1;
+  for(const q of match.rigs){
+    const f=rigSize()*z,X=ox+nearest(q.x,mid)*s,Y=oy+q.y*s;if(X<-90*f||X>W+90*f||Y<-90*f||Y>H+90*f)continue;const wet=wetAt(Math.floor(q.x),Math.floor(q.y)),w=Math.max(1,Math.round(f*1.6));
+    // Dust or foam behind it, and smoke from the exhausts.
+    if(q.going&&!q.held)for(let n=0;n<34;n++){const t=(windTime*.5+rand(n,3))%1,o=(rand(n,5)-.5)*46,b=-40-t*46;x.globalAlpha=(1-t)*.55;x.fillStyle=wet?n&1?'#eaf6fa':'#b4d8e6':n&1?'#cebb92':'#b09c78';x.fillRect(Math.round(X+(b*q.cs-o*(1+t*.5)*q.sn)*f),Math.round(Y+(b*q.sn+o*(1+t*.5)*q.cs-t*8)*f),w*(n%3?1:2),w*(n%3?1:2))}
+    x.globalAlpha=1;x.imageSmoothingEnabled=f*(devicePixelRatio||1)<1;x.drawImage(rigPic(q),X-64*f,Y-84*f,RIGPIC*f,RIGPIC*f);
+    if(q.going||q.hurt>.3)for(const o of[-12,12])for(let n=0;n<9;n++){const t=(windTime*.7+rand(n,o+20))%1,a=-30*q.cs-o*q.sn+(rand(n,7)-.5)*5+t*9,b=-30*q.sn+o*q.cs-31-t*26;x.globalAlpha=(1-t)*.5;x.fillStyle=q.hurt>.3?'#3a3634':'#77736c';x.fillRect(Math.round(X+a*f),Math.round(Y+b*f),w*(1+t*2|0),w*(1+t*2|0))}
+  }
+  x.restore();
+}
+// Far out it is a few dots, and its owner sees where it is going at every zoom.
+function rigDots(X,Y,now,dot_){
+  for(const q of match.rigs){
+    const u=X(q.x),v=Y(q.y);
+    if(q.going&&asCity()){const D=BURST.dot,p=u+nearestGap(q.x,q.X)*-s/D,b=Y(q.Y),n=Math.max(1,Math.hypot(p-u,b-v)/6|0);if(n<900)for(let k=1;k<=n;k++){const t=(k-(1-now/500%1))/n;dot_(u+(p-u)*t+1,v+(b-v)*t+1,2,'#1c1206',.6);dot_(u+(p-u)*t,v+(b-v)*t,2,'#ffd45c',.9)}for(let k=0;k<12;k++){const h=k/12*6.283;dot_(p+Math.cos(h)*6,b+Math.sin(h)*6,2,k%2?'#ffd45c':'#1c1206')}}
+    if(s>=TRAFFIC.from)continue;for(let n=-2;n<=2;n++)dot_(u+q.cs*n*1.6,v+q.sn*n*1.6,5,'#14181c');for(let n=-2;n<=2;n++)dot_(u+q.cs*n*1.6,v+q.sn*n*1.6,3,n>0?'#d8463c':'#c9cdb8');
+  }
+}
+// Its icon from far out, its health and the loading of its next missile stand on a small sheet of their own that moves along with it.
+MARK_ART.rig=['#ffb04a','#3a1c08','....rr..... ...rrrr.... ...wwww.... ...wwww.... ...wwww.... ..rwwwwr... ..rrwwrr... .nnnnnnnn.. nnnnnnnnnnn knknknknknk .kkkkkkkkk.'];
+const rigPins=[];
+function showRigs(){
+  const list=match&&!busy&&!space.on&&!match.over?match.rigs:[];while(rigPins.length<list.length){const p=picture(144,188);p.k.className='rigpin';p.k.setAttribute('aria-hidden','true');p.k.hidden=true;el('alerts').append(p.k);rigPins.push({...p,key:'',go:''})}
+  rigPins.forEach((o,n)=>{
+    const q=list[n],mid=(W/2-ox)/s,X=q?ox+nearest(q.x,mid)*s:0,Y=q?oy+q.y*s:0,on=!!q&&X>-60&&X<W+60&&Y>-60&&Y<H+90;if(o.k.hidden===on)o.k.hidden=!on;if(!on)return;
+    const far=s<MARK.near,down=far?s<TRAFFIC.from?9:Math.max(9,22*rigSize()*s/P):30*s/P,go='translate('+Math.round(X-36)+'px,'+Math.round(Y-52+down*.5)+'px)';if(go!==o.go)o.k.style.transform=o.go=go;
+    const life=clamp(1-q.hurt),wait_=!q.going&&clock<q.load?Math.round(40*clamp(1-(q.load-clock)/Math.max(siloLoad(q),RIG.first))):-1,low=Math.round(52+down*.5),key=[far,Math.round(life*40),wait_,low].join();if(key===o.key)return;o.key=key;
+    const x=o.g;x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,72,94);x.imageSmoothingEnabled=false;if(far)x.drawImage(markPic('rig'),19.75,Math.max(0,52-down*.5-(s<TRAFFIC.from?6:14)-42),32.5,42.5);
+    const bar=(y,w_,back,ink,top)=>{x.fillStyle='#1a1410';x.fillRect(14,y,44,7);x.fillStyle=back;x.fillRect(16,y+2,40,3);if(w_>0){x.fillStyle=ink;x.fillRect(16,y+2,w_,3);x.fillStyle=top;x.fillRect(16,y+2,w_,1)}};
+    const[,ink,top]=HEALTH.hue.find(h=>life>=h[0])||HEALTH.hue[2],y=Math.min(78,low);bar(y,Math.max(1,Math.round(40*life)),HEALTH.lost,ink,top);x.fillStyle='#1a1410';for(let k=1;k<RIG.seeds;k++)x.fillRect(16+Math.round(40*k/RIG.seeds),y+2,1,3);
+    if(wait_>=0)bar(y+8,wait_,'#5a5e62','#f5b83c','#ffe08a');
+  });
 }
 // ---- Shields ----
 // The Home Base and the mother tree can't be hurt while they have a shield. The Home Base has one for each city that is joined back to it by whole
@@ -9998,7 +10192,7 @@ function keyTie(m,list){
 // It moves up until a missile reaches the mother tree, saves up, cuts her lines in one go, and brings her down. True while its points are meant for that.
 function heartWar(m){
   const f=m.foe,mum=m.mother;m.warring=false;if(!mum||mum.dead||m.day<marchDay())return false;
-  const list=silosOf().filter(q=>!q.left&&menaces(m,q)).sort((a,b)=>(b.level||0)-(a.level||0));if(!list.length)return moveUp(m);
+  const list=ownGuns().filter(q=>menaces(m,q)).sort((a,b)=>(b.level||0)-(a.level||0));if(!list.length)return moveUp(m);
   if(m.day<strikeDay('city'))return false;
   if(!wardSafe('nature')){
     if(clock<(m.ward.nature.none||0)+WARD.breath)return true;let n=0;
@@ -10196,6 +10390,7 @@ function useOfWild(m,id){
 // ---- The city's choices ----
 function useOfPlot(m,id){
   const n=big_().length+m.explorers.length,cards=m.foe.hand;if(SPELLS[id])return useOfSky(m,id,'city');if(id==='burn'&&spellOn('pour')||id==='boom'&&spellOn('frost'))return-1;
+  if(id==='rig')return rigCardNo(m)?-1:5;
   if(id==='explorer')return n>=GAME.towns?-1:goesOut(m)?6:n<=WARD.most?5:2;
   if(id==='burn')return attackers().length?3.2:big_().some(c=>pods.some(q=>!q.dead&&gap(q,c.x,c.y)<c.r+200)||lushAt(mod(c.x+c.r|0),c.y|0)>.5)?2.3:1;
   if(id==='spill')return spillSpot(m)?3:-1;
@@ -10205,7 +10400,7 @@ function useOfPlot(m,id){
 function bestCard(hand,use,full){let best=null,most=-.5;for(const id of new Set(hand)){const v=use(id);if(v>most){most=v;best=id}}return best&&(most>=MIND.play||hand.length>=full)?best:null}
 // The worst thing nature has on its way: how much it would hurt, from 0 up.
 function sting(v){
-  const o=v.victim;let n=v.atLink?3:.6;if(o&&o.site){const q=o.site;n=q.kind!==PAD?1.6:q.home?wardSafe('city')?1:9:menaces(match,q)?6:5}
+  const o=v.victim;let n=v.atLink?3:.6;if(o&&o.site){const q=o.site;n=q.rig?5:q.kind!==PAD?1.6:q.home?wardSafe('city')?1:9:menaces(match,q)?6:5}
   return n+(v.grip?2:0);
 }
 // The city answers an attacking tendril: with fire across its way if a road is near enough, otherwise with a missile. True if it did something, or is saving up for it.
@@ -10218,7 +10413,7 @@ function parry(m){
       const on=k===L?Math.min(12,far*.6):0,x=mod(v.X[k]+Math.cos(v.h)*on),y=v.Y[k]+Math.sin(v.h)*on;if(y<45||y>NY-45||noFire(x,y)||blazing(cellOf5(x,y))||!canBurn(cellOf5(x,y)))continue;
       const h=on?v.h:Math.atan2(v.Y[k]-v.Y[k-3],nearest(v.X[k],v.X[k-3])-v.X[k-3]);f.torch={x,y,h:h+1.571,at:0,secs:1.8};v.parried=clock+14;if(clock>(m.scorched||0)){m.scorched=clock+45;say('The city is painting fire across the path of your tendril',5000)}return true;
     }
-    let one=false;for(const q of silosOf()){if(q.left)continue;for(let k=L-(v.grip?3:6);k>2&&k>L-160;k-=6){const x=mod(v.X[k]),y=v.Y[k];if(!canHit(q,x,y)||ownHarm(x,y,siloBlast(q))>8)continue;one=true;
+    let one=false;for(const q of guns()){if(q.left)continue;for(let k=L-(v.grip?3:6);k>2&&k>L-160;k-=6){const x=mod(v.X[k]),y=v.Y[k];if(!canHit(q,x,y)||ownHarm(x,y,siloBlast(q))>8)continue;one=true;
       if(loaded(q)&&f.points>=SILO.shot&&fireMissile(m,q,x,y)){v.parried=clock+20;f.shoot=clock+DAY*.08;say('The city has fired a missile at your attacking tendril',4000);return true}break}}
     if(one&&n>=3&&f.points<SILO.shot)return true;
   }
@@ -10765,18 +10960,19 @@ const GRIP={
   reach:4.5, // How far round a plain place it breaks things up, in tiles.
   finger:18}; // How close to a target a tap has to be, in screen pixels.
 const heartOf=c=>Math.max(5,Math.min(12,c.core*.4));
-const NAMES={[AIRPORT]:'airport',[CEMETERY]:'cemetery',[INDUSTRY]:'factory',6:'mine'};
+const NAMES={9:'siege crawler',[AIRPORT]:'airport',[CEMETERY]:'cemetery',[INDUSTRY]:'factory',6:'mine'};
 const nameOf=o=>!o?'':o.site.kind===PAD?baseName(o.site):o.site.trade==='station'?'station':NAMES[o.site.kind]||'building';
-const upright=o=>!!o&&sites[o.site.id]===o.site;
+const upright=o=>!!o&&o.site.rig?rigUp(o.site):!!o&&sites[o.site.id]===o.site;
 const spotOfVictim=o=>o.site;
 // What a place points at: {site}, or null for open ground, streets and houses.
 function victimAt(x,y,slack=0){
   let best=null,least=1;x=mod(x);const near=(d,r,o)=>{if(d/r<least){least=d/r;best=o}};
   for(const q of sites)if(q){const aimed_=q.kind===PAD||q.kind===6;if(aimed_)near(gap(q,x,y),Math.max(q.L+1.5,slack),{site:q});else if(gap(q,x,y)<q.L+q.D&&onPad(q,Math.floor(x),Math.floor(y)))near(.6,1,{site:q})}
+  if(match)for(const q of match.rigs)near(gap(q,x,y),Math.max(q.L+1.5,slack),{site:q});
   for(const c of big_())if(baseOf(c))near(gap(c,x,y),Math.max(heartOf(c),slack),{site:c.base});
   return best;
 }
-const victimPrice=o=>!o?0:o.site.kind===PAD?GRIP.extra.base:GRIP.extra.site;
+const victimPrice=o=>!o?0:o.site.rig?RIG.extra:o.site.kind===PAD?GRIP.extra.base:GRIP.extra.site;
 // How far a point is from the target of a tendril, in tiles, less the distance at which it takes hold.
 function short(v,x,y){
   if(v.line)return gap(v.line,mod(x),y)-SEED.root;const o=v.victim;if(!o)return Math.hypot(nearest(v.goal[0],x)-x,v.goal[1]-y)-2;
@@ -10805,7 +11001,7 @@ function squeeze(v){
   if(o&&!upright(o)||!o&&clock-p.since>GRIP.spot){letGo(v);return}
   if(wardedThing(o)){wardStops('city');letGo(v);return}
   if(o&&o.site){
-    const q=o.site,secs=q.kind===PAD?GRIP.base:GRIP.site*Math.max(1,Math.sqrt(q.L*q.D/20));q.hurt=(q.hurt||0)+dt/secs;p.done=Math.min(1,q.hurt);
+    const q=o.site,secs=q.rig?RIG.grip:q.kind===PAD?GRIP.base:GRIP.site*Math.max(1,Math.sqrt(q.L*q.D/20));q.hurt=(q.hurt||0)+dt/secs;p.done=Math.min(1,q.hurt);
     if(q.hurt>=1){tearDown(q);letGo(v)}else if(q.hurt-(q.marked||0)>.14){q.marked=q.hurt;repaint(q)}return;
   }
   let left=0;const hard=RIP.highway/GRIP.spot+RIP.mend;
@@ -11010,8 +11206,8 @@ const SILO_JOBS={
 const siloJob=()=>!!reachOut&&!!reachOut.job&&!!JOBS[reachOut.job].aims;
 const ownSilos=()=>silosOf().filter(q=>!q.left);
 // The bases a missile can come from: those with one ready. While all of them are loading, all of them.
-const firers=()=>{const l=ownSilos(),ready=l.filter(loaded);return ready.length?ready:l};
-const soonest=()=>Math.max(1,Math.ceil(Math.min(...ownSilos().map(q=>q.load))-clock));
+const firers=()=>{const l=ownGuns(),ready=l.filter(loaded);return ready.length?ready:l};
+const soonest=()=>Math.max(1,Math.ceil(Math.min(...ownGuns().map(q=>q.load))-clock));
 
 // ---- Painting trees over the city ----
 // The brush is a weapon in the game. Away from the tendrils it costs more, so that the fight has a front. Green creeps over the streets while it is held:
@@ -11283,6 +11479,10 @@ const JOBS={...SILO_JOBS,
   burn:{ask:'Tap the forest to burn',verb:'Send',card:'burn',ring:BURN.reach,price:()=>0,no:(x,y)=>burnNo(x,y),
     line:(x,y)=>{const c=nearestTo(x,y);return c?[[c.x,c.y],[x,y]]:null},go:(m,x,y)=>sendBurners(m,x,y)},
   spill:{ask:'Tap the land or water to poison',verb:'Throw',card:'spill',ring:spillFar,says:spillSays,price:()=>0,no:(x,y)=>spillNo(x,y),go:(m,x,y)=>sendSpill(m,x,y)},
+  rig:{ask:'Tap where the siege crawler should go first',verb:'Build',card:'rig',price:()=>RIG.price,no:(x,y)=>rigNo(x,y),
+    line:(x,y)=>{const c=nearestTo(x,y);return c?[[c.x,c.y],[x,y]]:null},says:()=>driveTime(nearestTo(reachOut.x,reachOut.y),reachOut.x,reachOut.y),go:(m,x,y)=>sendRig(m,x,y)},
+  drive:{ask:'Tap where it should go',verb:'Drive here',price:()=>0,no:(x,y)=>rigNo(x,y),says:()=>driveTime(reachOut.town,reachOut.x,reachOut.y),
+    line:(x,y)=>[[reachOut.town.x,reachOut.town.y],[x,y]],go:(m,x,y)=>{if(!rigUp(reachOut.town))return false;driveTo(reachOut.town,x,y);return true}},
   boom:{ask:'Tap the base whose city should boom',verb:'Boom',card:'boom',price:()=>0,no:(x,y)=>{const c=nearestTo(x,y);return c&&gap(c,x,y)<c.r+40?'':'No city there'},
     go:(m,x,y)=>{const c=nearestTo(x,y);c.boom=clock+DAY*.6;return true}},
 };
@@ -11296,7 +11496,7 @@ function setJob(){
   siloAim=j.aims?{kind:j.aims,x:r.x,y:r.y}:null;
   const b=el('grow'),none=r.x===null,poor=!none&&!r.no&&r.price>funds();
   el('where').textContent=none?r.silo?'Touch a target between the rings':j.ask:r.no||(poor?'You need '+r.price+' points':j.says?j.says():'Tap again to change');b.disabled=none||!!r.no||poor;
-  const verb=none?j.verb:j.label?j.label(r.x,r.y):j.verb;b.textContent=none||j.card||r.no?verb:verb+' for '+r.price;
+  const verb=none?j.verb:j.label?j.label(r.x,r.y):j.verb;b.textContent=none||!r.price||r.no?verb:verb+' for '+r.price;
 }
 function doJob(){
   const r=reachOut,m=match;if(!r||r.x===null)return;const j=JOBS[r.job];aimJob(r.x,r.y);if(r.no||r.price>funds())return; // The world has moved on since the tap.
@@ -11503,6 +11703,7 @@ function natureTurn(m,dt){
   moves(m,'nature',[
     // Roads that are getting to the mother tree come first.
     ()=>{const r=streetNear(m.x,m.y,WILD.guard);if(r&&r[2]>SEED.root&&m.points>3){f.stroke={x:r[0],y:r[1],r:11,till:clock+rnd(7,10)};return true}},
+    ()=>rigGuard(m,f),
     ()=>MIND.on.nature&&wildGuard(m,f),
     ()=>MIND.on.nature&&nextProng(m,f),
     ()=>MIND.on.nature&&playHand(m,f),
@@ -11631,13 +11832,16 @@ Object.assign(ART,{
   plots:'............ ......nnnn.. ......nsnn.. .rrr..nnsn.. rrrrr.nsnn.. .wsw..nnsn.. .www..nsnn.. .wbw..nnnn.. ssssssssssss s.ss.ss.ss.s ............ ssssssssssss',
   flame:'.....r...... ....rr...... ....ror..r.. ...rror.rr.. ..rrooorrr.. ..rooosoor.. .rroosssorr. .roosswssor. .roosswwsor. .rroswwwsrr. ..rrosssrr.. ...rrrrrr...',
   seat:'......rr.... .....rrrr... .....wwww... .....wsww... .....wwww... ..rrrrrrrrr. ..wwwwwwwww. ..wdwdwdwdw. ..wwwwwwwww. ..wdwkkkwdw. ..wwwkkkwww. sssssssssss.',
+  halt:'............ ............ ..rrrrrrrr.. ..rwwwwwwr.. ..rwwwwwwr.. ..rwwwwwwr.. ..rwwwwwwr.. ..rwwwwwwr.. ..rwwwwwwr.. ..rrrrrrrr.. ............ ............',
   better:'............ .....ss..... ....ssss.... ...ssssss... ..ssssssss.. ....ssss.... ....ssss.... ............ ..ssssssss.. ..ssssssss.. ............ ............'});
 let sureOf=null,sureTill=0;
 const SPOKES={
   small:{on:'',name:'Small',size:0},medium:{on:'',name:'Medium',size:1},large:{on:'',name:'Large',size:2}, // The second step, for a brush. See sizesOf().
   way:{on:'city',name:'Build road',art:'way',price:()=>'By length',no:()=>funds()<TOWN.least?'A road costs at least '+TOWN.least+' points. You have '+Math.floor(funds()):''},
   plots:{on:'city',name:'City brush',art:'plots',paint:true,price:()=>match.foe.free>=1?Math.floor(match.foe.free)+' free':'By area',no:()=>bomb&&!bomb.theirs?'Wait until the seed has landed':''},
-  salvo:{on:'city',name:'Fire missile',art:'shot',has:()=>ownSilos().length>0,price:()=>ownSilos().some(loaded)?String(SILO.shot):'In '+soonest()+' s',no:()=>{return!ownSilos().some(loaded)?'All your bases are loading. The next missile is ready in '+soonest()+' seconds':funds()<SILO.shot?'A missile costs '+SILO.shot+' points. You have '+Math.floor(funds()):''}},
+  salvo:{on:'city rig',name:'Fire missile',art:'shot',has:q=>q.rig?!q.going:ownGuns().length>0,price:()=>ownGuns().some(loaded)?String(SILO.shot):'In '+soonest()+' s',no:()=>{return!ownGuns().some(loaded)?'All your bases are loading. The next missile is ready in '+soonest()+' seconds':funds()<SILO.shot?'A missile costs '+SILO.shot+' points. You have '+Math.floor(funds()):''}},
+  drive:{on:'rig',name:'Drive',art:'way',price:q=>q.held?'Held fast':q.going?'Elsewhere':'Tap a place',no:q=>q.held?'A tendril holds it. Cut the tendril first, with fire or a missile':''},
+  halt:{on:'rig',name:'Stop here',art:'halt',has:q=>q.going,price:()=>'To fire',no:()=>'',now:q=>{parkRig(q);wheelKey='';showReach();showGame(true)}},
   party:{on:'city',name:'Settlers',art:'explorer',price:()=>'Your card',has:()=>match.foe.hand.includes('explorer'),no:()=>CARD_NO.explorer(match)},
   raise:{on:'city',name:'Upgrade',art:'better',has:c=>!!baseOf(c)&&upgradePrice(baseOf(c))>0,price:c=>String(upgradePrice(c.base)),no:c=>upgradeNo(baseOf(c)),now:c=>{const q=baseOf(c);if(q&&upgradeSilo(match,q)){say((q.home?'Home Base':'Outpost')+' upgraded. '+siloFacts(q)+'. Reach '+Math.round(siloRange(q))+' tiles',5000);showReach();showGame(true)}}},
   bomb:{on:'tree',name:'Seed bomb',art:'ripe',price:()=>match.gift?'Free':String(bombPrice()),no:()=>bomb?'A seed is already falling':match.points<bombPrice()?'A seed bomb costs '+bombPrice()+' points. You have '+Math.floor(match.points):''},
@@ -11654,8 +11858,8 @@ const SPOKES={
 // fing: the same for a touch on the map while a tool from a tree is out.
 let sling=null,fing=null,wheelKey='',wheelAt=0,tagAt=0;
 const toolOf=()=>aim?aim.tree:reachOut?reachOut.tree||reachOut.silo||reachOut.town:null; // The tree, base or city whose menu the tool in hand was taken from.
-const isPad=q=>q.kind===PAD,treeUp=q=>!!q&&(isTown(q)?cities.includes(q):isPad(q)?sites[q.id]===q&&!q.left:!q.dead&&!q.fell&&pods.includes(q));
-const hasMenu=q=>!!q&&!!match&&!match.over&&treeUp(q)&&(isPad(q)||isTown(q))===asCity()&&match.phase==='play'&&!!match.mother;
+const isPad=q=>q.kind===PAD,treeUp=q=>!!q&&(q.rig?rigUp(q):isTown(q)?cities.includes(q):isPad(q)?sites[q.id]===q&&!q.left:!q.dead&&!q.fell&&pods.includes(q));
+const hasMenu=q=>!!q&&!!match&&!match.over&&treeUp(q)&&(isPad(q)||isTown(q)||!!q.rig)===asCity()&&match.phase==='play'&&!!match.mother;
 const brushOf=()=>shownOne&&shownOne.brush||'',sizesOf=Object.keys(SPOKES).filter(k=>SPOKES[k].size!==undefined);
 for(const k of sizesOf)Object.assign(SPOKES[k],{paint:true,art:'seeds',price:()=>BRUSH.sizes[SPOKES[k].size]*2+' tiles',no:q=>brushOf()?SPOKES[brushOf()].no(q):''});
 // A tap on a choice. A brush asks for its size first, and then stays out for as many strokes as you like.
@@ -11663,7 +11867,7 @@ function tapSpoke(kind,q,as){
   if(SPOKES[kind].paint&&!as&&shownOne&&shownOne.q===q){shownOne.brush=kind;wheelKey='';showReach();return}
   const o=shownOne&&shownOne.at||q;takeTool(kind,q,as);if(brush&&as){brush.last=[o.x,o.y];el('painter').classList.add('ringed')}
 }
-const spokes_=q=>brushOf()&&shownOne.q===q?sizesOf:Object.keys(SPOKES).filter(k=>SPOKES[k].on.split(' ').includes(isTown(q)?'city':isPad(q)?'silo':'tree')&&(!SPOKES[k].has||SPOKES[k].has(q)));
+const spokes_=q=>brushOf()&&shownOne.q===q?sizesOf:Object.keys(SPOKES).filter(k=>SPOKES[k].on.split(' ').includes(q.rig?'rig':isTown(q)?'city':isPad(q)?'silo':'tree')&&(!SPOKES[k].has||SPOKES[k].has(q)));
 for(const kind of Object.keys(SPOKES)){
   const b=document.createElement('button'),n=document.createElement('b'),t=document.createElement('small'),i=document.createElement('i');b.className='spoke';b.dataset.kind=kind;n.textContent=SPOKES[kind].name;i.append(artOf(SPOKES[kind].art));b.append(i,n,t);el('wheel').append(b);
   b.onpointerdown=e=>{
@@ -11681,9 +11885,9 @@ function takeTool(kind,q,as){
   if(SPOKES[kind].size!==undefined){brushSize=SPOKES[kind].size;el('size').textContent=BRUSH.names[brushSize];kind=as}
   const o=SPOKES[kind];if(o.now){o.now(q);return}
   shut();hideCards();if(o.paint){stopReach();startBrush();if(brush&&kind==='plots'){brush.city=true;controls();info.textContent='Mark land to build on';showGame(true)}if(brush&&kind==='fire'){brush.city=brush.fire=true;controls();info.textContent='Paint fire';showGame(true)}return}stopBrush();placing=false;
-  const job={way:'road',salvo:'missile',party:'explorer'}[kind];
+  const job={way:'road',salvo:'missile',party:'explorer',drive:'drive'}[kind];
   if(job){
-    startJob(job);if(!reachOut)return;if(job==='missile')reachOut.silo=baseOf(q);else reachOut.town=q;setReach();
+    startJob(job);if(!reachOut)return;if(job==='missile')reachOut.silo=q.rig?q:baseOf(q);else reachOut.town=q;setReach();
     return;
   }
   if(kind==='vine'){reachOut={x:null,y:0,from:null,price:0,tree:q};el('pusher').hidden=false;setReach();controls();return}
@@ -11704,7 +11908,7 @@ function letFly(f){
 }
 function onNix(p){if(document.body.classList.contains('strokes')||sling&&sling.card)return false;const r=el('nix').getBoundingClientRect(),o=c.getBoundingClientRect();return Math.hypot(r.left+r.width/2-o.left-p[0],r.top+r.height/2-o.top-p[1])<48}
 // Everything that the seed bomb or the missile being aimed could come from, and how far each of them sends it.
-const fromAll=()=>aim?launchers():reachOut&&reachOut.silo?firers():[],farOf=q=>isPad(q)?siloRange(q):spanOf(q,GAME.range);
+const fromAll=()=>aim?launchers():reachOut&&reachOut.silo?firers():[],farOf=q=>isPad(q)||q.rig?siloRange(q):spanOf(q,GAME.range);
 // Puts the sights over the finger. They rise out from under it as it moves or rests, so a quick tap hits exactly where it touched.
 function sightTo(f,now){
   if(f.touch)f.lift=Math.max(f.lift,WHEEL.lift*Math.max(clamp((Math.hypot(f.p[0]-f.from[0],f.p[1]-f.from[1])-8)/44),f===sling?0:clamp((now-f.t0-170)/200)));
@@ -11729,8 +11933,8 @@ function edgePan(f,dt){
 function wheelStep(now){
   const dt=Math.min(50,now-(wheelAt||now));wheelAt=now;let q=toolOf();
   // If the tree or base it was taken from falls meanwhile, the tool goes on with another one.
-  if(q&&!treeUp(q)){const o=(isPad(q)?ownSilos():isTown(q)?big_():launchers()).find(treeUp);if(o){if(aim)aim.tree=o;else if(reachOut.tree)reachOut.tree=o;else if(reachOut.silo)reachOut.silo=o;else reachOut.town=o;if(sling&&sling.q)sling.q=o;q=o}}
-  if(q&&(!treeUp(q))){say(isTown(q)||isPad(q)?'That city is gone':'That tree has fallen');fing=null;if(sling)dropSling(true);else putAway()}
+  if(q&&!treeUp(q)){const o=(q.rig?reachOut&&reachOut.silo?ownGuns():[]:isPad(q)?ownGuns():isTown(q)?big_():launchers()).find(treeUp);if(o){if(aim)aim.tree=o;else if(reachOut.tree)reachOut.tree=o;else if(reachOut.silo)reachOut.silo=o;else reachOut.town=o;if(sling&&sling.q)sling.q=o;q=o}}
+  if(q&&(!treeUp(q))){say(q.rig?'The siege crawler is gone':isTown(q)||isPad(q)?'That city is gone':'That tree has fallen');fing=null;if(sling)dropSling(true);else putAway()}
   if(sling&&(!match||match.over||!sling.live&&!hasMenu(sling.q)))dropSling(true);
   const f=sling&&sling.live?sling:fing;
   if(f&&(aim||reachOut||brush)){const nix=f===sling&&onNix(f.p);el('nix').classList.toggle('on',nix);if(!nix){edgePan(f,dt);if(f!==sling||!brush||Math.hypot(f.p[0]-f.from[0],f.p[1]-f.from[1])>38)sightTo(f,now);else brush.on=false}if(f===sling)showTag(now,nix)}
@@ -11738,8 +11942,8 @@ function wheelStep(now){
   showWheel();showSure(now);showTick();
 }
 function showWheel(){
-  const w=el('wheel'),q=sling?sling.q:shownOne?shownOne.q:null,out=!!sling&&sling.live,o_=shownOne&&shownOne.q===q&&shownOne.at||q,X=q?ox+nearest(o_.x,(W/2-ox)/s)*s:0,Y=q?oy+o_.y*s-(isTown(q)?0:isPad(q)?6:20):0,on=hasMenu(q)&&!busy&&(!!sling||X>-30&&X<W+30&&Y>-30&&Y<H+30);
-  if(w.hidden===on)w.hidden=!on;if(!on){wheelKey='';return}w.classList.toggle('out',out);w.classList.toggle('town',isPad(q)||isTown(q));if(out)return;
+  const w=el('wheel'),q=sling?sling.q:shownOne?shownOne.q:null,out=!!sling&&sling.live,o_=shownOne&&shownOne.q===q&&shownOne.at||q,X=q?ox+nearest(o_.x,(W/2-ox)/s)*s:0,Y=q?oy+o_.y*s-(isTown(q)?0:isPad(q)?6:q.rig?s<MARK.near?14:4:20):0,on=hasMenu(q)&&!busy&&(!!sling||X>-30&&X<W+30&&Y>-30&&Y<H+30);
+  if(w.hidden===on)w.hidden=!on;if(!on){wheelKey='';return}w.classList.toggle('out',out);w.classList.toggle('town',isPad(q)||isTown(q)||!!q.rig);if(out)return;
   const list=spokes_(q),n=list.length;
   // It stays with its tree, and keeps all of itself on the screen.
   const full=n>4,off=full?Math.min(H-60,...['reach','offer'].filter(id=>!el(id).hidden).map(id=>el(id).getBoundingClientRect().top)):H,wide=WHEEL.out+(n>6?22:n>3?12:0),A=n>6?[-141,-90,-39,13,64,116,167]:n>5?[-150,-90,-30,30,90,150]:full?[-162,-90,-18,54,126]:n>3?[-180,-119,-61,0]:n>2?[-156,-90,-24]:[-135,-45],x=Math.max(wide+46,Math.min(W-wide-46,X)),y=Math.max(wide+(full?140:110),Math.min(full?off-74-wide:H-120,Y));w.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
@@ -11789,7 +11993,7 @@ function touchUp(e){if(!fing||fing.id!==e.pointerId)return false;const f=fing;f.
 // New cards are offered in a small row just above the hand: one tap keeps one, and it flies down into its place. See offerStep(). fan.list follows myHand(), whatever changes that.
 const HAND={w:184,h:276,small:[66,88],peek:[64,128],edge:32,step:.93,bend:5,lift:20,play:58,ease:41,fly:450}; // w, h: a card at full size. small, peek: how wide it is in the hand and how much of it shows, on a phone, where the hand stands on the buttons, and on a wide screen, where it lies between them. edge: how much of that is left free under the cards. A swipe up from the very edge of an iPhone's screen leaves the app, and a web page can't ask for a second swipe first, so no card may be touched there. lift: how far a finger goes up before the card comes along. play: how far above the hand it has to be let go.
 const fan={list:[],open:-1,stuck:false,drag:null,at:0,bar:0,barAt:-1e9,mid:0,room:0,low:false,no:'',key:'',match:null},strip=el('fan');
-const CARD_GO={explorer:'Let go to found an outpost here',burn:'Let go to burn here',spill:'Let go to poison this place',boom:'Let go to grow this city'};
+const CARD_GO={rig:'Let go to build it and send it here',drive:'Let go to drive here',explorer:'Let go to found an outpost here',burn:'Let go to burn here',spill:'Let go to poison this place',boom:'Let go to grow this city'};
 const deckOf=()=>asCity()?PLOTS:CARDS,wordsOf=id=>{const q=deckOf()[id];return id==='gift'?'Drops a seed bomb for nothing. It has to land near one of your trees.':q.words||q.text};
 const placed=id=>id==='gift'||!!deckOf()[id].aimed||asCity()&&!!PLOTS[id].job; // Does it need a place on the map?
 // Why a card can't be used now, or an empty text. The slower checks are kept for a moment.
@@ -11803,6 +12007,7 @@ const CARD_NO={
   pour:()=>spellNo('pour'),fog:()=>spellNo('fog'),frost:()=>spellNo('frost'),
   bolt:m=>spellOn('pour')?'It is too wet for a fire':slowly('bolt',()=>{const c=nearestCity(m);if(!c)return false;for(let id=1;id<blds.length;id++)if(isHome(id)&&gap(c,mod(blds[id].info[0]),blds[id].info[1])<=c.r*1.3+20)return true;return false})?'':'There are no houses to strike yet',
   crew:m=>m.foe.rush===m.day?'Your crews are on overtime already':'',
+  rig:m=>rigCardNo(m),
   explorer:m=>!big_().length?'You have no city to send them from':big_().length+m.explorers.length>=GAME.towns?'You have as many outposts as there can be':'',
   burn:m=>spellOn('pour')?'It is too wet to burn':slowly('burn',()=>{for(const l of[woodland,...pods.filter(q=>!q.dead&&q.cells).map(q=>q.cells)])for(let n=0,d=Math.max(1,l.length/500|0);n<l.length;n+=d){const k=l[n];if(fuel(k)&&!burnNo(k%TW*5+2,(k/TW|0)*5+2))return true}return false})?'':'No thick forest near your cities',
   spill:()=>big_().length?'':'You have no city to throw it from',

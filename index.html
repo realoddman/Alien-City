@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
-<meta name="build" content="2026-12-30T02:23:24Z">
+<meta name="build" content="2026-12-30T02:24:44Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -7450,7 +7450,7 @@ const GAME={
   siege:45,lasts:.17,dig:.5, // dig: how fast its road down to such a tree gets on, in tiles a second.
   // What each push against a seed bomb tree costs the city, and how long it lasts, in days.
   wild:[25,250], // How many tiles further a seed bomb tree's green reaches each day, and the furthest it gets.
-  explorer:3.3,convoy:4.4,towns:6, // How fast explorers and back-burning convoys travel, and the most cities there can be.
+  explorer:3.3,convoy:4.4,towns:24, // How fast explorers and back-burning convoys travel, and the most cities there can be. High, so that Settlers stay among the cards all game.
 };
 // One of these is drawn at each dawn and holds for both sides until the next. city, nature: how fast each grows. fire: how often fires start.
 const WEATHER=[
@@ -10050,7 +10050,7 @@ function moves(m,side,list){
 }
 // Is the city sending its explorers towards the mother tree?
 const campRing=m=>{const a=mindOf(m,'city').short||0,c=MIND.camp[planIs('city','rush')?'rush':'siege'];return a>c[0]?[a,a+90]:c};
-const goesOut=m=>(planIs('city','rush')||planIs('city','siege')||m.day>=marchDay()&&big_().length>=GAME.towns-2)&&!campOf(m)&&!big_().some(c=>gap(c,m.mother.x,m.mother.y)<campRing(m)[1]+20);
+const goesOut=m=>(planIs('city','rush')||planIs('city','siege')||m.day>=marchDay()&&big_().length>=4)&&!campOf(m)&&!big_().some(c=>gap(c,m.mother.x,m.mother.y)<campRing(m)[1]+20);
 const mindOf=(m,side)=>{const a=m.mind||(m.mind={});if(!a[side]){let r=Math.random(),plan='';for(const[k,v]of Object.entries(MIND.first[side]))if(!plan&&(r-=v)<=0)plan=k;a[side]={plan:plan||Object.keys(MIND.first[side])[0],at:clock,best:-1e9,won:clock,next:clock+DAY*.3,tries:0,log:[]};a[side].log.push([m.day,a[side].plan])}return a[side]};
 function turnTo(m,side,plan){const a=mindOf(m,side);if(a.plan===plan)return;a.plan=plan;a.at=a.won=clock;a.best=-1e9;a.log.push([m.day,plan])}
 const planIs=(side,plan)=>!!match&&MIND.on[side]&&mindOf(match,side).plan===plan;
@@ -11573,6 +11573,7 @@ const SPOKES={
   way:{on:'city',name:'Build road',art:'way',price:()=>'By length',no:()=>funds()<TOWN.least?'A road costs at least '+TOWN.least+' points. You have '+Math.floor(funds()):''},
   plots:{on:'city',name:'City brush',art:'plots',paint:true,price:()=>match.foe.free>=1?Math.floor(match.foe.free)+' free':'By area',no:()=>bomb&&!bomb.theirs?'Wait until the seed has landed':''},
   salvo:{on:'city',name:'Fire missile',art:'shot',has:()=>ownSilos().length>0,price:()=>ownSilos().some(loaded)?String(SILO.shot):'In '+soonest()+' s',no:()=>{return!ownSilos().some(loaded)?'All your bases are loading. The next missile is ready in '+soonest()+' seconds':funds()<SILO.shot?'A missile costs '+SILO.shot+' points. You have '+Math.floor(funds()):''}},
+  party:{on:'city',name:'Settlers',art:'explorer',price:()=>'Your card',has:()=>match.foe.hand.includes('explorer'),no:()=>CARD_NO.explorer(match)},
   raise:{on:'city',name:'Upgrade',art:'better',has:c=>!!baseOf(c)&&upgradePrice(baseOf(c))>0,price:c=>String(upgradePrice(c.base)),no:c=>upgradeNo(baseOf(c)),now:c=>{const q=baseOf(c);if(q&&upgradeSilo(match,q)){say((q.home?'Home Base':'Outpost')+' upgraded. '+siloFacts(q)+'. Reach '+Math.round(siloRange(q))+' tiles',5000);showReach();showGame(true)}}},
   bomb:{on:'tree',name:'Seed bomb',art:'ripe',price:()=>match.gift?'Free':String(bombPrice()),no:()=>bomb?'A seed is already falling':match.points<bombPrice()?'A seed bomb costs '+bombPrice()+' points. You have '+Math.floor(match.points):''},
   vine:{on:'tree',name:'Tendril',art:'surge',price:()=>'By length',no:()=>bomb?'A seed is falling':match.points<GAME.least?'A tendril costs at least '+GAME.least+' points':''},
@@ -11615,7 +11616,7 @@ function takeTool(kind,q,as){
   if(SPOKES[kind].size!==undefined){brushSize=SPOKES[kind].size;el('size').textContent=BRUSH.names[brushSize];kind=as}
   const o=SPOKES[kind];if(o.now){o.now(q);return}
   shut();hideCards();if(o.paint){stopReach();startBrush();if(brush&&kind==='plots'){brush.city=true;controls();info.textContent='Mark land to build on';showGame(true)}if(brush&&kind==='fire'){brush.city=brush.fire=true;controls();info.textContent='Paint fire';showGame(true)}return}stopBrush();placing=false;
-  const job={way:'road',salvo:'missile'}[kind];
+  const job={way:'road',salvo:'missile',party:'explorer'}[kind];
   if(job){
     startJob(job);if(!reachOut)return;if(job==='missile')reachOut.silo=baseOf(q);else reachOut.town=q;setReach();
     return;
@@ -11676,7 +11677,7 @@ function showWheel(){
   if(w.hidden===on)w.hidden=!on;if(!on){wheelKey='';return}w.classList.toggle('out',out);w.classList.toggle('town',isPad(q)||isTown(q));if(out)return;
   const list=spokes_(q),n=list.length;
   // It stays with its tree, and keeps all of itself on the screen.
-  const full=n>4,off=full?Math.min(H-60,...['reach','offer'].filter(id=>!el(id).hidden).map(id=>el(id).getBoundingClientRect().top)):H,wide=WHEEL.out+(n>3?12:0),A=n>5?[-150,-90,-30,30,90,150]:full?[-162,-90,-18,54,126]:n>3?[-180,-119,-61,0]:n>2?[-156,-90,-24]:[-135,-45],x=Math.max(wide+46,Math.min(W-wide-46,X)),y=Math.max(wide+(full?140:110),Math.min(full?off-74-wide:H-120,Y));w.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+  const full=n>4,off=full?Math.min(H-60,...['reach','offer'].filter(id=>!el(id).hidden).map(id=>el(id).getBoundingClientRect().top)):H,wide=WHEEL.out+(n>6?22:n>3?12:0),A=n>6?[-141,-90,-39,13,64,116,167]:n>5?[-150,-90,-30,30,90,150]:full?[-162,-90,-18,54,126]:n>3?[-180,-119,-61,0]:n>2?[-156,-90,-24]:[-135,-45],x=Math.max(wide+46,Math.min(W-wide-46,X)),y=Math.max(wide+(full?140:110),Math.min(full?off-74-wide:H-120,Y));w.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
   const kin=list===sizesOf?brushOf():'',key=kin+brushSize+q.x+list.map(k=>k+SPOKES[k].price(q)+!SPOKES[k].no(q)).join();if(key===wheelKey)return;const fresh=!wheelKey;wheelKey=key;
   for(const b of w.children){const k=b.dataset.kind,m=list.indexOf(k);b.hidden=m<0;if(m<0)continue;const a=A[m]/57.29578;b.style.left=Math.round(Math.cos(a)*wide)+'px';b.style.top=Math.round(Math.sin(a)*wide)+'px';b.lastChild.textContent=SPOKES[k].price(q);if(kin){if(b.dataset.art!==kin){b.dataset.art=kin;b.firstChild.replaceChildren(artOf(SPOKES[kin].art))}b.classList.toggle('last',SPOKES[k].size===brushSize)}b.classList.toggle('dim',!!SPOKES[k].no(q));if(fresh){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
 }

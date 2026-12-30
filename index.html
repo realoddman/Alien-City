@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
-<meta name="build" content="2026-12-30T03:30:37Z">
+<meta name="build" content="2026-12-30T03:33:51Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -7450,7 +7450,7 @@ const GAME={
   siege:45,lasts:.17,dig:.5, // dig: how fast its road down to such a tree gets on, in tiles a second.
   // What each push against a seed bomb tree costs the city, and how long it lasts, in days.
   wild:[25,250], // How many tiles further a seed bomb tree's green reaches each day, and the furthest it gets.
-  explorer:3.3,convoy:4.4,towns:24, // How fast explorers and back-burning convoys travel, and the most cities there can be. High, so that Settlers stay among the cards all game.
+  explorer:3.63,convoy:4.4,towns:24, // How fast explorers and back-burning convoys travel, and the most cities there can be. High, so that Settlers stay among the cards all game.
 };
 // One of these is drawn at each dawn and holds for both sides until the next. city, nature: how fast each grows. fire: how often fires start.
 const WEATHER=[
@@ -7472,7 +7472,7 @@ const CARDS={
   bolt:{name:'Dry lightning',text:'Lightning sets three houses on fire in the nearest city.',play:m=>lightning(m)?undefined:'There are no houses to strike yet'}};
 // The city's cards. The player sees which one is played, but not the ones still in its hand. play returns true if it worked; otherwise the city keeps the card.
 const PLOTS={
-  explorer:{name:'Settlers',text:'A party sets out to found an outpost.',job:'explorer',words:'Sends a party to found an outpost where you choose, with its own missile silo. They cross water, but thick forest stops them.',play:m=>sendExplorer(m)},
+  explorer:{name:'Settlers',text:'A party sets out to found an outpost.',job:'explorer',words:'Sends a party to found an outpost where you choose, with its own missile silo. They cross water, but forest has to be burnt or cleared first.',play:m=>sendExplorer(m)},
   burn:{name:'Back-burn',text:'A convoy sets out to burn a wide patch of your forest. Nothing grows back there by itself for half a day.',job:'burn',words:'A convoy leaves your nearest base and burns a wide patch of forest where you choose. Nothing grows back there by itself for half a day. The fire can turn on your houses.',play:m=>backBurn(m)},
   // job: what the city player taps a place for. mine: what it does at once for the city player. words: what the city player reads. Cards with own are only drawn by a person.
   crew:{name:'Overtime',text:'Road crews work three times as fast until dawn.',words:'Your road crews work three times as fast until dawn.',own:true,mine:m=>{m.foe.rush=m.day}},
@@ -7735,11 +7735,12 @@ function sendExplorer(m){
 // Explorers go straight for their goal, by land and by water. Thick forest slows them, and swallows them if they are in it for long.
 function moveExplorers(m,dt){
   for(const e of m.explorers){
-    const dx=nearest(e.X,e.x)-e.x,dy=e.Y-e.y,d=Math.hypot(dx,dy),deep_=lushAt(e.x,e.y)>.42||planted[cellOf5(e.x,e.y)]>95;
+    lookAgain(e);const w=e.way;while(w&&w.length>1&&Math.hypot(nearest(w[0][0],e.x)-e.x,w[0][1]-e.y)<2.5)w.shift();if(e.hot)keepClear(m,e);const[tx,ty]=w&&w.length>1?w[0]:[e.X,e.Y];
+    const dx=nearest(tx,e.x)-e.x,dy=ty-e.y,d=Math.hypot(dx,dy),deep_=deepAt(e.x,e.y);
     if(d<1.5){
       e.done=true;if(!foundOutpost(e.X,e.Y))tell('Settlers found no room for an outpost','Your settlers found no room for an outpost');else tell('The city has founded an outpost. It has a silo of its own','Your settlers have founded an outpost. Its silo is ready in '+HQ.first+' seconds');info.textContent=hint();continue;
     }
-    e.h=Math.atan2(dy,dx);if(deep_){e.stuck+=dt;if(e.stuck>6){e.done=true;if(!asCity())lostParty(m,e);tell('Your forest swallowed some settlers','The forest swallowed your settlers');continue}}else e.stuck=Math.max(0,e.stuck-dt*.3);
+    e.h=Math.atan2(dy,dx);if(deep_){e.stuck+=dt;if(e.stuck>wadeOf(e.hot)){e.done=true;if(!asCity())lostParty(m,e);tell('Your forest swallowed some settlers','The forest swallowed your settlers');continue}}else e.stuck=Math.max(0,e.stuck-dt*.3);
     const v=Math.min(d,dt*GAME.explorer*(deep_?.3:1));e.x=mod(e.x+Math.cos(e.h)*v);e.y+=Math.sin(e.h)*v;
     e.went+=v;
   }
@@ -11245,6 +11246,7 @@ const TOWN={
   build:[.5,3], // Streets started on marked land each second, with little of it and with a lot.
   camp:95, // How close a road has to be to a seed bomb tree, from its trunk, before crews can be sent against it.
   settle:[620,190], // Explorers: the most they travel, and how far they keep from the mother tree. They may settle right beside another city, or inside it.
+  wade:[6,20],shun:9,look:4, // How many seconds of thick forest settlers live through: on most trips, and on the way to ground that has just been burnt. shun: how much further they go to stay out of it. look: seconds between two looks at the way ahead.
 };
 // THE NUMBERS TO TUNE for nature when the game plays it.
 const WILD={
@@ -11275,9 +11277,9 @@ const JOBS={...SILO_JOBS,
     no:(x,y)=>{const q=preyTree(x,y);return q?campNo(q):route.no},
     line:(x,y)=>preyTree(x,y)?null:route.pts,label:(x,y)=>preyTree(x,y)?'Attack':route&&route.link?'Mend':'Build',
     go:(m,x,y)=>{const q=preyTree(x,y);if(q){pressOn(q);say('Crews are fighting their way to the tree');return true}m.foe.gangs.push(route.link?mendGang(route):{pts:route.pts,n:1,due:0});return true}},
-  explorer:{ask:'Tap where the settlers should found an outpost',verb:'Send',card:'explorer',price:()=>0,no:(x,y)=>settleNo(x,y),
-    line:(x,y)=>{const c=nearestTo(x,y);return c?[[c.x,c.y],[x,y]]:null},
-    go:(m,x,y)=>{const c=nearestTo(x,y);m.explorers.push({x:c.x,y:c.y,X:mod(Math.round(x)),Y:Math.round(y),h:0,stuck:0,went:0});return true}},
+  explorer:{ask:'Tap where the settlers should found an outpost',verb:'Send',card:'explorer',price:()=>0,no:(x,y)=>settleWayNo(x,y),says:()=>{const r=reachOut;return r&&r.x!==null&&justBurnt(r.x,r.y)?'Burnt ground. It stays clear until they arrive':'Tap again to change'},
+    line:(x,y)=>wayTo(x,y).pts,
+    go:(m,x,y)=>{const w=wayTo(x,y).pts;if(!w)return false;m.explorers.push({x:mod(w[0][0]),y:w[0][1],X:mod(Math.round(x)),Y:Math.round(y),h:0,stuck:0,went:0,way:w.slice(1),hot:justBurnt(x,y)});return true}},
   burn:{ask:'Tap the forest to burn',verb:'Send',card:'burn',ring:BURN.reach,price:()=>0,no:(x,y)=>burnNo(x,y),
     line:(x,y)=>{const c=nearestTo(x,y);return c?[[c.x,c.y],[x,y]]:null},go:(m,x,y)=>sendBurners(m,x,y)},
   spill:{ask:'Tap the land or water to poison',verb:'Throw',card:'spill',ring:spillFar,says:spillSays,price:()=>0,no:(x,y)=>spillNo(x,y),go:(m,x,y)=>sendSpill(m,x,y)},
@@ -11427,7 +11429,60 @@ function brushWords(){const f=match.foe;if(!brush.on)return'Drag inside the blue
 function settleNo(x,y){
   const i=mod(Math.floor(x)),j=Math.floor(y),[far,mum]=TOWN.settle,c=nearestTo(x,y),m=match;if(!c)return'You have no city to send them from';if(big_().length+m.explorers.length>=GAME.towns)return'You have as many outposts as there can be';
   if(j<120||j>NY-120||tile(i,j)>1||tile(i,j)&&!isRoad(i,j))return'They need dry land';if(gap(m,x,y)<mum)return'Too close to the mother tree';if(gap(c,x,y)>far)return'Too far from your cities';
-  if(poisonAt(x,y))return TAINT_NO;if(held[j*NX+i]||lushAt(x,y)>.3)return'There is no room to settle there';return'';
+  if(poisonAt(x,y))return TAINT_NO;if(lushAt(x,y)>.3)return'Forest must be cleared first. Use a missile, fire or a back-burn';if(held[j*NX+i])return'There is no room to settle there';return'';
+}
+// ---- The way settlers take ----
+// For a person who plays the city. Settlers go round thick forest where they can, by land and water, from whichever base gets there best.
+// The map is gone through in squares of 10 tiles, from all bases at once, and the answer is kept for a moment, as it is asked for again with every move of the finger.
+// Thick forest makes a square TOWN.shun times as far.
+const deepAt=(x,y)=>lushAt(x,y)>.42||planted[cellOf5(x,y)]>95;
+let ways_=null;
+// starts: where to set out from, all the bases unless something else is given.
+function floodWays(starts){
+  const now=performance.now(),m=match;if(!starts&&ways_&&ways_.m===m&&now-ways_.at<1500&&now>=ways_.at)return ways_;
+  const w=NX/10|0,h=NY/10|0,cost=new Float32Array(w*h).fill(1e9),from=new Int32Array(w*h).fill(-1),thick=new Float32Array(w*h),done=new Uint8Array(w*h);
+  for(let b=0;b<h;b++)for(let a=0;a<w;a++){
+    let n=0;for(const o of[b*2*TW+a*2,b*2*TW+a*2+1,(b*2+1)*TW+a*2,(b*2+1)*TW+a*2+1])n+=lush[o]>100||planted[o]>95?1:lush[o]/250; // Thin green may be thick by the time they get there.
+   thick[b*w+a]=n/4}
+  const heap=[],less=(i,j)=>cost_[heap[i]]<cost_[heap[j]],cost_=[],node=[];
+  const push=(k,v)=>{let i=heap.length;const id=cost_.length;cost_.push(v);node.push(k);heap.push(id);while(i){const p=i-1>>1;if(!less(i,p))break;[heap[i],heap[p]]=[heap[p],heap[i]];i=p}};
+  const pop=()=>{const top=heap[0],l=heap.pop();if(heap.length){heap[0]=l;for(let i=0;;){let c=i*2+1;if(c>=heap.length)break;if(c+1<heap.length&&less(c+1,c))c++;if(!less(c,i))break;[heap[i],heap[c]]=[heap[c],heap[i]];i=c}}return node[top]};
+  for(const c of starts||big_()){const k=Math.min(h-1,c.y/10|0)*w+(mod(c.x)/10|0)%w;cost[k]=0;push(k,0)}
+  while(heap.length){
+    const k=pop();if(done[k])continue;done[k]=1;const a=k%w,b=k/w|0;
+    for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){if(!u&&!v||b+v<4||b+v>=h-4)continue;const o=(b+v)*w+(a+u+w)%w,t=cost[k]+(u&&v?14.1:10)*(1+(TOWN.shun-1)*(thick[k]+thick[o])/2);if(t<cost[o]){cost[o]=t;from[o]=k;push(o,t)}}
+  }
+  const all={m,at:now,w,from,last:null};if(!starts)ways_=all;return all;
+}
+// The way to a place as [[x,y],...], from a base to the place itself, and how many seconds of thick forest the settlers would have behind them at the worst point.
+function wayTo(x,y,start){
+  const f=floodWays(start&&[start]);x=mod(Math.round(x));y=Math.round(y);if(f.last&&f.last.x===x&&f.last.y===y)return f.last;
+  const pts=[[x,y]];let k=Math.min((NY/10|0)-1,y/10|0)*f.w+(x/10|0)%f.w,n=0;while(f.from[k]>=0&&n++<999){k=f.from[k];pts.push([k%f.w*10+5,(k/f.w|0)*10+5])}
+  const last=pts[pts.length-1],c=start||nearestTo(last[0],last[1]);if(!c)return{x,y,pts:null,worst:0};if(pts.length>1)pts.pop();pts.push([c.x,c.y]);pts.reverse();
+  // Straightens it: goes on to the furthest point that can be seen without thick forest between.
+  const open=(p,q)=>{const dx=nearest(q[0],p[0])-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy);for(let t=0;t<d;t+=4)if(deepAt(mod(p[0]+dx*t/d),p[1]+dy*t/d))return false;return true};
+  const out=[pts[0]];for(let i=0;i<pts.length-1;){let j=Math.min(pts.length-1,i+70);while(j>i+1&&!open(pts[i],pts[j]))j--;out.push(pts[i=j])}
+  let stuck=0,worst=0;for(let i=1;i<out.length;i++){
+    const p=out[i-1],dx=nearest(out[i][0],p[0])-p[0],dy=out[i][1]-p[1],d=Math.hypot(dx,dy);
+    for(let t=0;t<d;t++){if(deepAt(mod(p[0]+dx*t/d),p[1]+dy*t/d)){stuck+=1/GAME.explorer/.3;worst=Math.max(worst,stuck)}else stuck=Math.max(0,stuck-.3/GAME.explorer)}
+  }
+  return f.last={x,y,pts:out,worst};
+}
+// The forest moves while they travel, so they look again now and then, and always when they get into it.
+function lookAgain(e){
+  if(!e.way||clock<(e.looked||0))return;e.looked=clock+TOWN.look;let bad=false;const l=[[e.x,e.y],...e.way];
+  for(let i=1;i<l.length&&!bad;i++){const p=l[i-1],dx=nearest(l[i][0],p[0])-p[0],dy=l[i][1]-p[1],d=Math.hypot(dx,dy);for(let t=0;t<d;t+=3)if(deepAt(mod(p[0]+dx*t/d),p[1]+dy*t/d)){bad=true;break}}
+  if(bad)e.way=wayTo(e.X,e.Y,{x:e.x,y:e.y}).pts.slice(1);
+}
+// Ground that has just been burnt: by a missile, a back-burn or painted fire. Settlers sent there brave more forest on the way, and it stays clear for them.
+const justBurnt=(x,y)=>{const k=cellOf5(x,y);return tox[k]<=90&&lush[k]<90&&(isBurnt(k)||blazing(k)||ash[k]>40)};
+const wadeOf=hot=>TOWN.wade[hot?1:0];
+function keepClear(m,e){
+  if(clock<(e.kept||0))return;e.kept=clock+1;const z=m.burnt||(m.burnt=new Map()),A=Math.floor(e.X/5),B=Math.floor(e.Y/5);
+  for(let v=-4;v<=4;v++)for(let u=-4;u<=4;u++){const b=B+v,k=b*TW+(A+u+TW)%TW;if(b<7||b>TH-8||Math.hypot(u,v)>4.3||planted[k]>30||lush[k]>90)continue;z.set(k,Math.max(z.get(k)||0,clock+15))}
+}
+function settleWayNo(x,y){
+  const no=settleNo(x,y);if(no)return no;return wayTo(x,y).worst>wadeOf(justBurnt(x,y))*.85?'Thick forest on the way. Clear a path for them first':'';
 }
 // Warns when nature gets close to the heart of a city.
 function warnCity(m){

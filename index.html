@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
-<meta name="build" content="2026-12-30T03:39:32Z">
+<meta name="build" content="2026-12-30T20:42:35Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -7628,7 +7628,7 @@ const bombPrice=()=>match&&!match.gift?Math.round(GAME.bomb*(match.half?.5:1)):0
 // The trees that seed bombs can be thrown from. New ones carry the range further out.
 const launchers=()=>pods.filter(q=>!q.dead);
 // How far tree q reaches, with a seed bomb (GAME.range) or with the brush (GAME.paint).
-const spanOf=(q,r)=>q.mother?Math.min(r[1],match.apart-GAME.spare)-(WARD.reach[WARD.most]-WARD.reach[wardPow('nature')]):r[0]+GAME.grow.more[treeLevel(q)];
+const spanOf=(q,r)=>q.mother?Math.min(r[1],match.apart-GAME.spare)-(WARD.reach[WARD.most]-WARD.reach[wardPow('nature')]):r[0]+GAME.grow.more[treeLevel(q)]+(r===GAME.range?boostOf(q):0);
 const inRange=(x,y,r=GAME.range)=>launchers().some(q=>gap(q,mod(x),y)<=spanOf(q,r));
 // Why the brush can't paint here: 'far' from every living tree, or 'deep' in a city with no tendril near. An empty answer means that it can.
 function barred(x,y){
@@ -7646,11 +7646,11 @@ function aimNear(){
 }
 // Where the nearest tree to a falling bomb stands on the screen, and how high the bomb rises on its way from there.
 function thrower(q,mid,D){
-  if(!match)return null;if(!q.from){const all=launchers(),near=all.filter(o=>gap(o,q.x,q.y)<=spanOf(o,GAME.range)+1),l=near.length?near:all;if(!l.length)return null;q.from=l.reduce((a,b)=>gap(a,q.x,q.y)<gap(b,q.x,q.y)?a:b)}
+  if(!match)return null;if(!q.from){const all=launchers(),near=all.filter(o=>gap(o,q.x,q.y)<=spanOf(o,GAME.range)+1),l=near.length?near:all;if(!l.length)return null;q.from=near.length?sower(q.x,q.y)||l[0]:l.reduce((a,b)=>gap(a,q.x,q.y)<gap(b,q.x,q.y)?a:b)}
   const X=nearest(q.x,mid),x=nearest(q.from.x,X),d=Math.hypot(x-X,q.from.y-q.y)*s/D;return[(ox+x*s)/D,(oy+(q.from.y-14)*s)/D,Math.max(30,Math.min(H/D*.45,d*.4))];
 }
 // The tree that throws a seed bomb or a thicket at a place: the nearest of all those that reach it.
-const sower=(x,y)=>launchers().filter(o=>gap(o,x,y)<=spanOf(o,GAME.range)+1).sort((a,b)=>gap(a,x,y)-gap(b,x,y))[0]||null;
+const sower=(x,y)=>launchers().filter(o=>gap(o,x,y)<=spanOf(o,GAME.range)+1).sort((a,b)=>(underWard(x,y)?cracks(b)-cracks(a):0)||gap(a,x,y)-gap(b,x,y))[0]||null;
 // Dots that run from the place something will come from to the place it is aimed at.
 function flightLine(x,now,q,to,ink,dark){
   const D=BURST.dot,mid=(W/2-ox)/s,X=nearest(to.x,mid),p=(ox+X*s)/D,v=(oy+to.y*s)/D,a=(ox+nearest(q.x,X)*s)/D,b=(oy+q.y*s)/D,d=Math.hypot(p-a,v-b);x.globalAlpha=.8;
@@ -7924,7 +7924,10 @@ function foeTurn(m){
     ()=>MIND.on.city&&parry(m),
     ()=>mendLine(m),
     ()=>MIND.on.city&&tendHome(m),
+    ()=>heroHunt(m,'city'),
+    ()=>heroStrike(m,'city'),
     ()=>rigTurn(m),
+    ()=>heroTurn(m,'city'),
     // Trees from seed bombs come first while the city is set on fighting them.
     ...[cityRush,heartWar,comeFight,besiege].map(go=>()=>{if(!sieged)sieged=!!go(m)&&!(MIND.on.city&&f.points>MIND.purse)}),
     ()=>{sieged=siloTurn(m,sieged)&&!(MIND.on.city&&f.points>MIND.purse)||sieged},
@@ -7947,7 +7950,7 @@ const pickOne=list=>list[Math.random()*list.length|0];
 function play(dt){
   const m=match;if(!m||!m.mother||m.over)return;tendSpell(m);
   if(clock>=rootsAt||rootsAt>clock+5){rootsAt=clock+3;traceRoots();if(asCity())warnCity(m);else warn(m)}
-  sowAlong(m,dt);moveExplorers(m,dt);moveBurners(m,dt);moveRigs(m,dt);blazes(m,dt);if(!asCity())torchTurn(m,dt);dripTrees(m,dt);moveSpills(m,dt);tendLagoons();if(asCity()){workGangs(m,dt);buildStakes(m,dt);natureTurn(m,dt)}else{foeTurn(m);workGangs(m,dt)}
+  sowAlong(m,dt);moveExplorers(m,dt);moveBurners(m,dt);moveRigs(m,dt);moveHeroes(m,dt);blazes(m,dt);if(!asCity())torchTurn(m,dt);dripTrees(m,dt);moveSpills(m,dt);tendLagoons();if(asCity()){workGangs(m,dt);buildStakes(m,dt);natureTurn(m,dt)}else{foeTurn(m);workGangs(m,dt)}
   followRoads();tendSilos();tendLines(m);tendLinks(m);tendWards(m);tendHearts();tendBases(m);if(m.over)return;tendCoils();tendMines(m);
   const n=Math.floor(spins(m)-.25),h=Math.floor(spins(m)*2-.5);if(n>m.dawns){m.dawns=n;dawn(m)}
   if(h>m.halves){m.halves=h;if(h&1&&m.day>0){payday(m);m.foe.shown=clock+DAY*.06;deal(m,drawCards(m),true)}}
@@ -8071,10 +8074,10 @@ function showGame(now_=false){
   const theirs=asCity()?m.hand:m.foe.hand,key=m.foe.hand.length+' '+m.hand.length;if(key!==wasHand){wasHand=key;el('backs').replaceChildren(...theirs.map(()=>document.createElement('i')));el('foe').setAttribute('aria-label',(asCity()?'Nature':'The city')+' holds '+theirs.length+' cards. Go to '+(asCity()?'its nearest tree':'the nearest city'))}
   if(asCity()){const n=silosOf().filter(loaded).length;put_('armed',String(n));el('armed').hidden=!n}if(!el('news').hidden&&now>newsAt)el('news').hidden=true;if(!el('deal').hidden&&now>dealAt)dealt();
   if(brush&&brush.city)put_('brushing_',brush.fire?fireWords():brushWords());else if(brush){const no=brush.on&&barred(brush.x,brush.y),far=brush.on&&!rooted(brush.x,brush.y);put_('brushing_',no==='far'?'Too far from your trees':no==='ward'?wardNo('city'):no==='foul'?TAINT_NO+'. Nothing grows there yet':no?'Too deep in the city. Bring a tendril closer':far?'No tendril near. Damage costs '+RIP.alone+' times more':m.free>=1?'Hold to thicken. '+Math.floor(m.free)+' free':'Hold to thicken')}
-  const wall=!!aim&&aim.x!==null&&(aim.wood?warded(aim.x,aim.y):wardedSeed(aim.x,aim.y));const foul_=!!aim&&!aim.wood&&aim.x!==null&&poisonAt(aim.x,aim.y);if(wall)put_('aiming_',wardNo('city'));else if(foul_)put_('aiming_',TAINT_NO);else if(aim)put_('aiming_',aim.x!==null&&!aim.wood&&guarded(aim.x,aim.y)?'A silo is ready to shoot this down':aim.x!==null&&!aim.wood&&watery(aim.x,aim.y)?nourished(aim.x,aim.y)?'In water: earns double'+(firedOn(aim.x,aim.y)?', but missiles reach it':''):'This water is polluted':aim.x!==null&&!aim.wood&&firedOn(aim.x,aim.y)?'In reach of the city’s missiles':'Tap or drag to aim');if(aim&&aim.x!==null){const far=!inRange(aim.x,aim.y),near=!aim.wood&&!!m.mother&&gap(m.mother,aim.x,aim.y)<GAME.keep;put_('drop',far?'Too far':near?'Too close':wall?'Shielded':foul_?'Poisoned':aim.wood?'Send':m.gift?'Drop for free':'Drop for '+bombPrice())}if(reachOut)setReach();if(shownOne)showReach();
+  const wall=!!aim&&aim.x!==null&&(aim.wood?warded(aim.x,aim.y):wardedSeed(aim.x,aim.y));const foul_=!!aim&&!aim.wood&&aim.x!==null&&poisonAt(aim.x,aim.y);if(wall)put_('aiming_',wardNo('city'));else if(foul_)put_('aiming_',TAINT_NO);else if(aim)put_('aiming_',aim.x!==null&&!aim.wood&&underWard(aim.x,aim.y)?'This breaks one shield':aim.x!==null&&!aim.wood&&guarded(aim.x,aim.y)?'A silo is ready to shoot this down':aim.x!==null&&!aim.wood&&watery(aim.x,aim.y)?nourished(aim.x,aim.y)?'In water: earns double'+(firedOn(aim.x,aim.y)?', but missiles reach it':''):'This water is polluted':aim.x!==null&&!aim.wood&&firedOn(aim.x,aim.y)?'In reach of the city’s missiles':'Tap or drag to aim');if(aim&&aim.x!==null){const far=!inRange(aim.x,aim.y),near=!aim.wood&&!!m.mother&&gap(m.mother,aim.x,aim.y)<GAME.keep;put_('drop',far?'Too far':near?'Too close':wall?'Shielded':foul_?'Poisoned':aim.wood?'Send':m.gift?'Drop for free':'Drop for '+bombPrice())}if(reachOut)setReach();if(shownOne)showReach();
 }
 // Things that move on their own, drawn in large dots on the same sheet as the seed bomb.
-const moving_=()=>!!match&&!busy&&(match.phase==='landing'||match.hq&&performance.now()-match.hq.at<HQ.settle*1000||match.explorers.length>0||match.burners.length>0||match.rigs.length>0||s<TRAFFIC.from&&!!match.blaze&&match.blaze.size>0||match.spills.length>0||mireSeen()||pops.length>0||asCity()&&match.foe.gangs.length>0||!!reachOut||!!volley||flights.length>0||!!siloAim||!!shownOne||linesShown()||sparksOn()||!!match.spell);
+const moving_=()=>!!match&&!busy&&(match.phase==='landing'||match.hq&&performance.now()-match.hq.at<HQ.settle*1000||match.explorers.length>0||match.burners.length>0||match.rigs.length>0||heroesShown()||s<TRAFFIC.from&&!!match.blaze&&match.blaze.size>0||match.spills.length>0||mireSeen()||pops.length>0||asCity()&&match.foe.gangs.length>0||!!reachOut||!!volley||flights.length>0||!!siloAim||!!shownOne||linesShown()||sparksOn()||!!match.spell);
 function drawMoving(x,now){
   const m=match,D=BURST.dot,mid=(W/2-ox)/s,X=a=>(ox+nearest(a,mid)*s)/D,Y=b=>(oy+b*s)/D,dot_=(u,v,w,c,a=1)=>{x.globalAlpha=a;x.fillStyle=c;x.fillRect(Math.round(u-w/2),Math.round(v-w/2),w,w)};
   drawLines(x,now);drawReach(x,now);if(reachOut){if(!reachOut.job){outlineRoads(x,now,vineLand(now),['#b8f56a','#10240c'],.05);drawFireReach(x,now)}else if(!JOBS[reachOut.job].aims)drawTownReach(x,now)}drawVolley(x,now);drawSiloAim(x,now);drawShots(x,now);
@@ -8103,7 +8106,7 @@ function drawMoving(x,now){
     for(let k=0;k<=n;k++){const t=(k+now/420%1)/(n+1);dot_(u+(p-u)*t+1,v+(q-v)*t+1,2,'#0c1c0a',.7);dot_(u+(p-u)*t,v+(q-v)*t,2,c)}
     for(let k=0;k<20;k++){const h=k/20*6.283+now/1800,R=9+Math.sin(now/260);dot_(p+Math.cos(h)*R,q+Math.sin(h)*R,2,k%2?c:'#0c1c0a')}
   }
-  drawPops(x,now);x.globalAlpha=1;
+  drawHeroes(x,now,X,Y,dot_);drawPops(x,now);x.globalAlpha=1;
 }
 const nearestGap=(x,a)=>x-nearest(a,x); // How many columns a lies to the left of x, the short way round.
 let rocketArt=null;
@@ -8477,10 +8480,11 @@ const ALERT_ART={
   tree:['Forest over your streets','.....mmmm..... ...mmllllmm... ..mlllllmmmg.. .mlllmmmlmmgg. .mllmmmmmmmgg. mlmmmmlmmgmggd mmmgmmmmgggmgd gmggmmgmmggggd .gggbggggbgdd. ..dd.bbgbk.d.. .....bbbk..... ......bbk..... .....bbbk..... ....bbbbkk....'],
   poison:['Pollution','.....lll...... ....lllll..... ....lwlwl..... ....lllll..... .....lll...... ..l.......l... ...ll...ll.... .....lll...... ...ll...ll.... ..l.......l... .............. ..mmmmmmmmm... .mmllmmmllmm.. ..mmmmmmmmm...'],
   crew:['City crews on your land','.............. .............. ..nnnnnn...... ..wwwwwwaaa... ..wwwwwwaccs.. ..wwwwwwaccss. ..wwwwwwaaaaa. ..nnnnnnaaaaa. ..rrrrrrrrrrr. ...oo.....oo.. ..owno...owno. ...oo.....oo.. .............. ..............'],
+  hero:['The enemy’s hero','.............. ......pp...... .....pppp..... ....pppppp.... ...pppwwppp... ..ppp.ww.ppp.. .ppp..ww..ppp. ......ww...... ......ww...... ....pppppp.... ...pppppppp... ....pppppp.... .............. ..............'],
   hurt:['Under attack','.....wwww..... .....wwww..... .....wwww..... .....wwww..... .....wwww..... .....wwnn..... ......wn...... ......wn...... ......wn...... .............. .....wwww..... .....wwnn..... .....wwnn..... ..............'],
 };
 for(const k in ALERT_ART){SIGN_ART['!'+k]=['#ffe1da','#c4201c',ALERT_ART[k][1]];SIGN_ART['?'+k]=['#fff1c4','#8f5200',ALERT_ART[k][1]]}
-SIGN_INK.v='#3f86d6';
+SIGN_INK.v='#3f86d6';SIGN_INK.p='#8a3fd0';
 const alertSpots=Array.from({length:ALERT.most},()=>{
   const b=document.createElement('button'),k=picture(SIGN.size,SIGN.size).k,q={b,k,a:null,drawn:'',x:0,y:0,on:false,moved:'',slid:0};
   b.className='alert_';b.hidden=true;b.append(k);el('alerts').append(b);b.onclick=()=>goAlert(q.a);return q;
@@ -8501,7 +8505,8 @@ function seedHarms(q){
 }
 // Everything the enemy is doing to the player's side just now, as [kind, x, y, red].
 function dangers(m){
-  const out=[],add=(kind,x,y,red)=>out.push([kind,mod(x),y,red]),town=big_(),own=pods.filter(q=>!q.dead&&!q.fell),edge=(x,y)=>Math.min(1e9,...town.map(c=>gap(c,mod(x),y)-c.r)),wood=(x,y)=>Math.min(1e9,...own.map(q=>gap(q,mod(x),y)-q.R));
+  const out=[],add=(kind,x,y,red)=>out.push([kind,mod(x),y,red]),foe_=rival(asCity()?'nature':'city'),town=big_(),own=pods.filter(q=>!q.dead&&!q.fell),edge=(x,y)=>Math.min(1e9,...town.map(c=>gap(c,mod(x),y)-c.r)),wood=(x,y)=>Math.min(1e9,...own.map(q=>gap(q,mod(x),y)-q.R));
+  if(foe_&&(foe_.boost||foe_.ready_)){const o=asCity()?hqOf():m.mother;add('hero',foe_.x,foe_.y,cracks(foe_)&&!!o&&gap(foe_,o.x,o.y)<=farOf(foe_))}
   if(asCity()){
     if(bomb&&bomb.theirs&&!bomb.hit&&seedHarms(bomb))add('seed',bomb.x,bomb.y,true);
     if(volley){const p=volley.list[volley.list.length>>1];if(p)add('seed',p.x,p.y,true)}
@@ -8701,13 +8706,13 @@ function showReach(){
   if(o.brush){put('reach_',SPOKES[o.brush].name+'. Tap a size, or hold it and slide to paint');el('better').hidden=true;return}
   if(o.kind==='city'){put('reach_',baseWords(baseOf(q))+(hasMenu(q)?'. Tap a choice, or hold it and slide':''));el('better').hidden=true;return}
   if(q.rig){put('reach_',rigWords(q));el('better').hidden=true;return}
-  put('reach_',silo?baseWords(q):(q.mother?'Mother tree. '+wardWords('nature')+'. Bombs fly '+Math.round(spanOf(q,GAME.range))+' tiles':q.sick?'Poisoned tree':(q.wet?'Water tree':'Seed bomb tree')+(earns(q)&&adrift(q)?', cut off: only +'+earns(q)+' every '+GAME.drip.every*LINE.drip+' s':earns(q)?', +'+earns(q)+' every '+GAME.drip.every+' s':'')+growNote(q))+(hasMenu(q)?'. Tap a choice, or hold it and slide to aim':silo?'':'. Inner ring: seed bombs. Outer ring: tree brush'));
+  put('reach_',silo?baseWords(q):(q.mother?'Mother tree. '+wardWords('nature')+'. Bombs fly '+Math.round(spanOf(q,GAME.range))+' tiles':q.sick?'Poisoned tree':(q.wet?'Water tree':'Seed bomb tree')+(earns(q)&&adrift(q)?', cut off: only +'+earns(q)+' every '+GAME.drip.every*LINE.drip+' s':earns(q)?', +'+earns(q)+' every '+GAME.drip.every+' s':'')+growNote(q)+heroFacts(q))+(hasMenu(q)?'. Tap a choice, or hold it and slide to aim':silo?'':'. Inner ring: seed bombs. Outer ring: tree brush'));
   el('better').hidden=true;
 }
 // What a tap on a base says about it.
 function baseWords(q){
   const n=q.level||0,short_=ofHome(q)&&wardPow('city')<WARD.most;
-  return(q.home?'Home Base':'Outpost')+(adrift(q)?', cut off: works as level 0 and loads at half speed':', level '+n)+'. '+(loaded(q)?'Missile ready':'Next missile in '+Math.max(1,Math.ceil(q.load-clock))+' s')+(q.home?'. '+wardWords('city'):'')+(short_?'. Loads slower until more outposts are linked to it':'');
+  return(q.home?'Home Base':'Outpost')+(adrift(q)?', cut off: works as level 0 and loads at half speed':', level '+n)+heroFacts(q)+'. '+(loaded(q)?'Missile ready':'Next missile in '+Math.max(1,Math.ceil(q.load-clock))+' s')+(q.home?'. '+wardWords('city'):'')+(short_?'. Loads slower until more outposts are linked to it':'');
 }
 function drawReach(x,now){
   const o=shownOne;if(!o||!stillThere(o))return;if(o.brush&&o.kind==='city'){outlineRoads(x,now,o.brush==='fire'?BLAZE.reach:TOWN.reach,REACH_INK.tool,REACH_INK.tint);return}const q=o.kind==='city'?o.q.base:o.q,D=BURST.dot,mid=(W/2-ox)/s,silo=o.kind!=='tree',off=silo&&(q.left||q.going),ink=off?'#b9b2a8':silo?'#ffb04a':'#b8f56a',dark=silo?'#2a1208':'#10240c',X=(ox+nearest(q.x,mid)*s)/D,Y=(oy+q.y*s)/D,r=spreadOf(o);
@@ -9753,7 +9758,8 @@ const isBurnt=k=>{if(tox[k]>90)return true;const b=match&&match.burnt;if(!b||!b.
 // ---- Upgrades ----
 // Each silo can be upgraded three times. q.level is 0 to 3; everything that gets better with it is read through these.
 const lift=(q,what)=>q&&q.rig?RIG.up[what]:SILO.up[what][q&&!adrift(q)&&q.level||0];
-const siloRange=q=>SILO.range*lift(q,'range'),siloLoad=q=>q.rig?SILO.load*RIG.up.load:SILO.load*lift(q,'load')*Math.max(adrift(q)?LINE.load:1,ofHome(q)?WARD.load[wardPow('city')]:1),siloBlast=q=>SILO.blast*lift(q,'blast');
+// Supercharged bases reach further still: see HERO.
+const siloRange=q=>SILO.range*lift(q,'range')+boostOf(q),siloLoad=q=>q.rig?SILO.load*RIG.up.load:SILO.load*lift(q,'load')*Math.max(adrift(q)?LINE.load:1,ofHome(q)?WARD.load[wardPow('city')]:1),siloBlast=q=>SILO.blast*lift(q,'blast');
 const upgradePrice=q=>q.rig?0:(q.level||0)<topOf_(q)?SILO.up.price[q.level||0]||0:0; // 0 when there is nothing left to upgrade.
 function upgradeNo(q){
   if(!q||sites[q.id]!==q)return'That outpost is gone';if(adrift(q))return'It is cut off. Join it to the others first';const price=upgradePrice(q);
@@ -9789,7 +9795,7 @@ function guards(x,y){
 }
 const guarded=(x,y)=>!!match&&guards(x,y).length>0;
 // Takes the missile and returns the silo that fires, or null if the seed gets through. Games played without a screen call this before impact().
-function shootDown(x,y){if(match&&wardedSeed(x,y)){wardStops('city');return{id:7,ward:true}}if(!guarded(x,y))return null;const q=guards(x,y)[0];q.load=clock+siloLoad(q);q.ready=false;q.fired++;repaint(q);return q}
+function shootDown(x,y){if(match&&underWard(x,y)){const crack=seedCracker(x,y);if(crack)crackWard('city');else wardStops('city');if(crack)return{id:7,ward:true,crack};return{id:7,ward:true}}if(!guarded(x,y))return null;const q=guards(x,y)[0];q.load=clock+siloLoad(q);q.ready=false;q.fired++;repaint(q);return q}
 // Where a seed can't get through right now: a red ring round every silo that is ready.
 function drawShields(x,now,list){
   if(spellOn('fog'))return;
@@ -9807,7 +9813,7 @@ function drawGuard(x,p,at,now){
 }
 // The two meet in the air: a ball of fire with the blue of the seed in it, and nothing reaches the ground.
 function drawMeeting(x,at,t){
-  if(!bomb.down){bomb.down=true;if(!bomb.guard.ward)tell('A silo shot your seed bomb down','Your silo shot the seed bomb down',6000);info.textContent=bomb.guard.ward?'The shield stopped the seed':'The seed was shot down'}
+  if(!bomb.down){bomb.down=true;if(!bomb.guard.ward)tell('A silo shot your seed bomb down','Your silo shot the seed bomb down',6000);info.textContent=bomb.guard.ward?bomb.guard.crack?'The seed broke a shield':'The shield stopped the seed':'The seed was shot down'}
   if(t>2.4){bomb=null;if(!aim)info.textContent=hint();return}
   const[U,V]=at(MEET[1]),B=Math.max(16,Math.min(46,20*s/BURST.dot));
   blastAt(x,U,V,B,t,bomb.guard.id*31);
@@ -9816,16 +9822,16 @@ function drawMeeting(x,at,t){
 }
 // The nearest silo that reaches a place. ready: only those with a missile in them.
 const canHit=(q,x,y)=>{const d=gap(q,mod(x),y);return d<=siloRange(q)&&d>=SILO.near};
-const siloFor=(x,y,ready)=>guns().filter(q=>!q.left&&canHit(q,x,y)&&(!ready||loaded(q))).sort((a,b)=>gap(a,mod(x),y)-gap(b,mod(x),y))[0]||null;
+const siloFor=(x,y,ready)=>guns().filter(q=>!q.left&&canHit(q,x,y)&&(!ready||loaded(q))&&(!behindWard(x,y)||cracks(q))).sort((a,b)=>gap(a,mod(x),y)-gap(b,mod(x),y))[0]||null;
 function missileNo(x,y,q){
-  const m=match;if(!guns().some(q=>!q.left))return'You need an outpost first';if(spellOn('fog'))return'The fog is too thick to aim';if(m&&m.mother&&gap(m.mother,mod(x),y)<SILO.trunk&&wardSafe('nature'))return wardNo('nature');
+  const m=match;if(!guns().some(q=>!q.left))return'You need an outpost first';if(spellOn('fog'))return'The fog is too thick to aim';if(m&&m.mother&&gap(m.mother,mod(x),y)<SILO.trunk&&wardSafe('nature')&&!(q?cracks(q):siloFor(x,y)))return wardNo('nature');
   if(q?!canHit(q,x,y):!siloFor(x,y))return q?gap(q,mod(x),y)<SILO.near?'Too close to fire at':'Too far for this silo':guns().some(o=>!o.left&&gap(o,mod(x),y)<SILO.near)?'Too close to your base':'Too far from your bases';
   if(q?!loaded(q):!siloFor(x,y,true))return(q?'The next missile is ready in ':'The base in reach is still loading. Ready in ')+Math.max(1,Math.ceil(Math.min(...(q?[q]:guns().filter(o=>!o.left&&canHit(o,x,y))).map(o=>o.load))-clock))+' seconds';
   return m&&funds()<SILO.shot?'A missile costs '+SILO.shot+' points':'';
 }
 function fireMissile(m,q,x,y){
   if(!mayMove()||missileNo(x,y,q))return false;moved_();q=q||siloFor(x,y,true);spend(m,SILO.shot);q.load=clock+siloLoad(q);q.ready=false;q.fired++;repaint(q);
-  const far=gap(q,mod(x),y)/siloRange(q);flights.push({from:Object.values(padOf(q)),x:mod(x),y,t0:performance.now(),fly:SILO.fly[0]+(SILO.fly[1]-SILO.fly[0])*far,salt:Math.random()*999|0,hit:0,rig:q.rig,level:adrift(q)?0:q.level});return true;
+  const far=gap(q,mod(x),y)/siloRange(q);flights.push({from:Object.values(padOf(q)),x:mod(x),y,t0:performance.now(),fly:SILO.fly[0]+(SILO.fly[1]-SILO.fly[0])*far,salt:Math.random()*999|0,hit:0,rig:q.rig,crack:cracks(q),level:adrift(q)?0:q.level});return true;
 }
 // Lands the missiles, and shows a new one in each silo that has loaded. Missiles fly in real time, like seed bombs.
 function moveShots(now){
@@ -9840,7 +9846,7 @@ function strikeAt(x,y,by){
   for(const v of[...creepers]){if(!creepers.includes(v))continue;const n=v.X.findIndex((a,n)=>d_(a,v.Y[n])<r*.85&&!(v.pod.mother&&gap(v.pod,a,v.Y[n])<SILO.root));if(n>=0){cutBack(v,n);v.rest=Math.max(v.rest,clock+SILO.burn)}}
   for(const q of saplings)if(d_(q.x,q.y)<r*1.1)topple(q);
   for(const q of pods)if(!q.mother&&!q.dead&&d_(q.x,q.y)<SILO.trunk){const hit=lift(by,'hit')*(adrift(q)?LINE.hurt:1);q.wounds=(q.wounds||0)+(q.size<.35?SILO.hits:hit);if(q.wounds>=SILO.hits)fellGiant(q);else{const more=(SILO.hits-q.wounds>hit?'Two more':'One more')+' will bring it down';tell('A missile hit your seed bomb tree. '+more,'Direct hit on the tree. '+more,6000)}}
-  const M=m.mother;if(M&&!M.dead&&!m.over&&d_(M.x,M.y)<SILO.trunk)if(wardSafe('nature'))wardStops('nature');else{
+  const M=m.mother;if(M&&!M.dead&&!m.over&&d_(M.x,M.y)<SILO.trunk)if(wardSafe('nature'))by.crack?crackWard('nature'):wardStops('nature');else{
     M.wounds=(M.wounds||0)+hit;if(M.wounds>=SILO.mother){m.shelled=true;fellGiant(M);tell('Missiles have brought your mother tree down','Your missiles have brought the mother tree down',7000)}
     else{const n=hitsLeft(M,by),more=inWords(n)+' more '+(n>1?'hits':'hit')+' will bring her down';tell('A missile hit your mother tree! '+more+'. Destroy the '+(by.rig?'siege crawler':'outpost')+' that fired it','Direct hit on the mother tree. '+more,7000)}
   }
@@ -10064,6 +10070,177 @@ function showRigs(){
     if(wait_>=0)bar(y+8,wait_,'#5a5e62','#f5b83c','#ffe08a');
   });
 }
+// ---- Heroes ----
+// Late in the game each side gets one hero that flies: the city its Commander in a helicopter, nature a great eagle. The player sends it to an outpost or a seed bomb
+// tree. While it stays there, points can be put into that place, step after step, and each step makes its missiles or seed bombs reach further. From step HERO.crack on they also
+// break shields: each hit on the Home Base or the mother tree takes one off. When the hero leaves, or is lost, the steps fade away one by one. It can't go to the Home Base or
+// the mother tree, as shields would keep it safe there. So a side can always reach the other in the end, but has to hold one place in the open while it does.
+// match.heroes: {side, x, y, at: where it sits, to: where it is flying, hurt, back: when a lost one returns}. On the place itself: boost: its steps, ready_: when the next one is done.
+// THE NUMBERS TO TUNE.
+const HERO={
+  day:8, // The first day.
+  price:{city:250,nature:250},more:100,most:10,secs:50, // What a step costs, how many tiles it adds, the most steps, and the seconds each takes.
+  crack:3, // From this step on a hit breaks a shield.
+  speed:9,fade:15,back:1.5, // Tiles a second, seconds between two steps fading, and the days until a lost hero returns.
+  flak:45,harm:.07,heal:.02, // Flying closer than this to an enemy base or tree it loses this share of its health a second. Sitting, it recovers.
+  ink:'#d79bff'};
+const HERO_NAME={city:'Commander',nature:'Great eagle'};
+const mySide=()=>asCity()?'city':'nature',heroOf=side=>match&&match.heroes?match.heroes[side]:null,siteOf_=q=>isTown(q)?baseOf(q):q;
+const heroHome=side=>side==='city'?hqOf()||big_()[0]:match.mother;
+const placeUp=q=>!!q&&(q.kind===PAD?sites[q.id]===q&&!q.left:!q.dead&&!q.fell&&pods.includes(q));
+const heroUp=side=>{const h=heroOf(side);return!!h&&!h.back};
+const boostOf=q=>q.boost&&!adrift(q)?q.boost*HERO.more:0;
+const cracks=q=>!q.mother&&(q.boost||0)>=HERO.crack&&!adrift(q);
+const heroPlace=(side,q)=>placeUp(q)&&(side==='city'?q.kind===PAD&&!q.home:!q.mother&&!q.sick&&q.kind!==PAD);
+const heroPrice=side=>HERO.price[side];
+const purse_=side=>side==='city'?match.foe.points+(match.foe.free||0):match.points;
+// Why the hero can't go to a place, or an empty text.
+function heroNo(side,q){
+  const h=heroOf(side);if(!h)return'Your hero arrives on day '+HERO.day;if(h.back)return'Your '+HERO_NAME[side]+' was lost. It returns in '+Math.max(1,Math.round((h.back-clock)/DAY*24))+' hours of the game';
+  if(!heroPlace(side,q))return side==='city'?'It can’t stay at the Home Base. Send it to an outpost':'It can’t go there';return adrift(q)?'This place is cut off. Join it up first':'';
+}
+function sendHero(side,q){if(!mayMove()||heroNo(side,q))return false;const h=heroOf(side);if(h.to===q||h.at===q)return false;moved_();h.at=null;h.to=q;return true}
+function investNo(side){
+  const h=heroOf(side),q=h&&h.at;if(!q)return'Your hero has to be here';if(q.ready_)return'The next step is ready in '+Math.max(1,Math.ceil(q.ready_-clock))+' seconds';if((q.boost||0)>=HERO.most)return'It can’t get any stronger';
+  if(adrift(q))return'It is cut off. Join it up first';return purse_(side)<heroPrice(side)?'The next step costs '+heroPrice(side)+' points. You have '+Math.floor(purse_(side)):'';
+}
+function invest(side){
+  if(!mayMove()||investNo(side))return false;const q=heroOf(side).at;moved_();if(side==='city')spend(match,heroPrice(side));else match.points-=heroPrice(side);q.ready_=clock+HERO.secs;return true;
+}
+const heroFacts=q=>(q.boost||0)?', supercharged '+q.boost+(q.boost===1?' step':' steps')+(cracks(q)?' and breaks shields':''):'';
+function loseHero(side,why){
+  const h=heroOf(side);h.at=h.to=null;h.back=clock+DAY*HERO.back;h.hurt=0;const back=' It returns in '+HERO.back+' days';
+  if(side==='city')tell('The city has lost its Commander'+why,'Your Commander has been lost'+why+'.'+back,8000);else tell('Your great eagle has been lost'+why+'.'+back,'Nature has lost its great eagle'+why,8000);
+}
+const whichPlace=(side,q)=>side==='city'?'outpost':q.wet?'water tree':'seed bomb tree';
+function moveHeroes(m,dt){
+  if(!m.heroes){
+    if(m.day<HERO.day||!m.mother||!hqOf())return;m.heroes={};for(const side of['city','nature']){const o=heroHome(side);m.heroes[side]={side,x:o.x,y:o.y,at:null,to:null,hurt:0,back:0,flip:1}}
+    tell('Your great eagle has come. Tap a seed bomb tree and send it there. Then points make that tree reach further and further','Your Commander has arrived. Tap an outpost and send them there. Then points make that base reach further and further',12000);
+  }
+  for(const side of['city','nature']){
+    const h=m.heroes[side],home=heroHome(side);if(!home)continue;
+    if(h.back){if(clock<h.back)continue;h.back=0;h.x=home.x;h.y=home.y;tell(side==='nature'?'Your great eagle is back':'','Your Commander is back'.repeat(side==='city'?1:0),6000)}
+    const place=h.at||h.to;if(place&&!heroPlace(side,place)){if(h.at){loseHero(side,placeUp(place)?'':' with the '+whichPlace(side,place));continue}h.to=null}
+    const q=h.at||h.to||home,dx=nearest(q.x,h.x)-h.x,dy=q.y-h.y,d=Math.hypot(dx,dy);
+    if(h.at){h.x=q.x;h.y=q.y;h.hurt=Math.max(0,h.hurt-HERO.heal*dt)}
+    else if(d<1.5){h.x=q.x;h.y=q.y;if(h.to){h.at=h.to;h.to=null;const w=whichPlace(side,q);
+      if(side==='city')tell('The city’s Commander has landed at an outpost and can now supercharge it. Destroy it or cut its highway','Your Commander has landed. Tap the outpost to supercharge it',8000);else tell('Your great eagle has landed. Tap the tree to supercharge it','Nature’s great eagle has landed on a '+w+' and can now supercharge it. Bring it down or cut its green line',8000)}}
+    else{
+      const v=Math.min(d,HERO.speed*dt);h.x=mod(h.x+dx/d*v);h.y+=dy/d*v;if(Math.abs(dx)>1)h.flip=dx<0?-1:1;
+      const foes=side==='city'?pods.filter(p=>!p.mother&&!p.dead&&!p.sick):spellOn('fog')?[]:silosOf().filter(p=>!p.left);
+      if(foes.some(p=>gap(p,h.x,h.y)<HERO.flak)){h.hurt+=HERO.harm*dt;h.hit=clock;if(h.hurt>=1)loseHero(side,side==='city'?' over the forest':' over a missile base')}
+    }
+  }
+  if(clock<(m.boostAt||0)&&m.boostAt<clock+2)return;m.boostAt=clock+.5;
+  for(const side of['city','nature'])for(const q of side==='city'?silosOf():pods){
+    if(!q.boost&&!q.ready_)continue;const here=m.heroes[side].at===q;
+    if(!here){q.ready_=0;if(!q.fadeAt)q.fadeAt=clock+HERO.fade;else if(clock>=q.fadeAt){q.boost=Math.max(0,(q.boost||0)-1);q.fadeAt=clock+HERO.fade}continue}
+    q.fadeAt=0;if(!q.ready_||clock<q.ready_)continue;if(adrift(q)){q.ready_=clock+3;continue} // Nothing arrives while it is cut off.
+    q.ready_=0;q.boost=(q.boost||0)+1;const far=Math.round(side==='city'?siloRange(q):spanOf(q,GAME.range)),w=whichPlace(side,q),hq=hqOf(),M=m.mother;
+    const got=side==='city'?canHit(q,M.x,M.y)&&'the mother tree':hq&&gap(q,hq.x,hq.y)<=far&&'the Home Base',crack=q.boost===HERO.crack?' and breaks shields':'';
+    const mine='Your '+w+' now reaches '+far+' tiles'+crack+(got?'. '+got[0].toUpperCase()+got.slice(1)+' is in reach!':''),theirs=(side==='city'?'The Commander’s outpost':'The great eagle’s tree')+' now reaches '+far+' tiles'+crack+(got?'. It reaches your '+(side==='city'?'mother tree':'Home Base')+'!':'');
+    side==='city'?tell(theirs,mine,7000):tell(mine,theirs,7000);
+  }
+}
+// A hit on a shield by something supercharged takes that shield off. It comes back like any other.
+function crackWard(side){
+  const w=match.ward&&match.ward[side];if(!w||!w.up)return;const was=wardPow(side);w.up--;w.fall=clock+WARD.fall;w.back=clock+(w.up?WARD.back:WARD.open);if(!w.up)w.none=clock;if(side==='city')reloadHome(was,wardPow(side));
+  const left=w.up?wardCount(w.up)+' left':'No shields left';
+  if(side==='city')tell('Your supercharged seed broke a shield of the Home Base. '+left,'A supercharged seed broke a shield of your Home Base. '+left,8000);else tell('A supercharged missile broke a shield of your mother tree. '+left,'Your supercharged missile broke a shield of the mother tree. '+left,8000);
+}
+// Is a missile aimed here stopped by the mother tree's shield, unless its base breaks shields?
+const behindWard=(x,y)=>!!match&&!!match.mother&&!match.mother.dead&&wardSafe('nature')&&gap(match.mother,mod(x),y)<SILO.trunk;
+const seedCracker=(x,y)=>launchers().some(o=>cracks(o)&&gap(o,mod(x),y)<=spanOf(o,GAME.range)+1);
+// ---- The computer's heroes ----
+const rival=side=>{const h=heroOf(side);return h&&h.at&&placeUp(h.at)?h.at:null};
+// Does this place reach everything it needs to?
+function heroDone(m,side,q){if(!cracks(q))return false;return side==='city'?canHit(q,m.mother.x,m.mother.y):big_().every(c=>gap(q,c.x,c.y)<=spanOf(q,GAME.range))}
+function heroTurn(m,side){
+  if(!MIND.on[side]||!heroUp(side))return false;const h=heroOf(side);
+  if(!h.at&&!h.to||h.at&&adrift(h.at)&&clock>(h.moved||0)){
+    let best=null,least=1e9;const M=m.mother,hq=hqOf();if(!hq)return false;
+    for(const q of side==='city'?silosOf():pods){if(heroNo(side,q))continue;
+      const v=side==='city'?gap(q,M.x,M.y)-siloRange(q)+(inRange(q.x,q.y)?150:0):gap(q,hq.x,hq.y)-spanOf(q,GAME.range)+(underFire(q)?200:0)+(q.size<.8?150:0);if(v<least){least=v;best=q}}
+    if(best&&sendHero(side,best)){h.moved=clock+DAY*.5;tell(side==='city'?'The city’s Commander is flying to an outpost':'',side==='nature'?'Nature’s great eagle is flying to a tree':'',6000);return true}return false;
+  }
+  const q=h.at;if(!q||q.ready_||adrift(q)||(q.boost||0)>=HERO.most||heroDone(m,side,q))return false;
+  return invest(side)||purse_(side)<heroPrice(side);
+}
+// The computer goes for the place where the other side's hero sits. True if it did something, or is saving up for it.
+function heroHunt(m,side){
+  if(!MIND.on[side])return false;const q=rival(side==='city'?'nature':'city');if(!q||clock<(q.hunted||0))return false;
+  if(side==='city'){
+    const f=m.foe,g_=guns().find(o=>!o.left&&canHit(o,q.x,q.y)&&loaded(o));if(g_){if(f.points<SILO.shot)return true;if(fireMissile(m,g_,q.x,q.y)){q.hunted=clock+4;say('The city has fired a missile at your great eagle’s tree',4000);return true}}
+    const up=silosOf().filter(o=>!adrift(o)&&upgradePrice(o)&&gap(o,q.x,q.y)<=topReach(o))[0];if(up&&!underFire(q)){if(f.points<upgradePrice(up))return true;return upgradeSilo(m,up)}
+    return false;
+  }
+  const f=m.sap;
+  if(!f.bomb&&!bomb&&inRange(q.x,q.y)&&gap(m.mother,q.x,q.y)>GAME.keep){
+    const n=1+Math.min(2,guards(q.x,q.y).length);if(m.points>=bombPrice()*n||m.gift&&n<2||m.points>=bombPrice()&&clock<(q.volley||0)){m.points-=m.gift?0:bombPrice();if(m.gift)m.gift=false;else m.half=false;f.bomb={x:q.x,y:q.y,at:clock+5};q.volley=clock+40;q.hunted=clock+7;say('Nature is throwing a seed bomb at your Commander’s outpost!',7000);return true}
+    if(m.points>bombPrice()*n*.4)return true;
+  }
+  const o={site:q},at=spotOfVictim(o),r=rootNear(at.x,at.y),price=Math.max(GAME.least,Math.ceil(r[4]*GAME.tendril))+victimPrice(o);
+  if(r[4]<330&&price<=m.points&&!creepers.some(v=>v.victim&&v.victim.site===q)&&pushVine(m,at.x,at.y,r,price,o)){q.hunted=clock+DAY*.1;say('Nature has sent a tendril at your Commander’s outpost. Cut it or burn it before it gets there',7000);return true}
+  return false;
+}
+// It uses what its hero has built up: the city against the mother tree's shields, nature against the Home Base and then every other city.
+function heroStrike(m,side){
+  if(!MIND.on[side])return false;const q=rival(side);if(!q||!cracks(q))return false;
+  if(side==='city'){
+    const M=m.mother;if(!canHit(q,M.x,M.y))return false;const f=m.foe;if(!wardSafe('nature'))return false;
+    if(f.points<SILO.shot*(clock<(q.salvo||0)?1:4))return true;if(loaded(q)&&fireMissile(m,q,M.x,M.y)){q.salvo=clock+90;say('The city is firing supercharged missiles at your mother tree’s shields',5000)}return true;
+  }
+  const f=m.sap;if(f.bomb||bomb||clock<(q.volley_||0))return false;const far=spanOf(q,GAME.range),hq=hqOf(),aims=big_().filter(c=>gap(q,c.x,c.y)<=far&&gap(m.mother,c.x,c.y)>GAME.keep&&!poisonAt(c.x,c.y));
+  const c=aims.find(c=>c.base===hq)||aims.sort((a,b)=>guards(a.x,a.y).length-guards(b.x,b.y).length)[0];if(!c)return false;const open=c.base===hq&&!wardSafe('city');
+  if(m.points<bombPrice()*(clock<(q.salvo||0)?1:open?1:3))return true;
+  const o=c.base===hq&&!open?hq:c;m.points-=m.gift?0:bombPrice();if(m.gift)m.gift=false;else m.half=false;f.bomb={x:o.x,y:o.y,at:clock+5};q.volley_=clock+12;q.salvo=clock+60;say(c.base===hq?'Nature is throwing a supercharged seed bomb at your Home Base!':'Nature is throwing a supercharged seed bomb at an outpost!',6000);return true;
+}
+// ---- What heroes look like ----
+// Drawn in the large dots of everything that flies. Each has two pictures, wings or rotor in turn.
+const HERO_ART={
+  city:['...nnnnnnnnnnnnnnn...... ...........k............ ........rrrrrr.......... .......rrwwwwwrr......... n.....rrwccccwwrr....... nn....rwwccccwwwrrrrrrrn .rrrrrrwwwwwwwwwwrrrrrr. ........wwwwwwwwrr...... .........rrrrrrrr....... ..........k...k......... .......kkkkkkkkkkk......','.......nnnnnnn.......... ...........k............ ........rrrrrr.......... .......rrwwwwwrr......... .n....rrwccccwwrr....... .n....rwwccccwwwrrrrrrr. nrrrrrrwwwwwwwwwwrrrrrrn .n......wwwwwwwwrr...... .........rrrrrrrr....... ..........k...k......... .......kkkkkkkkkkk......'],
+  nature:['....bb............bb.... ...bbbb..........bbbb... ..bbbbbb........bbbbbb.. ..bkbbbbb......bbbbbkb.. ....kbbbbb.ww.bbbbbk.... ......kbbbwwwwbbbk...... ........bbwowobb........ .........bbssbb......... ..........bbbb.......... .........bwbbwb......... ........bww..wwb........ ........................','........................ ........................ ........................ ...........ww........... .........bwwwwb......... ......bbbbwowobbbb...... ....bbbbbbbssbbbbbbb.... ..bbbbbkbbbbbbbbkbbbbb.. .bbbkk...bbbbbb...kkbbb. bbk......bwbbwb......kbb b.......bww..wwb.......b ........................']};
+const heroPics={};
+function heroPic(side,n){
+  const key=side+n;if(heroPics[key])return heroPics[key];const p=picture(26,14),rows=HERO_ART[side][n].split(' '),at=(i,j)=>{const c=(rows[j-1]||'')[i-1];return c&&c!=='.'?c:''};
+  for(let j=0;j<14;j++)for(let i=0;i<26;i++){const c=at(i,j);if(!c&&!at(i-1,j)&&!at(i+1,j)&&!at(i,j-1)&&!at(i,j+1))continue;p.g.fillStyle=SIGN_INK[c||'o'];p.g.fillRect(i,j,1,1)}
+  return heroPics[key]=p.k;
+}
+// Is any of it on the screen? Only then does the sheet they are drawn on have to be painted in every frame.
+function heroesShown(){
+  const m=match;if(!m.heroes)return false;const mid=(W/2-ox)/s,on=o=>{const u=ox+nearest(o.x,mid)*s,v=oy+o.y*s;return u>-90&&u<W+90&&v>-90&&v<H+200};
+  for(const side of['city','nature']){const h=m.heroes[side];if(h&&!h.back&&(on(h)||h.to&&side===mySide()))return true}
+  return silosOf().some(q=>(q.boost||q.ready_)&&on(q))||pods.some(q=>(q.boost||q.ready_)&&on(q));
+}
+// The hero itself as the picture of its choice in the ring.
+function heroFace(b){
+  const side=mySide();if(b.dataset.face===side)return;b.dataset.face=side;const k=heroPic(side,0),p=picture(26,14);p.g.drawImage(k,0,0);p.k.style.cssText='width:52px;height:28px';b.firstChild.replaceChildren(p.k);
+}
+// How high above the ground it is, in screen pixels: over the crown of its tree or the roof of its base, or in the air.
+function heroHigh(h){
+  const q=h.at,z=s/P;if(!q)return 34;return h.side==='city'?Math.max(44,64*z+10):Math.max(s<MARK.near?58:40,REACH.crown[0]*clamp(q.size||0)*z*.96);
+}
+function drawHeroes(x,now,X,Y,dot_){
+  const m=match;if(!m.heroes)return;const D=BURST.dot,ink=HERO.ink;
+  for(const side of['city','nature']){
+    // What is supercharged: light that rises round it, a violet square for each step, and a bar while the next one is on its way.
+    for(const q of side==='city'?silosOf():pods){
+      if(!q.boost&&!q.ready_||!placeUp(q))continue;const u=X(q.x),v=Y(q.y);if(u<-40||v<-40||u>W/D+40||v>H/D+40)continue;const n=q.boost||0,R=Math.max(12,(side==='city'?9:12)*s/D);
+      for(let k=0;k<10+n*4;k++){const t=(rand(k,17)+now/1700)%1,a=k*2.4+now/2600,r=R*(1-t*.35);dot_(u+Math.cos(a)*r,v+Math.sin(a)*r*.45-t*(14+n*2)*(1+s/12),t<.5?2:1,k%3?ink:'#ffffff',(1-t)*.9)}
+      if(n>=HERO.crack)for(let k=0;k<26;k++){const a=k/26*6.283+now/1500;if(k%2)dot_(u+Math.cos(a)*R*1.15,v+Math.sin(a)*R*.52,2,ink,.85)}
+      const w=Math.max(n*4,q.ready_?30:0),top=v+Math.max(9,(side==='city'?6:3)*s/D+8);for(let k=0;k<n;k++){const a=u-n*2+k*4+2;dot_(a,top,4,'#1a1024');dot_(a,top,2,ink)}
+      if(q.ready_){const f=clamp(1-(q.ready_-clock)/HERO.secs);x.globalAlpha=1;x.fillStyle='#1a1024';x.fillRect(Math.round(u-w/2)-1,Math.round(top)+4,w+2,4);x.fillStyle=ink;x.fillRect(Math.round(u-w/2),Math.round(top)+5,Math.round(w*f),2)}
+    }
+    const h=m.heroes[side];if(!h||h.back)continue;const fly_=!h.at&&!!h.to,u=X(h.x)+(!h.at&&!h.to?16:0),v=Y(h.y),high=heroHigh(h)/D+Math.sin(now/420)*1.5;if(u<-30||v<-60||u>W/D+30||v>H/D+90)continue;
+    // Where it is going.
+    if(fly_&&(side===mySide())){const a=X(h.to.x),b=Y(h.to.y),d=Math.hypot(a-u,b-v),n=Math.min(200,d/7|0);for(let k=0;k<n;k++){const t=(k+now/500%1)/n;dot_(u+(a-u)*t,v+(b-v)*t,2,ink,.7)}}
+    if(!h.at){x.globalAlpha=.3;x.fillStyle='#000';x.fillRect(Math.round(u-7),Math.round(v-1),14,3);x.fillRect(Math.round(u-4),Math.round(v-2),8,5)}
+    const beat=side==='city'?Math.floor(now/70)%2:h.at?(now%2600<300?1:0):Math.floor(now/230)%2;x.save();x.imageSmoothingEnabled=false;x.globalAlpha=1;x.translate(Math.round(u),Math.round(v-high));if(h.flip>0&&side==='city')x.scale(-1,1);x.drawImage(heroPic(side,beat),-13,-7);x.restore();
+    if(h.hurt>.02){x.globalAlpha=1;x.fillStyle='#1a1410';x.fillRect(Math.round(u-11),Math.round(v-high-12),22,4);x.fillStyle=h.hurt<.5?'#7be05a':'#ff6a4a';x.fillRect(Math.round(u-10),Math.round(v-high-11),Math.round(20*(1-h.hurt)),2)}
+  }
+  x.globalAlpha=1;
+}
 // ---- Shields ----
 // The Home Base and the mother tree can't be hurt while they have a shield. The Home Base has one for each city that is joined back to it by whole
 // linking highways, the mother tree one for each seed bomb tree that is joined back to her by tendrils, up to three. More cities or trees than that are spares.
@@ -10101,7 +10278,8 @@ const warded=(x,y)=>{const c=homeCity();return!!c&&gap(c,mod(x),y)<WARD.wide&&wa
 const wardedCell=k=>warded(k%TW*5+2,(k/TW|0)*5+2);
 const wardedThing=o=>!!o&&o.site===match.hq&&wardSafe('city');
 // Would a seed bomb that lands here hit the shield?
-const wardedSeed=(x,y)=>{const c=homeCity();return!!c&&wardSafe('city')&&(aimedAtHq(x,y)||gap(c,mod(x),y)<SEED.crater*1.1)};
+const wardedSeed=(x,y)=>underWard(x,y)&&!seedCracker(x,y);
+const underWard=(x,y)=>{const c=homeCity();return!!c&&wardSafe('city')&&(aimedAtHq(x,y)||gap(c,mod(x),y)<SEED.crater*1.1)};
 const wardCount=n=>n===1?'1 shield':n+' shields';
 // Why an attack can't do anything, for whoever tries.
 const wardNo=side=>side==='city'?'The Home Base has '+wardCount(wardUp('city'))+'. Cut its yellow highways first':'The mother tree has '+wardCount(wardUp('nature'))+'. Cut her green lines first';
@@ -11705,9 +11883,12 @@ function natureTurn(m,dt){
     ()=>{const r=streetNear(m.x,m.y,WILD.guard);if(r&&r[2]>SEED.root&&m.points>3){f.stroke={x:r[0],y:r[1],r:11,till:clock+rnd(7,10)};return true}},
     ()=>rigGuard(m,f),
     ()=>MIND.on.nature&&wildGuard(m,f),
+    ()=>heroHunt(m,'nature'),
     ()=>MIND.on.nature&&nextProng(m,f),
     ()=>MIND.on.nature&&playHand(m,f),
     ()=>heartBlow(m,f),
+    ()=>heroStrike(m,'nature'),
+    ()=>heroTurn(m,'nature'),
     ()=>MIND.on.nature&&storm(m,f),
     ()=>{if(!f.bomb&&!bomb&&(m.gift||m.points>=bombPrice())&&clock>f.lob){const u=spellOn('fog')&&blindSpot(m),q=u?[u.x,u.y,true]:seedSpot(m);if(q){const few=fewTrees(m)||planIs('nature','rush');m.points-=bombPrice();if(m.gift)m.gift=false;else m.half=false;f.bomb={x:q[0],y:q[1],at:clock+6};f.lob=clock+(guarded(q[0],q[1])?7:DAY*rnd(...WILD.lob)*(few?.4:1));say('Nature is throwing a seed bomb '+(q[2]?'at one of your cities!':q[3]?'into the water, to earn points':MIND.on.nature&&Math.min(...big_().map(c=>gap(c,q[0],q[1])))>420?'near its mother tree':'towards your cities'),6500);return true}}},
     // It saves up for the next seed bomb between smaller moves.
@@ -11766,7 +11947,7 @@ const ageLevel=q=>Math.min(TOPLEVEL,Math.floor((q.age||0)/(DAY*GAME.grow.days)))
 const lostTouch=q=>typeof adrift==='function'&&!!adrift(q);
 const treeLevel=q=>!match||q.mother||lostTouch(q)?0:ageLevel(q);
 function growNote(q){
-  if(!match||q.mother||q.sick||q.dead||lostTouch(q))return'';const n=ageLevel(q),far=Math.round(spanOf(q,GAME.range));if(n>=TOPLEVEL)return'. Level '+n+', full-grown. Reaches '+far+' tiles';
+  if(!match||q.mother||q.sick||q.dead||lostTouch(q))return'';const n=ageLevel(q),far=Math.round(spanOf(q,GAME.range));if(n>=TOPLEVEL||q.boost)return'. Level '+n+(n>=TOPLEVEL?', full-grown':'')+'. Reaches '+far+' tiles';
   const left=(n+1)*GAME.grow.days-(q.age||0)/DAY;return'. Level '+n+'. Reaches '+far+' tiles, '+Math.round(GAME.range[0]+GAME.grow.more[n+1])+' in '+(left<.95?'less than a day':left<1.25?'a day':(Math.round(left*2)/2+' days').replace('.5','½'));
 }
 // What nature would like to hit: [kind, thing]. Silos, the Home Base and the centres of cities.
@@ -11832,6 +12013,8 @@ Object.assign(ART,{
   plots:'............ ......nnnn.. ......nsnn.. .rrr..nnsn.. rrrrr.nsnn.. .wsw..nnsn.. .www..nsnn.. .wbw..nnnn.. ssssssssssss s.ss.ss.ss.s ............ ssssssssssss',
   flame:'.....r...... ....rr...... ....ror..r.. ...rror.rr.. ..rrooorrr.. ..rooosoor.. .rroosssorr. .roosswssor. .roosswwsor. .rroswwwsrr. ..rrosssrr.. ...rrrrrr...',
   seat:'......rr.... .....rrrr... .....wwww... .....wsww... .....wwww... ..rrrrrrrrr. ..wwwwwwwww. ..wdwdwdwdw. ..wwwwwwwww. ..wdwkkkwdw. ..wwwkkkwww. sssssssssss.',
+  hero:'.....ss..... ....ssss.... .ssssssssss. ..ssssssss.. ...ssssss... ..sssssssss. ..sss..sss.. ............ ....wwww.... ..wwwwwwww.. .wwwwwwwwww. ............',
+  charge:'.......ss... ......sss... .....sss.... ....sss..... ...ssss..... ..sssssssss. ....sssssss. ......sss... .....sss.... ....sss..... ....ss...... ....s.......',
   halt:'............ ............ ..rrrrrrrr.. ..rwwwwwwr.. ..rwwwwwwr.. ..rwwwwwwr.. ..rwwwwwwr.. ..rwwwwwwr.. ..rwwwwwwr.. ..rrrrrrrr.. ............ ............',
   better:'............ .....ss..... ....ssss.... ...ssssss... ..ssssssss.. ....ssss.... ....ssss.... ............ ..ssssssss.. ..ssssssss.. ............ ............'});
 let sureOf=null,sureTill=0;
@@ -11844,6 +12027,8 @@ const SPOKES={
   halt:{on:'rig',name:'Stop here',art:'halt',has:q=>q.going,price:()=>'To fire',no:()=>'',now:q=>{parkRig(q);wheelKey='';showReach();showGame(true)}},
   party:{on:'city',name:'Settlers',art:'explorer',price:()=>'Your card',has:()=>match.foe.hand.includes('explorer'),no:()=>CARD_NO.explorer(match)},
   raise:{on:'city',name:'Upgrade',art:'better',has:c=>!!baseOf(c)&&upgradePrice(baseOf(c))>0,price:c=>String(upgradePrice(c.base)),no:c=>upgradeNo(baseOf(c)),now:c=>{const q=baseOf(c);if(q&&upgradeSilo(match,q)){say((q.home?'Home Base':'Outpost')+' upgraded. '+siloFacts(q)+'. Reach '+Math.round(siloRange(q))+' tiles',5000);showReach();showGame(true)}}},
+  hero:{on:'city tree',name:'Send hero',art:'hero',has:q=>heroUp(mySide())&&heroPlace(mySide(),siteOf_(q))&&heroOf(mySide()).at!==siteOf_(q),price:q=>heroOf(mySide()).to===siteOf_(q)?'On its way':'Free',no:q=>heroOf(mySide()).to===siteOf_(q)?'It is on its way':heroNo(mySide(),siteOf_(q)),now:q=>{const h=heroOf(mySide()),was=h.at;if(sendHero(mySide(),siteOf_(q))){say(HERO_NAME[mySide()]+' on the way'+(was&&was.boost?'. The place it left loses its extra reach step by step':''),6000);wheelKey='';showReach();showGame(true)}}},
+  charge:{on:'city tree',name:'Supercharge',art:'charge',has:q=>heroUp(mySide())&&heroOf(mySide()).at===siteOf_(q),price:q=>{const o=siteOf_(q);return o.ready_?'In '+Math.max(1,Math.ceil(o.ready_-clock))+' s':(o.boost||0)>=HERO.most?'Full':String(heroPrice(mySide()))},no:()=>investNo(mySide()),now:q=>{const o=siteOf_(q);if(invest(mySide())){const n=(o.boost||0)+1;say('In '+HERO.secs+' seconds it reaches '+HERO.more+' tiles further'+(n===HERO.crack?' and breaks shields':n<HERO.crack?'. From step '+HERO.crack+' it breaks shields':''),7000);wheelKey='';showReach();showGame(true)}}},
   bomb:{on:'tree',name:'Seed bomb',art:'ripe',price:()=>match.gift?'Free':String(bombPrice()),no:()=>bomb?'A seed is already falling':match.points<bombPrice()?'A seed bomb costs '+bombPrice()+' points. You have '+Math.floor(match.points):''},
   vine:{on:'tree',name:'Tendril',art:'surge',price:()=>'By length',no:()=>bomb?'A seed is falling':match.points<GAME.least?'A tendril costs at least '+GAME.least+' points':''},
   trees:{on:'tree',name:'Tree brush',art:'seeds',paint:true,price:()=>match.free>=1?Math.floor(match.free)+' free':'By area',no:()=>bomb?'A seed is falling':''},
@@ -11946,9 +12131,9 @@ function showWheel(){
   if(w.hidden===on)w.hidden=!on;if(!on){wheelKey='';return}w.classList.toggle('out',out);w.classList.toggle('town',isPad(q)||isTown(q)||!!q.rig);if(out)return;
   const list=spokes_(q),n=list.length;
   // It stays with its tree, and keeps all of itself on the screen.
-  const full=n>4,off=full?Math.min(H-60,...['reach','offer'].filter(id=>!el(id).hidden).map(id=>el(id).getBoundingClientRect().top)):H,wide=WHEEL.out+(n>6?22:n>3?12:0),A=n>6?[-141,-90,-39,13,64,116,167]:n>5?[-150,-90,-30,30,90,150]:full?[-162,-90,-18,54,126]:n>3?[-180,-119,-61,0]:n>2?[-156,-90,-24]:[-135,-45],x=Math.max(wide+46,Math.min(W-wide-46,X)),y=Math.max(wide+(full?140:110),Math.min(full?off-74-wide:H-120,Y));w.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+  const full=n>4,off=full?Math.min(H-60,...['reach','offer'].filter(id=>!el(id).hidden).map(id=>el(id).getBoundingClientRect().top)):H,wide=WHEEL.out+(n>7?34:n>6?22:n>3?12:0),A=n>7?[-157.5,-112.5,-67.5,-22.5,22.5,67.5,112.5,157.5]:n>6?[-141,-90,-39,13,64,116,167]:n>5?[-150,-90,-30,30,90,150]:full?[-162,-90,-18,54,126]:n>3?[-180,-119,-61,0]:n>2?[-156,-90,-24]:[-135,-45],x=Math.max(wide+46,Math.min(W-wide-46,X)),y=Math.max(wide+(full?140:110),Math.min(full?off-74-wide:H-120,Y));w.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
   const kin=list===sizesOf?brushOf():'',key=kin+brushSize+q.x+list.map(k=>k+SPOKES[k].price(q)+!SPOKES[k].no(q)).join();if(key===wheelKey)return;const fresh=!wheelKey;wheelKey=key;
-  for(const b of w.children){const k=b.dataset.kind,m=list.indexOf(k);b.hidden=m<0;if(m<0)continue;const a=A[m]/57.29578;b.style.left=Math.round(Math.cos(a)*wide)+'px';b.style.top=Math.round(Math.sin(a)*wide)+'px';b.lastChild.textContent=SPOKES[k].price(q);if(kin){if(b.dataset.art!==kin){b.dataset.art=kin;b.firstChild.replaceChildren(artOf(SPOKES[kin].art))}b.classList.toggle('last',SPOKES[k].size===brushSize)}b.classList.toggle('dim',!!SPOKES[k].no(q));if(fresh){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
+  for(const b of w.children){const k=b.dataset.kind,m=list.indexOf(k);b.hidden=m<0;if(m<0)continue;const a=A[m]/57.29578;b.style.left=Math.round(Math.cos(a)*wide)+'px';b.style.top=Math.round(Math.sin(a)*wide)+'px';b.lastChild.textContent=SPOKES[k].price(q);if(k==='hero')heroFace(b);if(kin){if(b.dataset.art!==kin){b.dataset.art=kin;b.firstChild.replaceChildren(artOf(SPOKES[kin].art))}b.classList.toggle('last',SPOKES[k].size===brushSize)}b.classList.toggle('dim',!!SPOKES[k].no(q));if(fresh){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
 }
 // While a choice is held: what letting go will do, over the sights.
 function showTag(now,nix){
@@ -11957,7 +12142,7 @@ function showTag(now,nix){
   if(r&&r.job&&r.x!==null){at_=[r.x,r.y];bad=!!r.no||r.price>funds();const w=JOBS[r.job].says?JOBS[r.job].says():'';t=bad?(r.no||'You need '+r.price+' points').replace('. ','\n'):r.job==='road'?'Let go to '+(preyTree(r.x,r.y)?'attack the tree':route&&route.link?'mend the highway':'build')+' for '+r.price:r.job==='upgrade'?'Let go to upgrade for '+r.price+'\n'+w.split(', ').join('\n'):(CARD_GO[r.job]||'Let go to fire for '+r.price)+(!w||PLAIN.includes(w)?'':'\n'+w)}
   else if(r&&r.x!==null){at_=[r.x,r.y];const wall=r.victim?wardedThing(r.victim):warded(r.x,r.y);bad=wall||r.price>m.points;t=wall?wardNo('city').replace('. ','\n'):bad?'You need '+r.price+' points':r.victim?'Let go to attack the '+nameOf(r.victim)+' for '+r.price:'Let go to grow for '+r.price}
   else if(aim&&aim.x!==null){at_=[aim.x,aim.y];const w=aim.wood;const wall=w?warded(aim.x,aim.y):wardedSeed(aim.x,aim.y);const foul_=!w&&poisonAt(aim.x,aim.y);bad=!inRange(aim.x,aim.y)||wall||foul_||!w&&gap(m.mother,aim.x,aim.y)<GAME.keep;
-    if(now-tagAt<120&&!o.hidden)t=null;else{tagAt=now;t=bad?inRange(aim.x,aim.y)?wall?wardNo('city').replace('. ','\n'):foul_?TAINT_NO:'Too close to your mother tree':'Too far':(w?'Let go to send':'Let go to drop'+(m.gift?', free':' for '+bombPrice()))+(w?'':guarded(aim.x,aim.y)?'\nA silo can shoot this down':watery(aim.x,aim.y)?nourished(aim.x,aim.y)?'\nIn water: earns double':'\nThis water is polluted':firedOn(aim.x,aim.y)?'\nIn reach of missiles':'')}}
+    if(now-tagAt<120&&!o.hidden)t=null;else{tagAt=now;t=bad?inRange(aim.x,aim.y)?wall?wardNo('city').replace('. ','\n'):foul_?TAINT_NO:'Too close to your mother tree':'Too far':(w?'Let go to send':'Let go to drop'+(m.gift?', free':' for '+bombPrice()))+(w?'':underWard(aim.x,aim.y)?'\nBreaks one shield':guarded(aim.x,aim.y)?'\nA silo can shoot this down':watery(aim.x,aim.y)?nourished(aim.x,aim.y)?'\nIn water: earns double':'\nThis water is polluted':firedOn(aim.x,aim.y)?'\nIn reach of missiles':'')}}
   else if(brush&&brush.on){at_=[mod(brush.x),brush.y];const no=brush.fire?noFire(brush.x,brush.y):barred(brush.x,brush.y);bad=true;t=brush.fire?no:no==='far'?'Too far from your trees':no==='ward'?wardNo('city'):no==='foul'?TAINT_NO:no?'Too deep in the city':''}
   if(!at_||t===''){o.hidden=true;return}
   o.hidden=false;if(t!==null){if(o.textContent!==t)o.textContent=t;o.classList.toggle('bad',bad)}

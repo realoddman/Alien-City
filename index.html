@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
-<meta name="build" content="2026-12-30T01:35:01Z">
+<meta name="build" content="2026-12-30T02:19:29Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -16,7 +16,7 @@
 The body is made as tall as the whole screen, and its transform makes every fixed thing in it measure from the body instead. -->
 <style>@media (display-mode:standalone){html:root{min-height:100lvh}html:root body{position:absolute;top:0;left:0;width:100%;height:100lvh;transform:translate(0)}}
 #title #build{margin:14px 0 0;font-size:11px;line-height:1.4;opacity:.6}</style>
-<meta name="claude:search" content="Alien City as a strategy game for a phone. Play as the planet or as the city. Each game opens on the planet seen from space and follows a rocket down. It lands and a pixel-art city spreads from it, while a mother tree grows on the opposite side of the world. As the city, send out roads and settlers, mark land to build on, clear forest and paint fire across tendrils while nature plays against you. As the planet, spend points to push tendrils, paint and thicken forest, drop seed bombs and play cards, as the city steers its growth, sends settlers and burns your forest back. An eclipse icon shows the time of day. The rocket turns into the city's Home Base, and settlers found outposts, each with a missile silo built in. If the Home Base falls, the nearest outpost takes over. Round tree and Home Base icons mark both sides and point to them from the screen edge, and a small icon marks every seed bomb tree. A bar over each missile silo fills while its next missile loads, and a health bar under each tree, mine, outpost and Home Base shows what it has left. Seams of iron, coal, copper and gold turn into mines that earn the city points when its streets reach them. Tap any outpost or seed bomb tree to see how far it reaches, and your own to open a ring of choices: hold one and slide to aim. Nature wins by destroying every city, and the city by destroying the mother tree. Free play, a city-growth sandbox, is there too. Seed bomb trees earn points in a slow drip, more if they grow in water, and the city can poison land or water with a pollution bomb. People run and cars turn back when an attack comes close. Horses, bears, deer and moose live in the forest and charge alongside the tendrils.">
+<meta name="claude:search" content="Alien City as a strategy game for a phone. Play as the planet or as the city. Each game opens on the planet seen from space and follows a rocket down. It lands and a pixel-art city spreads from it, while a mother tree grows on the opposite side of the world. As the city, send out roads and settlers, mark land to build on, clear forest and paint fire across tendrils while nature plays against you. As the planet, spend points to push tendrils, paint and thicken forest, drop seed bombs and play cards, as the city steers its growth, sends settlers and burns your forest back. An eclipse icon shows the time of day. The rocket turns into the city's Home Base, and settlers found outposts, each with a missile silo built in. If the Home Base falls, the nearest outpost takes over. Round tree and Home Base icons mark both sides and point to them from the screen edge, and a small icon marks every seed bomb tree. When the enemy attacks or comes onto your land, a red or amber alert at the screen edge points there, and a tap takes you to it. A bar over each missile silo fills while its next missile loads, and a health bar under each tree, mine, outpost and Home Base shows what it has left. Seams of iron, coal, copper and gold turn into mines that earn the city points when its streets reach them. Tap any outpost or seed bomb tree to see how far it reaches, and your own to open a ring of choices: hold one and slide to aim. Nature wins by destroying every city, and the city by destroying the mother tree. Free play, a city-growth sandbox, is there too. Seed bomb trees earn points in a slow drip, more if they grow in water, and the city can poison land or water with a pollution bomb. People run and cars turn back when an attack comes close. Horses, bears, deer and moose live in the forest and charge alongside the tendrils.">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#dfe6df;--fg:#17241e;--land:#b5d68c;--line:#a6bb9e;--road:#2f3b45;--water:#4a90d9;--bridge:#8a5a2b;--city:#99877b;--wild:#23751f;--pick:#ffbf1f;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#132019;--fg:#e4eee7;--land:#4a6b32;--line:#335040;--road:#c5d0d6;--water:#2f6fb5;--bridge:#e0a45c;--city:#8a7058;--wild:#0f6b22;color-scheme:dark}}
@@ -26,6 +26,7 @@ body{background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;overflo
 #c,#road_,#burst{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #road_,#burst{pointer-events:none}#burst{image-rendering:pixelated}#burst[hidden]{display:none}
 .sign{position:fixed;left:0;top:0;width:72px;height:72px;image-rendering:pixelated;pointer-events:none}.sign[hidden]{display:none}
+.alert_{position:fixed;z-index:1;left:0;top:0;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:50%;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.alert_[hidden]{display:none}.alert_ canvas{position:absolute;left:-12px;top:-12px;width:72px;height:72px;image-rendering:pixelated;pointer-events:none;animation:alert_in .3s ease-out}.alert_.red canvas{animation:alert_in .3s ease-out,alert_on 1s steps(2,jump-none) .3s infinite}.alert_:focus-visible{outline:3px solid #fff}@keyframes alert_in{from{transform:scale(1.9);opacity:0}}@keyframes alert_on{50%{filter:brightness(1.5)}}
 button{font:inherit;color:inherit;background:transparent;border:2px solid var(--fg);border-radius:6px;padding:8px 10px;min-height:44px}
 /* Controls float over the map on see-through dark glass. No blur behind them: it is slow on phones. */
 .glass{background:rgba(10,17,26,.62);color:#fff;border-radius:12px;transition:opacity .2s;-webkit-user-select:none;user-select:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
@@ -97,7 +98,7 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 .sited #aimer,.sited #pusher:not(.wide),.sited #grow,.sited #calloff,.sited #where{display:none}
 @media(prefers-reduced-motion:no-preference){.spoke.pop{animation:pop .22s ease-out both}}@keyframes pop{from{transform:scale(.4);opacity:0}}
 #title{max-width:350px}.pick_{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:10px 12px;text-align:left;font-size:14px;line-height:1.35;touch-action:manipulation}.pick_ canvas{width:42px;height:42px;flex:none;image-rendering:pixelated}.pick_ b{display:block;font-size:17px;margin-bottom:2px}.pick_ b.goal{font-size:14px;margin:3px 0 0}#playcity{background:#a83a32;color:#fff;border-color:#a83a32}#title h1,#end h1{margin:0 0 10px;font-size:24px;line-height:1.1}#title p{margin:0 0 10px;font-size:15px;line-height:1.4}#title div{margin-top:16px}#play,#again{background:#2f7a28;color:#fff;border-color:#2f7a28}#again{font-weight:700}
-@media(prefers-reduced-motion:reduce){.alarm{animation:none}.alarm{background:#d8463c!important}}
+@media(prefers-reduced-motion:reduce){.alert_ canvas,.alert_.red canvas{animation:none}.alarm{animation:none}.alarm{background:#d8463c!important}}
 dialog{max-width:300px;padding:18px;background:var(--bg);color:var(--fg);border:2px solid var(--fg);border-radius:10px}
 dialog::backdrop{background:rgba(7,11,22,.55)}dialog p{margin:0 0 16px}dialog div{display:flex;flex-wrap:wrap;gap:8px}
 /* Before a game: the planet from space, with the choice of side along the bottom. */
@@ -119,8 +120,8 @@ dialog::backdrop{background:rgba(7,11,22,.55)}dialog p{margin:0 0 16px}dialog di
 <canvas id="road_" aria-hidden="true"></canvas>
 <canvas id="burst" aria-hidden="true" hidden></canvas>
 <canvas id="space" aria-hidden="true" hidden></canvas><canvas id="craft" aria-hidden="true" hidden></canvas>
-<canvas id="to_hq" class="sign" aria-hidden="true" hidden></canvas><canvas id="to_tree" class="sign" aria-hidden="true" hidden></canvas>
-<dialog id="title" aria-labelledby="t1" tabindex="-1"><h1 id="t1">Nature versus city</h1><p id="rules" hidden>A rocket is about to land, and a city will spread from it. On the far side of the world a mother tree wakes. The city starts with a Home Base, and its settlers found outposts, each with a missile silo of its own. If the Home Base falls, the nearest outpost takes over, so nature has to destroy them all. The city has to destroy one mother tree. Up to three shields protect the Home Base and the mother tree: one for every outpost or tree linked to them. Which side are you on?</p><div class="sides"><button id="play" class="pick_"><canvas width="14" height="14"></canvas><span><b>Play as nature</b>Push tendrils, thicken forests and drop seed bombs. <b class="goal">Destroy every city to win.</b></span></button><button id="playcity" class="pick_"><canvas width="14" height="14"></canvas><span><b>Play as the city</b>Send out roads and settlers, clear the forest and fire missiles. <b class="goal">Destroy the mother tree to win.</b></span></button></div><div class="less"><button id="free">Free play</button><button id="how" aria-expanded="false" aria-controls="rules">How to play</button></div></dialog>
+<div id="alerts"></div><canvas id="to_hq" class="sign" aria-hidden="true" hidden></canvas><canvas id="to_tree" class="sign" aria-hidden="true" hidden></canvas>
+<dialog id="title" aria-labelledby="t1" tabindex="-1"><h1 id="t1">Nature versus city</h1><p id="rules" hidden>A rocket is about to land, and a city will spread from it. On the far side of the world a mother tree wakes. The city starts with a Home Base, and its settlers found outposts, each with a missile silo of its own. If the Home Base falls, the nearest outpost takes over, so nature has to destroy them all. The city has to destroy one mother tree. Up to three shields protect the Home Base and the mother tree: one for every outpost or tree linked to them. When you are attacked, a round icon at the edge of the screen points to the place. Tap it to go there. Which side are you on?</p><div class="sides"><button id="play" class="pick_"><canvas width="14" height="14"></canvas><span><b>Play as nature</b>Push tendrils, thicken forests and drop seed bombs. <b class="goal">Destroy every city to win.</b></span></button><button id="playcity" class="pick_"><canvas width="14" height="14"></canvas><span><b>Play as the city</b>Send out roads and settlers, clear the forest and fire missiles. <b class="goal">Destroy the mother tree to win.</b></span></button></div><div class="less"><button id="free">Free play</button><button id="how" aria-expanded="false" aria-controls="rules">How to play</button></div></dialog>
 <dialog id="end" aria-labelledby="t2"><h1 id="t2">The city has won</h1><p id="fate"></p><div><button id="again">Play again</button><button id="watch">Keep watching</button></div></dialog>
 <dialog id="ask"><p><b>Start a new map?</b><br>The world you have now will be lost.</p><div><button id="keep">Keep this world</button><button id="wipe">New map</button></div></dialog>
 <script>
@@ -4709,7 +4710,7 @@ function loop(now){
   if(!paused&&!space.falling)for(let left=dt*speed_;left>0&&performance.now()-t0<24;left-=.1)tick(Math.min(.1,left));
   hours+=match?0:(clock-was)*hurry(speed_);airTime+=(clock-was)*calm(speed_);windTime+=(clock-was)*(1+hurry(speed_));moveTrains((clock-was)*calm(speed_));if(clock>was&&crews.length)for(let n=0,t=dt*hasten(speed_),m=Math.ceil(t/.12);n<m;n++)moveCrews(t/m);
   traffic(dt*hasten(speed_),dt*amble(speed_));
-  story(now);showSigns();wheelStep(now);handStep(now);brushing(now);burst(now);showPeople(now);if(bomb&&bomb.hit>1||pods.length&&clock-pods[pods.length-1].at<12||now-struckAt<2500)uncover();
+  story(now);showSigns();showAlerts(now);wheelStep(now);handStep(now);brushing(now);burst(now);showPeople(now);if(bomb&&bomb.hit>1||pods.length&&clock-pods[pods.length-1].at<12||now-struckAt<2500)uncover();
   meter(now);relight(now);cloudWork(now,dt);
   if(!paused)upgrade();
   ahead(now);
@@ -7917,7 +7918,7 @@ function foeTurn(m){
 }
 function lightning(m){
   const c=nearestCity(m);if(!c)return false;let n=0;
-  for(let t=0;t<900&&n<3;t++){const id=1+Math.random()*(blds.length-1)|0;if(!isHome(id))continue;const p=blds[id].info;if(gap(c,mod(p[0]),p[1])>c.r*1.3+20)continue;if(light(homeKey(id),null,1.15))n++}
+  for(let t=0;t<900&&n<3;t++){const id=1+Math.random()*(blds.length-1)|0;if(!isHome(id))continue;const p=blds[id].info;if(gap(c,mod(p[0]),p[1])>c.r*1.3+20)continue;const f=light(homeKey(id),null,1.15);if(f){f.out.enemy=true;n++}}
   return n>0;
 }
 
@@ -8425,6 +8426,147 @@ function tapSign(p){
   if(busy||aim||brush||reachOut||placing)return false;const q=signs.find(q=>q.on&&Math.hypot(q.x-p[0],q.y-p[1])<26);
   if(!q){const o=markAt(p);if(!o)return false;fly(o.q.x,o.q.y-12,Math.max(fitScale(),2.6));return true}
   fly(q.go.x,q.go.y-(q.kind==='tree'?12:4),Math.max(fitScale(),2.6));return true;
+}
+
+// ---- Alerts: where the player's side is under attack ----
+// Twice a second everything the enemy is doing to the player is listed (dangers), and what is close together becomes one alert. An alert that is off the screen
+// waits at the edge as a round icon and points the short way there. Far out, with the place in view, it stands over it. A tap goes straight there.
+// Red: something is being damaged, or is about to be hit. Amber: the enemy is on the player's land. Once the player has had a close look at an alert it
+// stays quiet for a while, unless amber turns into red.
+// To add an alert: one line in dangers() with add(kind, x, y, red), and for a new kind its picture and its words in ALERT_ART.
+// THE NUMBERS TO TUNE. Distances are in tiles, hold and quiet in real milliseconds.
+const ALERT={
+  every:500,most:4, // How often it looks, and how many icons there can be at once.
+  join:55,same:80, // What is closer together than this is one alert, and how far one can move and still be the same.
+  hold:6000,quiet:[60000,20000], // How long an alert stays after the last sign of it, and how long an amber and a red one keep quiet after a look.
+  close:1.6,zoom:[3.2,8], // From this zoom on a place in view counts as seen. How near a tap goes: no further out than the first, no closer than the second.
+  tip:70,wild:20,crew:60,road:18,settler:110, // How close to the player's land counts: attacking tendrils, wild ones inside a city, burners, roads past a crater's edge, and settlers.
+  news:30, // For how many seconds of the game a lit fire is news.
+  apart:50}; // How far apart icons keep, in screen pixels.
+const ALERT_ART={
+  missile:['A missile strike','......ww...... .....wwww..... .....wrrw..... .....wrrw..... .....wwnn..... .....wwnn..... .....wwnn..... .....wwnn..... ....rwwnne.... ...rrwwnnee... ...rr.aa.ee... ......ss...... .....assa..... ......aa......'],
+  fire:['Fire','......r....... ......rr...... .....rrr...... ....rrar..r... ...rraar.rr... ...raaarrrr... ..rraaaarar... ..raaasaaarr.. ..raassaaaar.. ..rasswssaar.. ..rasswwsaar.. ...rasswsar... ....rrasar.... ..............'],
+  axe:['The city at your trees','.............. ....nnn....... ...nwwnbb..... ..nwwwnbbk.... ..nwwnnbbk.... ..nwn.bbk..... ..nn.bbk...... ....bbk....... ...bbk........ ..bbk......... .bbk.......... .bk........... .............. ..............'],
+  vine:['A tendril','......ll...... ....lmmmm..... ...lmm..mm.... ...lm....mg... ...mm....mg... ....m...lmg... .......lmg.... ..w..lmmg..... ...lmmg....... ..lmg...w..... ..lmg..m...... ..lmmgmmg..... ...gmmmgg..... ....ggg.......'],
+  seed:['A seed bomb','.......cc..... ......cwc..... .....c.c...... ....cc........ ...cccccc..... ..ccwcccvv.... .ccwcccccvv... .cwccccccvv... .cccccccvvv... .ccccccvvvv... ..cccvvvvv.... ...vvvvvv..... ....vvvv...... ..............'],
+  tree:['Forest over your streets','.....mmmm..... ...mmllllmm... ..mlllllmmmg.. .mlllmmmlmmgg. .mllmmmmmmmgg. mlmmmmlmmgmggd mmmgmmmmgggmgd gmggmmgmmggggd .gggbggggbgdd. ..dd.bbgbk.d.. .....bbbk..... ......bbk..... .....bbbk..... ....bbbbkk....'],
+  poison:['Pollution','.....lll...... ....lllll..... ....lwlwl..... ....lllll..... .....lll...... ..l.......l... ...ll...ll.... .....lll...... ...ll...ll.... ..l.......l... .............. ..mmmmmmmmm... .mmllmmmllmm.. ..mmmmmmmmm...'],
+  crew:['City crews on your land','.............. .............. ..nnnnnn...... ..wwwwwwaaa... ..wwwwwwaccs.. ..wwwwwwaccss. ..wwwwwwaaaaa. ..nnnnnnaaaaa. ..rrrrrrrrrrr. ...oo.....oo.. ..owno...owno. ...oo.....oo.. .............. ..............'],
+  hurt:['Under attack','.....wwww..... .....wwww..... .....wwww..... .....wwww..... .....wwww..... .....wwnn..... ......wn...... ......wn...... ......wn...... .............. .....wwww..... .....wwnn..... .....wwnn..... ..............'],
+};
+for(const k in ALERT_ART){SIGN_ART['!'+k]=['#ffe1da','#c4201c',ALERT_ART[k][1]];SIGN_ART['?'+k]=['#fff1c4','#8f5200',ALERT_ART[k][1]]}
+SIGN_INK.v='#3f86d6';
+const alertSpots=Array.from({length:ALERT.most},()=>{
+  const b=document.createElement('button'),k=picture(SIGN.size,SIGN.size).k,q={b,k,a:null,drawn:'',x:0,y:0,on:false,moved:'',slid:0};
+  b.className='alert_';b.hidden=true;b.append(k);el('alerts').append(b);b.onclick=()=>goAlert(q.a);return q;
+});
+let alerts=[],alertsFor=null,alertAt=0,alertRects=[],alertRectAt=0,lifeOf=new WeakMap();
+// Has this lost health since the last look? Small losses are saved up until they count.
+function losing(q,life){const was=lifeOf.get(q);if(was===undefined||life>=was){lifeOf.set(q,life);return false}if(was-life<.012)return false;lifeOf.set(q,life);return true}
+// Is there still something of nature's to lose on burning square k? Fire on ground that is already bare is no attack.
+const alight=k=>fed[k]>0||planted[k]>40||lush[k]>90;
+// Everything the enemy is doing to the player's side just now, as [kind, x, y, red].
+function dangers(m){
+  const out=[],add=(kind,x,y,red)=>out.push([kind,mod(x),y,red]),town=big_(),own=pods.filter(q=>!q.dead&&!q.fell),edge=(x,y)=>Math.min(1e9,...town.map(c=>gap(c,mod(x),y)-c.r)),wood=(x,y)=>Math.min(1e9,...own.map(q=>gap(q,mod(x),y)-q.R));
+  if(asCity()){
+    if(bomb&&bomb.theirs&&!bomb.hit)add('seed',bomb.x,bomb.y,true);
+    if(volley){const p=volley.list[volley.list.length>>1];if(p)add('seed',p.x,p.y,true)}
+    for(const q of saplings)if(q.strike&&!q.fell&&!q.dry)add('tree',q.x,q.y,true);
+    for(const v of creepers){
+      const n=v.X.length-1;if(v.pod.dead||n<1||v.line)continue;const x=v.X[n],y=v.Y[n];
+      if(v.grip)add('vine',v.grip.x,v.grip.y,true);
+      else if(clock-(v.gnawAt===undefined?-99:v.gnawAt)<3)add('vine',x,y,true);
+      else if(v.goal){if(v.victim||edge(x,y)<ALERT.tip)add('vine',x,y,false)}
+      else if(v.X.length<v.len&&clock>=v.rest&&edge(x,y)<-ALERT.wild)add('vine',x,y,false);
+    }
+    const f=m.sap.stroke;if(f)add('tree',f.x,f.y,true);
+    for(const o of outbreaks)if(o.enemy&&clock-o.at<ALERT.news)for(const f of o.list){add('fire',f.x,f.y,true);break}
+    for(const q of sites)if(q&&!q.left){
+      if(losing(q,clamp(1-(q.hurt||0))))add('hurt',q.x,q.y,true);
+      else if(q.kind===PAD&&q.city){const c=q.city;if(c.life!==undefined&&losing(c,c.life)&&circle5(c.x,c.y,heartOf(c)).some(k=>forced(k)>0))add('hurt',c.x,c.y,true)}
+    }
+  }else{
+    for(const p of flights)if(!p.hit)add('missile',p.x,p.y,true);
+    if(m.blaze)for(const f of m.blaze.values())if(!f.town&&clock<f.till&&alight(f.k))add('fire',f.x,f.y,true);
+    for(const o of outbreaks)if(o.planned&&clock-o.at<ALERT.news)for(const f of o.list){add('fire',f.x,f.y,true);break}
+    for(const p of m.spills)if(!p.cells||p.n<p.cells.length)add('poison',p.x,p.y,true);
+    for(const e of m.burners)if(!e.back&&!e.done&&gap({x:e.X,y:e.Y},mod(e.x),e.y)<ALERT.crew)add('crew',e.x,e.y,false);
+    for(const e of m.explorers)if(wood(e.x,e.y)<ALERT.settler)add('crew',e.x,e.y,false);
+    for(const q of own){
+      if(losing(q,treeLife(q)))add(q.sick?'poison':q.mother&&q.chop?'axe':'hurt',q.x,q.y,true);
+      else if(q.mother||q.siege>clock){const r=streetNear(q.x,q.y,q.mother?82:q.R+ALERT.road);if(r)add('axe',q.mother?r[0]:q.x,q.mother?r[1]:q.y,false)}
+    }
+    for(const w of m.foe.gangs){const p=w.pts[w.n-1];if(wood(p[0],p[1])<ALERT.road)add('axe',p[0],p[1],false)}
+  }
+  return out;
+}
+// Joins the dangers into alerts, and carries on those that were there before.
+function tendAlerts(m,now){
+  alertAt=now;const fresh=[];
+  for(const[kind,x,y,red]of dangers(m).sort((a,b)=>b[3]-a[3])){
+    // What spreads, like a fire, is one alert however far it reaches: all: the places in it, a few tiles apart.
+    const o=fresh.find(o=>o.all.some(p=>gap(p,x,y)<ALERT.join));if(!o)fresh.push({kind,red,all:[{x,y}]});else if(!o.all.some(p=>gap(p,x,y)<12))o.all.push({x,y});
+  }
+  for(const o of fresh){
+    let a=null,at=o.all[0],least=ALERT.same;for(const q of alerts)if(q.met!==now)for(const p of o.all){const d=gap(q,p.x,p.y);if(d<least){least=d;a=q;at=p}}
+    if(!a)alerts.push(a={born:now,quiet:0,red:false,redAt:-1e9});
+    if(o.red&&!a.red)a.quiet=0;
+    // A red one stays red, with its picture, for as long as it would stay on the screen.
+    if(o.red||now-a.redAt>ALERT.hold){a.kind=o.kind;a.red=o.red}if(o.red)a.redAt=now;a.x=at.x;a.y=at.y;a.last=a.met=now;
+  }
+  alerts=alerts.filter(a=>now-a.last<ALERT.hold||now<a.quiet);
+}
+function goAlert(a){
+  if(!a||busy||!match)return;if(!opening())cam=null;unpick();fly(a.x,a.y-3,Math.max(fitScale(),Math.min(ALERT.zoom[1],Math.max(ALERT.zoom[0],s))));
+}
+// What the icons keep clear of: the other round icons, and the notes and buttons on the screen.
+function alertWalls(now){
+  if(now-alertRectAt>250){alertRectAt=now;alertRects=['news','deal','foe','sun','folk','dock','offer','painter','pusher','aimer','reach','sure'].map(id=>el(id)).filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height)}
+  return alertRects;
+}
+function showAlerts(now){
+  const m=match,live=!!m&&!busy&&!!W&&m.phase==='play'&&!m.over&&!space.on;
+  if(m!==alertsFor){alertsFor=m;alerts=[];lifeOf=new WeakMap()}
+  if(live&&!paused&&now-alertAt>ALERT.every)tendAlerts(m,now);
+  const list=[];
+  if(live){
+    const box=roomForSigns(),mid=(W/2-ox)/s;
+    for(const a of alerts){
+      const v=oy+a.y*s,u=W/2+(nearest(a.x,mid)-mid)*s;a.u=u;a.v=v;a.seen=u>box.l-20&&u<box.r+20&&v>box.t-20&&v<box.b+20;
+      if(a.seen&&s>=ALERT.close){if(!cam)a.quiet=now+ALERT.quiet[a.red?1:0];continue}
+      if(now<a.quiet||now-a.last>ALERT.hold)continue;list.push(a);
+    }
+    list.sort((a,b)=>b.red-a.red||a.born-b.born);
+  }
+  list.length=Math.min(list.length,ALERT.most);
+  // Each alert keeps its own button, so that a tap never lands on another one that has just taken its place.
+  for(const q of alertSpots)if(q.a&&!list.includes(q.a))q.a=null;
+  for(const a of list)if(!alertSpots.some(q=>q.a===a)){const q=alertSpots.find(q=>!q.a);q.a=a;q.slid=0;q.b.style.animation='none';q.b.offsetWidth;q.b.style.animation=''}
+  const done=[];if(list.length)alertWalls(now);
+  for(const a of list){
+    const q=alertSpots.find(q=>q.a===a);placeAlert(q,a,done);done.push(q);
+  }
+  for(const q of alertSpots){const on=!!q.a;if(on!==q.on){q.on=on;q.b.hidden=!on}}
+}
+function placeAlert(q,a,done){
+  const box=roomForSigns(),hand=document.body.classList.contains('handed')?topOf()-SIGN.inset+6:1e9,l=box.l,r=box.r,t=box.t,b=Math.min(box.b,hand),w=r-l,h=b-t,cx=(l+r)/2,cy=(t+b)/2;
+  const free=(x,y)=>!signs.some(o=>o.on&&Math.hypot(o.x-x,o.y-y)<ALERT.apart)&&!done.some(o=>Math.hypot(o.x-x,o.y-y)<ALERT.apart)&&!alertRects.some(o=>x>o.left-24&&x<o.right+24&&y>o.top-24&&y<o.bottom+24);
+  let x,y;
+  if(a.seen){ // Over the place itself, or beside it where something is in the way.
+    const at=n=>{const k=n?Math.ceil(n/2)*(n&1?1:-1)*.5:0;return[Math.max(l,Math.min(r,a.u+Math.sin(k)*SIGN.over*(1+Math.abs(k)*.35))),Math.max(t,Math.min(b,a.v-Math.cos(k)*SIGN.over*(1+Math.abs(k)*.35)))]};
+    let n=q.slid<20&&free(...at(q.slid))?q.slid:0;while(n<20&&!free(...at(n)))n++;q.slid=n%20;[x,y]=at(q.slid);
+  }else{ // Along the edge, as near as there is room to where the straight way there crosses it.
+    const dx=a.u-cx,dy=a.v-cy,f=Math.min(w/2/Math.max(1e-6,Math.abs(dx)),h/2/Math.max(1e-6,Math.abs(dy))),X=cx+dx*f,Y=cy+dy*f,round=2*(w+h);
+    const start=Math.abs(Y-t)<.5?X-l:Math.abs(X-r)<.5?w+Y-t:Math.abs(Y-b)<.5?w+h+r-X:2*w+h+b-Y;
+    const at=n=>{let p=mod_(start+n*6,round);if(p<w)return[l+p,t];p-=w;if(p<h)return[r,t+p];p-=h;if(p<w)return[r-p,b];return[l,b-(p-w)]};
+    let n=0;const last=Math.round(q.slid);
+    // It stays on the side it had to move to, so that it doesn't jump to and fro.
+    if(!free(...at(0))){const side=last<0?-1:1;for(n=1;n<70;n++){if(free(...at(n*side))){n*=side;break}if(free(...at(-n*side))&&!free(...at((n+3)*side))){n*=-side;break}}if(n===70)n=0}
+    q.slid=n;[x,y]=at(n);
+  }
+  q.x=x;q.y=y;const kind=(a.red?'!':'?')+a.kind;inkSign(q,kind,mod_(Math.round(Math.atan2(a.v-y,a.u-x)/6.283185*48),48));
+  const go='translate('+Math.round(x-24)+'px,'+Math.round(y-24)+'px)';if(q.moved!==go)q.b.style.transform=q.moved=go;
+  if(q.named!==kind){q.named=kind;q.b.classList.toggle('red',a.red);q.b.setAttribute('aria-label',(a.red?'Under attack: ':'Enemy nearby: ')+ALERT_ART[a.kind][0].toLowerCase()+'. Go there')}
 }
 
 // ---- Icons over things of interest ----
@@ -9778,7 +9920,7 @@ function wardStops(side){const m=match;if(clock<(m.wardSaid||0)&&m.wardSaid<cloc
 // ---- The three lights ----
 // One lit light for each shield. One that is failing or on its way blinks, and the others are dark. From far out they are part of the round sign.
 const wardLight=(side,k)=>{const w=match&&match.ward&&match.ward[side];if(!w)return 0;const lo=Math.min(w.up,w.have),hi=Math.max(w.up,w.have);return k<lo?1:k<hi?performance.now()%900<450?1:0:0};
-const wardKey=kind=>{const side=kind==='tree'?'nature':'city';return kind==='city'||!match||!match.ward?'':[0,1,2].map(k=>wardLight(side,k)).join('')};
+const wardKey=kind=>{const side=kind==='tree'?'nature':'city';return kind!=='tree'&&kind!=='hq'||!match||!match.ward?'':[0,1,2].map(k=>wardLight(side,k)).join('')};
 function inkLights(g_,kind,turn_){
   const N=SIGN.size,side=kind==='tree'?'nature':'city',[ink,hot,dark]=WARD.ink[side];
   for(let k=0;k<3;k++){const h=turn_/48*6.283185+3.14159+(k-1)*.86,x=Math.round(N/2+Math.cos(h)*14.4-2.5),y=Math.round(N/2+Math.sin(h)*14.4-2.5),on=wardLight(side,k);

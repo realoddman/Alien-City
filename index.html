@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
-<meta name="build" content="2026-12-30T02:19:29Z">
+<meta name="build" content="2026-12-30T02:23:24Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -16,7 +16,7 @@
 The body is made as tall as the whole screen, and its transform makes every fixed thing in it measure from the body instead. -->
 <style>@media (display-mode:standalone){html:root{min-height:100lvh}html:root body{position:absolute;top:0;left:0;width:100%;height:100lvh;transform:translate(0)}}
 #title #build{margin:14px 0 0;font-size:11px;line-height:1.4;opacity:.6}</style>
-<meta name="claude:search" content="Alien City as a strategy game for a phone. Play as the planet or as the city. Each game opens on the planet seen from space and follows a rocket down. It lands and a pixel-art city spreads from it, while a mother tree grows on the opposite side of the world. As the city, send out roads and settlers, mark land to build on, clear forest and paint fire across tendrils while nature plays against you. As the planet, spend points to push tendrils, paint and thicken forest, drop seed bombs and play cards, as the city steers its growth, sends settlers and burns your forest back. An eclipse icon shows the time of day. The rocket turns into the city's Home Base, and settlers found outposts, each with a missile silo built in. If the Home Base falls, the nearest outpost takes over. Round tree and Home Base icons mark both sides and point to them from the screen edge, and a small icon marks every seed bomb tree. When the enemy attacks or comes onto your land, a red or amber alert at the screen edge points there, and a tap takes you to it. A bar over each missile silo fills while its next missile loads, and a health bar under each tree, mine, outpost and Home Base shows what it has left. Seams of iron, coal, copper and gold turn into mines that earn the city points when its streets reach them. Tap any outpost or seed bomb tree to see how far it reaches, and your own to open a ring of choices: hold one and slide to aim. Nature wins by destroying every city, and the city by destroying the mother tree. Free play, a city-growth sandbox, is there too. Seed bomb trees earn points in a slow drip, more if they grow in water, and the city can poison land or water with a pollution bomb. People run and cars turn back when an attack comes close. Horses, bears, deer and moose live in the forest and charge alongside the tendrils.">
+<meta name="claude:search" content="Alien City as a strategy game for a phone. Play as the planet or as the city. Each game opens on the planet seen from space and follows a rocket down. It lands and a pixel-art city spreads from it, while a mother tree grows on the opposite side of the world. As the city, send out roads and settlers, mark land to build on, clear forest and paint fire across tendrils while nature plays against you. As the planet, spend points to push tendrils, paint and thicken forest, drop seed bombs and play cards, as the city steers its growth, sends settlers and burns your forest back. An eclipse icon shows the time of day. The rocket turns into the city's Home Base, and settlers found outposts, each with a missile silo built in. If the Home Base falls, the nearest outpost takes over. Round tree and Home Base icons mark both sides and point to them from the screen edge, and a small icon marks every seed bomb tree. When the enemy attacks or comes onto your land, a red or amber alert at the screen edge points there, and a tap takes you to it. A bar over each missile silo fills while its next missile loads, and a health bar under each tree, mine, outpost and Home Base shows what it has left. Seams of iron, coal, copper and gold turn into mines that earn the city points when its streets reach them. Tap any outpost or seed bomb tree to see how far it reaches, and your own to open a ring of choices: hold one and slide to aim. Nature wins by destroying every city, and the city by destroying the mother tree. Free play, a city-growth sandbox, is there too. Seed bomb trees earn points in a slow drip, more if they grow in water, and the city can poison land or water with a pollution bomb. Weather cards bring heavy rain, thick fog or a hard frost to the whole world for a while. People run and cars turn back when an attack comes close. Horses, bears, deer and moose live in the forest and charge alongside the tendrils.">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#dfe6df;--fg:#17241e;--land:#b5d68c;--line:#a6bb9e;--road:#2f3b45;--water:#4a90d9;--bridge:#8a5a2b;--city:#99877b;--wild:#23751f;--pick:#ffbf1f;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#132019;--fg:#e4eee7;--land:#4a6b32;--line:#335040;--road:#c5d0d6;--water:#2f6fb5;--bridge:#e0a45c;--city:#8a7058;--wild:#0f6b22;color-scheme:dark}}
@@ -6126,7 +6126,7 @@ function treeSpot(k){
   const size=rand(a+31,b+17),r=woods(a*5,b*5)||lush[k]>150?2.1+size*.7:1.15+size*size*1.3;return r<.8?null:[x,y,r];
 }
 function light(key,out,might){
-  if(fires.has(key)||fires.size>=FIRE.most||damp.get(key)>clock)return null;
+  if(fires.has(key)||fires.size>=FIRE.most||damp.get(key)>clock||spellOn('pour'))return null;
   const f={key,home:!(key&1),id:key>>1,heat:.05,age:0,harm:0,might,out,next:clock+.5+Math.random()*.5,hoses:0,seed:key*7%977};
   if(f.home){
     if(!isHome(f.id)||marks.has(f.id))return null;
@@ -6152,12 +6152,12 @@ function douse(f){
 }
 function burn(dt){
   if(clock<fireAt)return;dt=clock-(fireAt-.2);fireAt=clock+.2;
-  for(const q of crews)if(q.aim&&q.at_work)q.aim.hoses++;
+  for(const q of crews)if(q.aim&&q.at_work)q.aim.hoses++;const wet_=spellOn('pour');
   for(const f of fires.values()){
     if(f.home?!stands(f.id):!trees[f.id]){fires.delete(f.key);f.out.list.delete(f);continue}
     f.age+=dt;
     if(f.hoses)f.heat-=dt*FIRE.hose*Math.min(3,f.hoses);else if(f.age<f.life)f.heat=Math.min(1,f.heat+dt/FIRE.grow[f.home?'home':'tree']);else f.heat-=dt/(f.home?9:5);
-    f.wet=f.hoses>0;f.hoses=0;f.harm+=Math.max(0,f.heat)*dt;
+    if(wet_)f.heat-=dt*(SPELLS.quench+1/FIRE.grow.tree);f.wet=f.hoses>0||wet_;f.hoses=0;f.harm+=Math.max(0,f.heat)*dt;
     if(f.home){
       const m=marks.get(f.id),l=m?m.level:0;
       if(l<2&&f.harm>FIRE.ruin)mark(f.id,2);else if(!l&&f.harm>FIRE.char)mark(f.id,1);
@@ -6745,7 +6745,7 @@ function startAgain(c){
 // ---- Tendrils ----
 function sproutVine(q,x,y,h,w,len,on,at){if(creepers.length<(match?GAME.vines:150))creepers.push({id:++creeperId,pod:q,X:[x],Y:[y],h,w,len:Math.min(1000,len|0),on,at,turn:0,wait:0,rest:0,stuck:0,deep:on?on.deep+1:0})}
 function creep(v,dt){
-  if(v.pod.dead)return;if(match&&(v.goal||v.grip)&&!v.line)budAlong(v);if(clock<v.rest)return;if(v.grip){squeeze(v);return}if(v.X.length>=v.len){if(v.goal)takeHold(v);return}if(!pods.includes(v.pod))return;
+  if(v.pod.dead)return;if(spellOn('frost')){if(v.grip)v.grip.since+=dt;return}if(match&&(v.goal||v.grip)&&!v.line)budAlong(v);if(clock<v.rest)return;if(v.grip){squeeze(v);return}if(v.X.length>=v.len){if(v.goal)takeHold(v);return}if(!pods.includes(v.pod))return;
   {const n=v.X.length-1,x=v.X[n],y=v.Y[n],q=v.pod,w=tide(q,Math.atan2(y-q.y,nearest(x,q.x)-q.x),Math.hypot(nearest(x,q.x)-q.x,y-q.y));v.wait+=dt*vigour(v)*(v.deep&&!v.goal?.75:1)*(v.goal?tamed(x,y)>GAME.town?GRIP.town:1:w<-.4?.15:1+.7*Math.max(0,w))}
   while(v.wait>=1&&v.X.length<v.len){
     v.wait--;const n=v.X.length,x=v.X[n-1],y=v.Y[n-1],q=v.pod;if(match&&fireAhead(x,y,v.h)){burntBack(v);return}if(match&&v.goal&&!v.line&&bite(v,x,y))return;
@@ -7224,7 +7224,7 @@ function burst(now){
   const more_=moving_();if(!aim&&!bomb&&!more_&&!(brush&&(match||brush.on||brush.puffs.length))){if(!burstSheet.hidden){burstSheet.hidden=true;c.style.transform=roadSheet.style.transform=''}return}
   const D=BURST.dot,w=Math.ceil(W/D),h=Math.ceil(H/D),x=burst_;burstSheet.hidden=busy;
   if(burstSheet.width!==w||burstSheet.height!==h){burstSheet.width=w;burstSheet.height=h}
-  x.clearRect(0,0,w,h);if(more_)drawMoving(x,now);if(brush&&!busy){if(match&&brush.city)drawTownReach(x,now);else if(match){drawFireReach(x,now);drawRange(x,now)}showBrush(x,now)}
+  x.clearRect(0,0,w,h);if(more_)drawMoving(x,now);drawSpell(x,now);if(brush&&!busy){if(match&&brush.city)drawTownReach(x,now);else if(match){drawFireReach(x,now);drawRange(x,now)}showBrush(x,now)}
   if(aim&&!busy){if(aim.x===null&&!aim.tree){aim.x=(W/2-ox)/s;aim.y=(H/2-oy)/s;keepIn()}if(match)drawFireReach(x,now);if(aim.x!==null)target(x,aim,now,1);drawRange(x,now);if(match&&!aim.wood)drawShields(x,now,silosOf().filter(loaded))}
   if(!bomb)return;
   const t=(now-bomb.t0)/1000,mid=(W/2-ox)/s,X=(ox+nearest(bomb.x,mid)*s)/D,Y=(oy+bomb.y*s)/D;
@@ -7465,6 +7465,9 @@ const CARDS={
   surge:{name:'Tendril surge',text:'Your tendrils grow four times as fast until dawn.',play:m=>{m.surge=m.day}},
   seeds:{name:'Free seeds',text:'Your next 30 points of trees are free.',play:m=>{m.free+=30}},
   thicket:{name:'Thicket',text:'Throws a dozen burst trees at a town. They smash the streets and buildings around them, then wither. Reaches as far as a seed bomb.',aimed:true}, // aimed: played by picking a place, and kept if that is called off.
+  // Weather cards: see SPELLS.
+  pour:{name:'Heavy rain',text:'Puts out every fire in the world, and none can start. Tendrils and trees grow twice as fast for half a day.',play:m=>{if(!castSpell(m,'pour'))return spellNo('pour')}},
+  fog:{name:'Thick fog',text:'For a quarter of a day no silo can fire a missile or shoot down a seed bomb.',play:m=>{if(!castSpell(m,'fog'))return spellNo('fog')}},
   ripe:{name:'Ripe seed',text:'Your next seed bomb costs half.',play:m=>{if(m.half)return'You already have a ripe seed';m.half=true}},
   bolt:{name:'Dry lightning',text:'Lightning sets three houses on fire in the nearest city.',play:m=>lightning(m)?undefined:'There are no houses to strike yet'}};
 // The city's cards. The player sees which one is played, but not the ones still in its hand. play returns true if it worked; otherwise the city keeps the card.
@@ -7474,6 +7477,8 @@ const PLOTS={
   // job: what the city player taps a place for. mine: what it does at once for the city player. words: what the city player reads. Cards with own are only drawn by a person.
   crew:{name:'Overtime',text:'Road crews work three times as fast until dawn.',words:'Your road crews work three times as fast until dawn.',own:true,mine:m=>{m.foe.rush=m.day}},
   funds:{name:'City funds',text:'30 points of building are free.',words:'Your next 30 points of roads, land and clearing are free.',own:true,mine:m=>{m.foe.free+=30}},
+  pour:{name:'Heavy rain',text:'Puts out every fire in the world, and none can start. But your forest grows twice as fast for half a day.',words:'Puts out every fire in the world, and none can start. But the forest grows twice as fast for half a day.',mine:m=>castSpell(m,'pour'),play:m=>castSpell(m,'pour')},
+  frost:{name:'Hard frost',text:'Your tendrils freeze where they are for a quarter of a day. The city builds at half speed.',words:'Every tendril freezes where it is for a quarter of a day. Your city builds at half speed meanwhile.',mine:m=>castSpell(m,'frost'),play:m=>castSpell(m,'frost')},
   spill:{name:'Pollution bomb',text:'Poisons a patch of land or a stretch of water. Trees in it die, and nothing can be built or grown there until it clears.',job:'spill',words:'Poisons land or water near your cities. Trees die, buildings slowly fall down, and neither side can build there for about a day.',play:m=>poisonTree(m)},
   boom:{name:'Building boom',text:'One city grows twice as fast for half a day.',job:'boom',words:'The city you choose grows twice as fast for half a day.',play:m=>{const c=nearestCity(m);if(!c||MIND.on.city&&m.weather.city<1)return false;steerCity(m,c);c.boom=clock+DAY*.6;return true}}};
 let match=null,cam=null,reachOut=null,paying=false,roots_=null,rootsAt=0;
@@ -7481,7 +7486,7 @@ const isNature=()=>!!match&&!match.over;
 const big_=()=>cities.filter(c=>!c.small);
 const nearestCity=m=>big_().sort((a,b)=>gap(a,m.x,m.y)-gap(b,m.x,m.y))[0];
 const heat_=()=>match?match.weather.fire:1;
-const cityPace=c=>match.weather.city*(c.boom>clock?2:1);
+const cityPace=c=>citySky()*(c.boom>clock?2:1);
 function endMatch(){unpick();match=null;nodes_=[];volley=null;flights=[];siloAim=null;newTrail(false);pops=[];wets=[];cam=null;DAY=600;stopReach();for(const id of['sun','foe','deal','news'])el(id).hidden=true;if(document.body.dataset.ui>3)arrange(2);delete document.body.dataset.side}
 
 // ---- Starting ----
@@ -7563,7 +7568,7 @@ function crowded(q){
   let trees=0;for(const o of pods)if(!o.dead&&!o.mother)trees++;return own>=Math.max(GAME.share[1],GAME.share[0]/Math.max(1,trees));
 }
 function vigour(v){
-  if(!match)return SEED.creep;const w=match.weather.nature*(match.surge===match.day?4:1);
+  if(!match)return SEED.creep;const w=Math.min(SPELLS.surging,natureSky()*(match.surge===match.day?4:1));
   return(v.line?LINE.pace:(v.goal?GAME.push:v.pod.mother?GAME.creep:SEED.creep)*(adrift(v.pod)?LINE.vigour:1))*w;
 }
 // Can a tendril set out across the water here? Roots reach over narrow straits.
@@ -7583,7 +7588,7 @@ const rooted=(x,y)=>!roots_||!!roots_[Math.max(0,Math.min(DH-1,y/20|0))*DW+(mod(
 // Trees come up beside the tendrils, the way buildings come up beside roads.
 function sowAlong(m,dt){
   const live=creepers.filter(v=>!v.pod.dead&&v.X.length>6);if(!live.length)return;
-  m.sow+=dt*Math.min(9,GAME.sow*(1+live.reduce((t,v)=>t+v.X.length,0)/900))*m.weather.nature;
+  m.sow+=dt*Math.min(9,GAME.sow*(1+live.reduce((t,v)=>t+v.X.length,0)/900))*natureSky();
   for(;m.sow>=1;m.sow--){
     let v=live[Math.random()*live.length|0];const w=live[Math.random()*live.length|0];if(w.X.length>v.X.length)v=w;
     const n=Math.random()*v.X.length|0,x=v.X[n]+rnd(-1,1)*Math.abs(rnd(-14,14)),y=v.Y[n]+rnd(-1,1)*Math.abs(rnd(-14,14));if(y<40||y>NY-40)continue;
@@ -7863,7 +7868,7 @@ function startBurn(k){
   return true;
 }
 // ---- The convoys that light back-burns ----
-const burnNo=(x,y)=>{const c=nearestTo(x,y);return!c?'You have no city to send them from':match.mother&&gap(match.mother,mod(x),y)<BURN.keep?'Too close to the mother tree':gap(c,mod(x),y)>BURN.far?'Too far from your cities':fuelBy(x,y)<0?'There is no thick forest there':''};
+const burnNo=(x,y)=>{const c=nearestTo(x,y);return spellOn('pour')?'It is too wet to burn':!c?'You have no city to send them from':match.mother&&gap(match.mother,mod(x),y)<BURN.keep?'Too close to the mother tree':gap(c,mod(x),y)>BURN.far?'Too far from your cities':fuelBy(x,y)<0?'There is no thick forest there':''};
 // Sends a convoy from the nearest city to a place.
 function sendBurners(m,x,y){const c=nearestTo(x,y);if(!c)return false;m.burners.push({x:c.x,y:c.y,X:mod(Math.round(x)),Y:Math.round(y),h:0,stuck:0,went:0,burn:true});return true}
 // The computer looks all over the forest for the place with the most to burn, and likes it better the closer it is.
@@ -7883,6 +7888,7 @@ function moveBurners(m,dt){
     if(d<1.5&&e.back){e.done=true;continue}
     if(deep_)e.stuck+=dt;else e.stuck=Math.max(0,e.stuck-dt*.3);
     const held_=e.stuck>BURN.stuck,short_of=held_&&d>BURN.reach*.6; // Close to the goal it makes no difference.
+    if((d<1.5||held_)&&spellOn('pour'))continue; // The convoy waits for the rain to stop.
     if(d<1.5||held_){
       let k=fuelBy(e.x,e.y);if(k<0)k=fuelBy(e.x,e.y,BURN.look*2);
       if(k>=0&&startBurn(k))tell(short_of?'Thick forest stopped the convoy. It has lit its fire there':'The convoy has set fire to your forest',short_of?'Thick forest stopped your convoy, so it lit the fire there':'Your convoy has lit the back-burn');
@@ -7925,7 +7931,7 @@ function lightning(m){
 // ---- Each day ----
 const pickOne=list=>list[Math.random()*list.length|0];
 function play(dt){
-  const m=match;if(!m||!m.mother||m.over)return;
+  const m=match;if(!m||!m.mother||m.over)return;tendSpell(m);
   if(clock>=rootsAt||rootsAt>clock+5){rootsAt=clock+3;traceRoots();if(asCity())warnCity(m);else warn(m)}
   sowAlong(m,dt);moveExplorers(m,dt);moveBurners(m,dt);blazes(m,dt);if(!asCity())torchTurn(m,dt);dripTrees(m,dt);moveSpills(m,dt);tendLagoons();if(asCity()){workGangs(m,dt);buildStakes(m,dt);natureTurn(m,dt)}else{foeTurn(m);workGangs(m,dt)}
   followRoads();tendSilos();tendLines(m);tendLinks(m);tendWards(m);tendHearts();tendBases(m);if(m.over)return;tendCoils();tendMines(m);
@@ -7946,10 +7952,10 @@ function drawCards(m){
   const f=m.foe;let got=null;
   if(asCity()){
     if(m.hand.length<GAME.hand)m.hand.push(pickOne(natureDeck(m)));
-    return offerOf([...fewTowns(f),'explorer','explorer','burn','boom','crew','funds','spill'].filter(id=>id!=='explorer'||big_().length+f.hand.filter(o=>o==='explorer').length<GAME.towns));
+    return offerOf([...fewTowns(f),'explorer','explorer','burn','boom','crew','funds','spill','pour','frost'].filter(id=>id!=='explorer'||big_().length+f.hand.filter(o=>o==='explorer').length<GAME.towns));
   }
   got=offerOf(natureDeck(m));
-  if(f.hand.length<GAME.hand){const prey_=f.hand.includes('spill')?null:spillSpot(m),wet=!prey_?[]:tile(Math.floor(prey_[0]),Math.floor(prey_[1]))===2?['spill','spill']:['spill'];f.hand.push(oftener([...wet,...fewTowns(f),...big_().length>=GAME.towns?['burn','boom']:m.day<5?['explorer','explorer','boom']:['explorer','burn','burn','boom']]))} // It only finds a pollution bomb once there is a tree to throw it at, and more often if that one stands in the water.
+  if(f.hand.length<GAME.hand){const prey_=f.hand.includes('spill')?null:spillSpot(m),wet=!prey_?[]:tile(Math.floor(prey_[0]),Math.floor(prey_[1]))===2?['spill','spill']:['spill'];f.hand.push(oftener([...wet,...fewTowns(f),...['pour','frost'].filter(id=>m.day>1&&!f.hand.includes(id)),...big_().length>=GAME.towns?['burn','boom']:m.day<5?['explorer','explorer','boom']:['explorer','burn','burn','boom']]))} // It only finds a pollution bomb once there is a tree to throw it at, and more often if that one stands in the water.
   return got;
 }
 function dawn(m){
@@ -8006,6 +8012,9 @@ const ART={
   crew:'............ ..ssssss.... .ssssssss... .ssoossss... ssssssssss.. .wwwwwwww... .wkwwwkww... .wwwwwwww... ..wwoowww... ...wwww..... ..oooooooo.. .oosoosooso.',
   funds:'............ ...oooooo... ..osssssso.. .osssbbssso. .ossbssssso. .osssbbssso. .osssssbsso. .osssbbssso. ..osssssso.. ...oooooo... .gggggggggg. gggglgggglgg',
   boom:'.......ssss. .......s..s. ..nnn..s..r. ..nkn..s.nnn ..nnn..s.nkn ..nkn.oo.nnn ..nnn.oo.nkn wwnkn.oo.nnn wknnnnoo.nkn wwnknnoo.nnn wknnnnoo.nkn bbbbbbbbbbbb',
+  pour:'..nnnnnnn... .nnnnnnnnnn. nnnnnnnnnnnn knnnknnnnknn .d.c.d.c.d.c d.c.d.c.d.c. .d.c.d.c.d.c d.c.d.c.d.c. .n...d.c...c n.n.d.c.l.c. bbb...ggglgg bkbbbgglgggg',
+  fog:'wwwww....... wwwwwwww..ww ...........n ..wwwwww.... wwwwwwwwwww. ............ .ww.nnn..www wwwwnnnwwwww ....nkn..... wwwwwwwwww.. .wwwnnnwwwww gggggggggggg',
+  frost:'.....w...... .c...w...c.. ..w.www.w... ...wwcww.... .....w...l.. wwwwwcwwllww .....w..gg.. ...wwcwgg... ..w.wwgg.w.. .c...gg..c.. ....ggw..... wwwggwwwwwww',
   bolt:'nnnnnnnnnnn. .nnnnnnnnn.. .....ss..... ....ss...... ...ssss..... .....ss..... ....ss..o... ....s..oo... ...s.rrrrr.. .....rrrrrr. .....wkwwk.. .....wwwwk..'};
 function artOf(id){const p=picture(12,12);ART[id].split(' ').forEach((row,j)=>[...row].forEach((c,i)=>{if(INKS[c]){p.g.fillStyle=INKS[c];p.g.fillRect(i,j,1,1)}}));return p.k}
 let dealAt=0;
@@ -8023,12 +8032,12 @@ function deal(m,got,dusk_=false){
 // The sun over the mother tree, with the moon crossing it. The sun is clear at noon and covered at midnight. The ring fills from dawn to dawn.
 const SUN=30,sunSheet=new ImageData(SUN,SUN);
 function drawSun(){
-  const m=match,t=spins(m),phase=mod_(t,1),done=mod_(t-.25,1),off=(phase>.5?phase-1:phase)*2,x_=-off*21,cover=clamp(1-Math.abs(x_)/16),n=nightAt(mod(m.x)),d=sunSheet.data,sky=blend([92,164,226],[12,16,40],Math.max(n,cover**2));
+  const m=match,t=spins(m),phase=mod_(t,1),done=mod_(t-.25,1),n_=spellNow()?(m.spell.till-clock)/DAY:0,off=(phase>.5?phase-1:phase)*2,x_=-off*21,cover=clamp(1-Math.abs(x_)/16),n=nightAt(mod(m.x)),d=sunSheet.data,sky=blend([92,164,226],[12,16,40],Math.max(n,cover**2));
   for(let j=0;j<SUN;j++)for(let i=0;i<SUN;i++){
     const u=i-14.5,v=j-14.5,r=Math.hypot(u,v),o=(j*SUN+i)*4;let c=null;
     // A mark at the top for dawn and one at the bottom for dusk, when points are paid.
     if(Math.abs(u)<3&&Math.abs(v)>10){if(Math.abs(u)<2)c=Math.abs(v)<14.6||Math.abs(u)<1?[200,245,130]:null;else if(r<14.9)c=[16,24,34]}
-    else if(r>12.9&&r<14.9){const a=mod_(Math.atan2(u,-v)/6.283185,1);c=a<done?[255,206,84]:[70,84,98]}
+    else if(r>12.9&&r<14.9){const a=mod_(Math.atan2(u,-v)/6.283185,1);c=a<done?[255,206,84]:n_&&mod_(a-done,1)<n_?[120,200,255]:[70,84,98]}
     else if(r<12){
       const moon=Math.hypot(u-x_,v),ray=.5+.5*Math.sin(Math.atan2(v,u)*7+j%2);
       c=sky;if(r<7.4)c=r<5?[255,236,150]:[255,206,84];else if(cover>.55)c=blend(sky,[226,236,255],(cover-.55)*2*clamp((11.6-r)/4.4)*(.45+.55*ray));else if(r<8.6)c=blend(sky,[255,226,140],.35);
@@ -8043,14 +8052,14 @@ let gameShown=0,wasHand='';
 function showGame(now_=false){
   const now=performance.now(),m=match;if(!m||!now_&&now-gameShown<200)return;gameShown=now;drawSun();
   const put_=(id,t)=>{if(el(id).textContent!==t)el(id).textContent=t};
-  put_('dayno','Day '+Math.max(1,m.day));put_('sky',m.weather.name);put_('pts',String(Math.floor(purse().points)));
+  put_('dayno','Day '+Math.max(1,m.day));put_('sky',(spellNow()||m.weather).name);put_('pts',String(Math.floor(purse().points)));
   const theirs=asCity()?m.hand:m.foe.hand,key=m.foe.hand.length+' '+m.hand.length;if(key!==wasHand){wasHand=key;el('backs').replaceChildren(...theirs.map(()=>document.createElement('i')));el('foe').setAttribute('aria-label',(asCity()?'Nature':'The city')+' holds '+theirs.length+' cards. Go to '+(asCity()?'its nearest tree':'the nearest city'))}
   if(asCity()){const n=silosOf().filter(loaded).length;put_('armed',String(n));el('armed').hidden=!n}if(!el('news').hidden&&now>newsAt)el('news').hidden=true;if(!el('deal').hidden&&now>dealAt)dealt();
   if(brush&&brush.city)put_('brushing_',brush.fire?fireWords():brushWords());else if(brush){const no=brush.on&&barred(brush.x,brush.y),far=brush.on&&!rooted(brush.x,brush.y);put_('brushing_',no==='far'?'Too far from your trees':no==='ward'?wardNo('city'):no==='foul'?TAINT_NO+'. Nothing grows there yet':no?'Too deep in the city. Bring a tendril closer':far?'No tendril near. Damage costs '+RIP.alone+' times more':m.free>=1?'Hold to thicken. '+Math.floor(m.free)+' free':'Hold to thicken')}
   const wall=!!aim&&aim.x!==null&&(aim.wood?warded(aim.x,aim.y):wardedSeed(aim.x,aim.y));const foul_=!!aim&&!aim.wood&&aim.x!==null&&poisonAt(aim.x,aim.y);if(wall)put_('aiming_',wardNo('city'));else if(foul_)put_('aiming_',TAINT_NO);else if(aim)put_('aiming_',aim.x!==null&&!aim.wood&&guarded(aim.x,aim.y)?'A silo is ready to shoot this down':aim.x!==null&&!aim.wood&&watery(aim.x,aim.y)?nourished(aim.x,aim.y)?'In water: earns double'+(firedOn(aim.x,aim.y)?', but missiles reach it':''):'This water is polluted':aim.x!==null&&!aim.wood&&firedOn(aim.x,aim.y)?'In reach of the city’s missiles':'Tap or drag to aim');if(aim&&aim.x!==null){const far=!inRange(aim.x,aim.y),near=!aim.wood&&!!m.mother&&gap(m.mother,aim.x,aim.y)<GAME.keep;put_('drop',far?'Too far':near?'Too close':wall?'Shielded':foul_?'Poisoned':aim.wood?'Send':m.gift?'Drop for free':'Drop for '+bombPrice())}if(reachOut)setReach();if(shownOne)showReach();
 }
 // Things that move on their own, drawn in large dots on the same sheet as the seed bomb.
-const moving_=()=>!!match&&!busy&&(match.phase==='landing'||match.hq&&performance.now()-match.hq.at<HQ.settle*1000||match.explorers.length>0||match.burners.length>0||s<TRAFFIC.from&&!!match.blaze&&match.blaze.size>0||match.spills.length>0||mireSeen()||pops.length>0||asCity()&&match.foe.gangs.length>0||!!reachOut||!!volley||flights.length>0||!!siloAim||!!shownOne||linesShown()||sparksOn());
+const moving_=()=>!!match&&!busy&&(match.phase==='landing'||match.hq&&performance.now()-match.hq.at<HQ.settle*1000||match.explorers.length>0||match.burners.length>0||s<TRAFFIC.from&&!!match.blaze&&match.blaze.size>0||match.spills.length>0||mireSeen()||pops.length>0||asCity()&&match.foe.gangs.length>0||!!reachOut||!!volley||flights.length>0||!!siloAim||!!shownOne||linesShown()||sparksOn()||!!match.spell);
 function drawMoving(x,now){
   const m=match,D=BURST.dot,mid=(W/2-ox)/s,X=a=>(ox+nearest(a,mid)*s)/D,Y=b=>(oy+b*s)/D,dot_=(u,v,w,c,a=1)=>{x.globalAlpha=a;x.fillStyle=c;x.fillRect(Math.round(u-w/2),Math.round(v-w/2),w,w)};
   drawLines(x,now);drawReach(x,now);if(reachOut){if(!reachOut.job){outlineRoads(x,now,vineLand(now),['#b8f56a','#10240c'],.05);drawFireReach(x,now)}else if(!JOBS[reachOut.job].aims)drawTownReach(x,now)}drawVolley(x,now);drawSiloAim(x,now);drawShots(x,now);
@@ -9744,6 +9753,7 @@ function openSilo(q){startJob('missile');if(reachOut&&reachOut.job==='missile')a
 // A silo with a missile ready shoots down, by itself, a seed bomb that would land close enough to destroy it, or to destroy the Home Base beside it.
 // It costs the missile, but no points. SILO.shield is that distance; it has nothing to do with how far the silo can fire, and upgrades don't change it.
 function guards(x,y){
+  if(spellOn('fog'))return[];
   const h=aimedAtHq(x,y)?hqOf():null,open=!wardPow('city');if(h&&open)return[]; // With no shield left, nothing stops a seed there.
   return silosOf().filter(q=>loaded(q)&&!(open&&ofHome(q))&&(gap(q,mod(x),y)<=SILO.shield||h&&gap(q,h.x,h.y)<=SILO.shield)).sort((a,b)=>gap(a,mod(x),y)-gap(b,mod(x),y));
 }
@@ -9752,6 +9762,7 @@ const guarded=(x,y)=>!!match&&guards(x,y).length>0;
 function shootDown(x,y){if(match&&wardedSeed(x,y)){wardStops('city');return{id:7,ward:true}}if(!guarded(x,y))return null;const q=guards(x,y)[0];q.load=clock+siloLoad(q);q.ready=false;q.fired++;repaint(q);return q}
 // Where a seed can't get through right now: a red ring round every silo that is ready.
 function drawShields(x,now,list){
+  if(spellOn('fog'))return;
   const D=BURST.dot,mid=(W/2-ox)/s,r=SILO.shield,N=Math.max(20,Math.min(500,r*s/D*2.6|0));x.globalAlpha=.9;
   for(const q of list)for(let n=0;n<N;n++){if((n+(now/110|0))%4>1)continue;const h=n/N*6.283185,X=Math.round((ox+nearest(q.x+Math.cos(h)*r,mid)*s)/D),Y=Math.round((oy+(q.y+Math.sin(h)*r)*s)/D);if(X<-2||Y<-2||X>W/D+2||Y>H/D+2)continue;x.fillStyle='#0a1838';x.fillRect(X,Y+1,2,2);x.fillStyle='#ff8a6a';x.fillRect(X,Y,2,2)}
   x.globalAlpha=1;
@@ -9777,7 +9788,7 @@ function drawMeeting(x,at,t){
 const canHit=(q,x,y)=>{const d=gap(q,mod(x),y);return d<=siloRange(q)&&d>=SILO.near};
 const siloFor=(x,y,ready)=>silosOf().filter(q=>!q.left&&canHit(q,x,y)&&(!ready||loaded(q))).sort((a,b)=>gap(a,mod(x),y)-gap(b,mod(x),y))[0]||null;
 function missileNo(x,y,q){
-  const m=match;if(!silosOf().some(q=>!q.left))return'You need an outpost first';if(m&&m.mother&&gap(m.mother,mod(x),y)<SILO.trunk&&wardSafe('nature'))return wardNo('nature');
+  const m=match;if(!silosOf().some(q=>!q.left))return'You need an outpost first';if(spellOn('fog'))return'The fog is too thick to aim';if(m&&m.mother&&gap(m.mother,mod(x),y)<SILO.trunk&&wardSafe('nature'))return wardNo('nature');
   if(q?!canHit(q,x,y):!siloFor(x,y))return q?gap(q,mod(x),y)<SILO.near?'Too close to fire at':'Too far for this silo':silosOf().some(o=>!o.left&&gap(o,mod(x),y)<SILO.near)?'Too close to your base':'Too far from your bases';
   if(q?!loaded(q):!siloFor(x,y,true))return(q?'The next missile is ready in ':'The base in reach is still loading. Ready in ')+Math.max(1,Math.ceil(Math.min(...(q?[q]:silosOf().filter(o=>!o.left&&canHit(o,x,y))).map(o=>o.load))-clock))+' seconds';
   return m&&funds()<SILO.shot?'A missile costs '+SILO.shot+' points':'';
@@ -10163,6 +10174,8 @@ function playHand(m,f){
 function useOfWild(m,id){
   const f=m.sap,since=((spins(m)-.25)%1+1)%1,out=attackers().length;
   if(id==='gift')return m.gift?-1:9;
+  if(SPELLS[id]){const v=useOfSky(m,id,'nature');if(id==='fog'&&v>=MIND.play)f.lob=Math.min(f.lob,clock);return v}
+  if(id==='bolt'&&spellOn('pour'))return-1;
   if(id==='ripe')return m.half||m.gift?-1:m.points>=bombPrice()*.4?3:.5;
   if(id==='surge')return since>.6?-1:out*1.1+(m.ties||[]).filter(v=>v.line&&!v.tied).length*.8;
   if(id==='seeds')return f.stroke?3:m.points<25?1.5:.8;
@@ -10171,7 +10184,7 @@ function useOfWild(m,id){
 }
 // ---- The city's choices ----
 function useOfPlot(m,id){
-  const n=big_().length+m.explorers.length,cards=m.foe.hand;
+  const n=big_().length+m.explorers.length,cards=m.foe.hand;if(SPELLS[id])return useOfSky(m,id,'city');if(id==='burn'&&spellOn('pour')||id==='boom'&&spellOn('frost'))return-1;
   if(id==='explorer')return n>=GAME.towns?-1:goesOut(m)?6:n<=WARD.most?5:2;
   if(id==='burn')return attackers().length?3.2:big_().some(c=>pods.some(q=>!q.dead&&gap(q,c.x,c.y)<c.r+200)||lushAt(mod(c.x+c.r|0),c.y|0)>.5)?2.3:1;
   if(id==='spill')return spillSpot(m)?3:-1;
@@ -10514,6 +10527,7 @@ function townBurn(f){
 // ---- The fire after a missile ----
 // The same fire as the city paints, but larger and longer. A tendril can't get through until it is out, so a cut line stays cut for a while.
 function blazeUp(m,x,y,r){
+  if(spellOn('pour'))return;
   const z=m.blaze||(m.blaze=new Map()),R=r*LINE.fire.wide,mum=m.mother;
   for(let b=Math.max(8,Math.floor((y-R)/5));b<=Math.min(TH-9,(y+R)/5);b++)for(let a=Math.floor((x-R)/5);a<=(x+R)/5;a++){
     let town=false;const A=(a+TW)%TW,k=b*TW+A,d=Math.hypot(a*5+2.5-x,b*5+2.5-y)/R*(.88+.24*rand(k,31));if(d>1||!canBurn(k)&&!(town=canBlaze(k))||mum&&!mum.dead&&gap(mum,mod(a*5+2),b*5+2)<BURN.keep)continue;
@@ -11032,11 +11046,11 @@ const BLAZE={
   every:[.2,.4],spare:12,stroke:[13,7]}; // When the game plays the city: days between its fires, the points it keeps back, and how far to each side of a tendril it paints and how wide the brush is.
 const blazing=k=>{const b=match&&match.blaze;return!!b&&b.size>0&&b.has(k)};
 // Is there a painted fire just ahead of a tendril?
-const fireAhead=(x,y,h)=>{const b=match&&match.blaze;if(!b||!b.size)return false;for(const d of[1,3])if(b.has(cellOf5(x+Math.cos(h)*d,y+Math.sin(h)*d)))return true;return false};
+const fireAhead=(x,y,h)=>{const b=match&&match.blaze;if(!b||!b.size||spellOn('pour'))return false;for(const d of[1,3])if(b.has(cellOf5(x+Math.cos(h)*d,y+Math.sin(h)*d)))return true;return false};
 function burntBack(v){halt(v);v.goal=null;v.stuck=0;const n=Math.max(2,v.X.length-BLAZE.singe);if(n<v.X.length)cutBack(v,n);v.rest=Math.max(v.rest,clock+12)}
 const roadWithin=(x,y,far)=>{const a=mod(Math.floor(x))/20|0,b=y/20|0,r=Math.ceil(far/20);for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++){const j=b+v;if(j<0||j>=DH||Math.hypot(u,v)*20>far)continue;const k=j*DW+(a+u+DW)%DW;if(dens[k]-lost_[k]>3)return true}return false};
 // Why fire can't be painted here, or an empty text.
-const noFire=(x,y)=>match.mother&&gap(match.mother,mod(x),y)<BURN.keep?'Too close to the mother tree':roadWithin(x,y,BLAZE.reach)?'':'Too far from your roads';
+const noFire=(x,y)=>spellOn('pour')?'It is too wet to burn':match.mother&&gap(match.mother,mod(x),y)<BURN.keep?'Too close to the mother tree':roadWithin(x,y,BLAZE.reach)?'':'Too far from your roads';
 // Land that can burn: not water, and not under a building unless the green has got to it.
 function canBurn(k){
   const a=k%TW*5,b=(k/TW|0)*5;if(b<40||b>NY-45||g[(b+2)*NX+a+2]>1)return false;if(fed[k]||planted[k])return true;
@@ -11062,7 +11076,7 @@ function blazes(m,dt){
   const z=m.blaze;if(!z||!z.size)return;if(clock<(m.blazeAt||0)&&m.blazeAt<clock+1)return;const t=Math.min(1,clock-(m.blazeAt||clock)+.2);m.blazeAt=clock+.2;
   for(const f of[...z.values()]){
     const k=f.k,a=k%TW,b=k/TW|0;f.age+=t;f.heat=clock<f.till?Math.min(1,f.heat+t/1.6):f.heat-t/3;if(f.heat<=0){z.delete(k);continue}if(f.town)townBurn(f);
-    const was=timber(k),seen=trees[k],hot=f.heat*t;planted[k]=Math.max(0,planted[k]-BLAZE.trees*hot);lush[k]=Math.max(0,lush[k]-BLAZE.green*hot);f.ash=Math.min(190,f.ash+20*hot);
+    const was=timber(k),seen=trees[k],hot=spellOn('pour')?0:f.heat*t;planted[k]=Math.max(0,planted[k]-BLAZE.trees*hot);lush[k]=Math.max(0,lush[k]-BLAZE.green*hot);f.ash=Math.min(190,f.ash+20*hot);
     if(fed[k]&&(f.vine+=hot)>BLAZE.vine){const x=a*5,y=b*5;f.vine=0;for(const v of new Set([...cellsInView(gridV,x,y,x+4,y+4)].map(v=>v>>>10))){const q=creepers.find(q=>q.id===v);if(!q)continue;const n=q.X.findIndex((X,n)=>n>1&&cellOf5(X,q.Y[n])===k);if(n>0){cutBack(q,n);q.goal=null}}}
     if(f.age>BLAZE.bud)for(const q of saplings)if(Math.abs(q.y-b*5-2)<6&&gap(q,a*5+2,b*5+2)<5)topple(q);
     if(trees[k]&&trees[k]<3&&!planted[k]&&lush[k]<110&&f.age>5)trees[k]=3;
@@ -11122,9 +11136,90 @@ function besiege(m){
 }
 // Shows which card the city has just played.
 let shownCard=0;
-const NATURE_WORDS={gift:'Its next seed bomb costs nothing.',surge:'Its tendrils grow four times as fast until dawn.',seeds:'It gets 30 points of trees for free.',thicket:'A dozen burst trees land on your streets. They smash what is around them, then wither.',ripe:'Its next seed bomb costs half.',bolt:'Lightning sets three of your houses on fire.'};
+const NATURE_WORDS={gift:'Its next seed bomb costs nothing.',surge:'Its tendrils grow four times as fast until dawn.',seeds:'It gets 30 points of trees for free.',thicket:'A dozen burst trees land on your streets. They smash what is around them, then wither.',ripe:'Its next seed bomb costs half.',bolt:'Lightning sets three of your houses on fire.',pour:'Every fire goes out, and none can start. Its tendrils and trees grow twice as fast for half a day.',fog:'For a quarter of a day your silos can’t fire or shoot down seed bombs.'};
 function reveal(id,nature=false){
   note(id,(nature?'Nature: ':'The city: ')+(nature?CARDS:PLOTS)[id].name.toLowerCase(),[nature?NATURE_WORDS[id]:PLOTS[id].text],6000,true);
+}
+// ---- Weather cards ----
+// Cards that change the sky over the whole world for a while, on top of the day's own weather. They are meant to be saved for the right moment:
+// - Heavy rain, for both sides: puts out every fire and lets none start, but tendrils and trees grow faster.
+// - Thick fog, for nature: silos can't fire, and can't shoot seed bombs down.
+// - Hard frost, for the city: tendrils stand still, but the city builds more slowly.
+// Only one can be on at a time. A new one ends the old one, whoever played it, so each is also an answer to the others.
+// match.spell: {id, from, till} or null. Everything else asks spellOn().
+// THE NUMBERS TO TUNE. days: how long it lasts. nature, city: how fast each grows meanwhile, on top of the day's weather. wettest, surging: the most that rain, and rain with a tendril surge, can add up to.
+const SPELLS={
+  pour:{name:'Heavy rain',days:.5,nature:2,city:1,over:'The heavy rain has stopped'},
+  fog:{name:'Thick fog',days:.25,nature:1,city:1,over:'The fog has lifted'},
+  frost:{name:'Hard frost',days:.25,nature:0,city:.5,over:'The frost has thawed'},
+  wettest:3,surging:8,
+  quench:.2}; // How much of a fire's heat the rain takes each second, where 1 is a fire at its height.
+const spellOn=id=>!!match&&!!match.spell&&match.spell.id===id&&clock<match.spell.till;
+const spellNow=()=>match&&match.spell&&clock<match.spell.till?SPELLS[match.spell.id]:null;
+// How fast nature and the city grow under today's weather and the card together.
+const natureSky=()=>{const o=spellNow();return Math.min(SPELLS.wettest,match.weather.nature*(o?o.nature:1))};
+const citySky=()=>{const o=spellNow();return match.weather.city*(o?o.city:1)};
+const spellNo=id=>spellOn(id)?SPELLS[id].name+' is here already':'';
+// Plays one. Returns true if it worked, or false if the same weather is on already.
+function castSpell(m,id){
+  if(spellOn(id))return false;m.spell={id,from:clock,till:clock+DAY*SPELLS[id].days};
+  if(id==='pour'&&m.blaze)for(const f of m.blaze.values())f.till=Math.min(f.till,clock);
+  if(m.foe.torch&&id==='pour')m.foe.torch=null;return true;
+}
+function tendSpell(m){const q=m.spell;if(q&&clock>=q.till){m.spell=null;say(SPELLS[q.id].over,4000)}}
+// ---- When the computer plays them ----
+// Each gives how useful the card is right now. Below MIND.play it is kept, unless the hand is full.
+const homesAlight=()=>{let n=0;for(const f of fires.values())if(f.home)n++;return n};
+// Fire that is in nature's way: painted fire, fire after missiles, and back-burns.
+const wildAlight=m=>{let n=m.blaze?m.blaze.size:0;for(const f of fires.values())if(f.out.planned)n+=2;return n};
+// The base that a seed bomb could be dropped on right now, if only its silos were blind. In the fog itself: any base that a seed can reach.
+const blindSpot=m=>m.day>=mercyDay()?big_().filter(c=>(spellOn('fog')||guarded(c.x,c.y))&&!wardedSeed(c.x,c.y)&&!poisonAt(c.x,c.y)&&inRange(c.x,c.y)&&gap(m.mother,c.x,c.y)>GAME.keep).sort((a,b)=>gap(a,m.x,m.y)-gap(b,m.x,m.y))[0]||null:null;
+const blindShot=m=>(m.gift||m.points>=bombPrice())&&!!blindSpot(m);
+function useOfSky(m,id,side){
+  if(spellOn(id))return-1;const o=m.spell&&clock<m.spell.till?m.spell.id:'',go=attackers();
+  if(id==='pour'){
+    if(side==='nature')return o==='fog'?-1:wildAlight(m)>=24&&(go.length||wildAlight(m)>=70)?3.4:o==='frost'&&go.length?3:.3;
+    return homesAlight()>=6&&!wildAlight(m)&&!go.length?2.6:o==='fog'?1:.2;
+  }
+  if(id==='fog')return o==='pour'?-1:blindShot(m)?4:.3;
+  const worst=go.reduce((t,v)=>Math.max(t,sting(v)),0);return worst>=5?4.5:go.length>1||o==='pour'&&go.length?2.8:.3;
+}
+// ---- How it looks ----
+// Drawn in large dots on the sheet above the map, so the map itself is never repainted for it. At every zoom it looks the same.
+const skyArt={T:0,last:0,X:null,Y:0,u:0,v:0,mist:null,fog:null,rime:null};
+function mistPic(){
+  if(skyArt.mist)return skyArt.mist;const p=picture(128,128),o=new ImageData(128,128);
+  for(let k=0;k<16384;k++){const q=Math.floor(clamp((cloudy_[k]-.3)*2.3)*6)/6;o.data.set([255,255,255,q*150|0],k*4)}p.g.putImageData(o,0,0);return skyArt.mist=p.k;
+}
+// Ice that grows in from the edges of the screen.
+function rimePic(w,h){
+  const was=skyArt.rime;if(was&&was.width===w&&was.height===h)return was;const p=picture(w,h),o=new ImageData(w,h),deep=Math.min(w,h)*.17;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const e=Math.min(i,j,w-1-i,h-1-j)/deep;if(e>1)continue;const n=cloudy_[(j*3&127)*128+(i*3&127)]*.7+cloudy_[(j&127)*128+(i&127)]*.5-e*.95;if(n<.12)continue;o.data.set(n>.42?[244,250,255,215]:n>.25?[206,228,248,170]:[168,202,236,110],(j*w+i)*4)}
+  p.g.putImageData(o,0,0);return skyArt.rime=p.k;
+}
+function drawSpell(x,now){
+  const m=match,a=skyArt,q=m&&!m.over&&!space.on?m.spell:null;const dt=Math.min(.1,Math.max(0,(now-a.last)/1000));a.last=now;if(!q){a.X=null;return}
+  if(!paused&&!calmer.matches)a.T+=dt;const D=BURST.dot,w=burstSheet.width,h=burstSheet.height,mid=(W/2-ox)/s,k=clamp(Math.min((clock-q.from)/2.5,(q.till-clock)/4));if(k<=0)return;
+  // The mist moves with the map when it is dragged, and drifts a little by itself.
+  const cy=(H/2-oy)/s;if(a.X!==null){a.u-=(nearest(mid,a.X)-a.X)*s/D;a.v-=(cy-a.Y)*s/D}a.X=mid;a.Y=cy;
+  x.save();x.imageSmoothingEnabled=false;
+  if(q.id==='pour'){
+    x.globalAlpha=k;x.fillStyle='rgba(22,34,58,.3)';x.fillRect(0,0,w,h);const N=Math.min(900,w*h/300*k)|0,L=2+Math.min(3,s*.6)|0;
+    for(let c=0;c<2;c++){x.fillStyle=c?'rgba(206,226,250,.62)':'rgba(142,174,214,.5)';for(let n=c;n<N;n+=2){const v=(c?300:220)*(.85+rand(n,3)*.3),y=(rand(n,5)*(h+30)+a.T*v)%(h+30)-15,X=mod_(rand(n,7)*w-y*.3,w);for(let e=0;e<L;e++)x.fillRect(X-e|0,y+e*3|0,1,3)}}
+    // Drops that hit the ground.
+    x.fillStyle='rgba(220,236,252,.7)';for(let n=0;n<N/5;n++){const t=a.T*2.6+rand(n,11),e=Math.floor(t),f=t-e;if(f>.4)continue;const X=rand(n+e*7,13)*w|0,Y=rand(n+e*11,17)*h|0;if(f<.18)x.fillRect(X,Y,1,1);else{x.fillRect(X-1,Y,1,1);x.fillRect(X+1,Y,1,1);x.fillRect(X,Y-1,1,1)}}
+  }else if(q.id==='fog'){
+    let p=a.fog;if(!p||p.k.width!==w||p.k.height!==h)p=a.fog=picture(w,h);const G=p.g,pic=mistPic();G.setTransform(1,0,0,1,0,0);G.globalCompositeOperation='source-over';G.imageSmoothingEnabled=false;G.clearRect(0,0,w,h);G.fillStyle='rgba(255,255,255,.3)';G.fillRect(0,0,w,h);
+    for(const[z,v]of[[4,5],[2,-3]]){const S=128*z,u=mod_(a.u+a.T*v,S)-S,t=mod_(a.v+a.T*v*.3,S)-S;for(let Y=t;Y<h;Y+=S)for(let X=u;X<w;X+=S)G.drawImage(pic,Math.round(X/z)*z,Math.round(Y/z)*z,S,S)}
+    const g_=G.createLinearGradient(0,0,w,0);for(let n=0;n<=12;n++)g_.addColorStop(n/12,'rgb('+blend([226,232,236],[70,78,104],nightAt(mod((W*n/12-ox)/s))).map(Math.round)+')');G.globalCompositeOperation='source-in';G.fillStyle=g_;G.fillRect(0,0,w,h);
+    x.globalAlpha=k*.78;x.drawImage(p.k,0,0);
+  }else{
+    x.globalAlpha=k;x.fillStyle='rgba(196,222,250,.24)';x.fillRect(0,0,w,h);x.drawImage(rimePic(w,h),0,0);
+    // Frozen tendrils: ice along the last stretch of each one that was on its way somewhere.
+    for(const v of attackers()){const L=v.X.length-1;for(let n=L;n>1&&n>L-70;n-=Math.max(1,3/s|0)){const X=(ox+nearest(v.X[n],mid)*s)/D|0,Y=(oy+v.Y[n]*s)/D|0;if(X<-3||Y<-3||X>w+3||Y>h+3)continue;const z=n>L-4?3:rand(n,v.id)<.5?2:1;x.fillStyle=rand(n,v.id+5)<.4?'#ffffff':'#a9d8ff';x.fillRect(X-1,Y-1,z,z)}}
+    x.fillStyle='#fff';for(let n=0;n<w*h/1500;n++){const t=a.T*.5+rand(n,23),e=Math.floor(t),f=t-e;x.globalAlpha=k*Math.sin(f*3.1416)*.9;x.fillRect(rand(n+e*3,29)*w|0,rand(n+e*5,31)*h|0,1,1)}
+  }
+  x.restore();
 }
 // ---- Playing as the city ----
 // match.side says who the person plays: 'nature' or 'city'. match.points and match.hand are always nature's, match.foe.points and match.foe.hand always the
@@ -11250,7 +11345,7 @@ function noWay(x,y,h,start){
 function workGangs(m,dt){
   const f=m.foe;if(!f.gangs.length)return;
   for(const w of f.gangs){
-    const at=w.pts[w.n-1];w.due+=dt*TOWN.lay*(m.weather.city<1?m.weather.city:1)*(f.rush===m.day?TOWN.rush:1)*(wooded(at[0],at[1])?TOWN.hack:1);
+    const at=w.pts[w.n-1];w.due+=dt*TOWN.lay*Math.min(1,citySky())*(f.rush===m.day?TOWN.rush:1)*(wooded(at[0],at[1])?TOWN.hack:1);
     while(w.due>=1&&w.n<w.pts.length){
       w.due--;const[X,Y]=w.pts[w.n-1],[x,y]=w.pts[w.n],i=Math.floor(x),j=Math.floor(y),I=Math.floor(X),J=Math.floor(Y),k=j*NX+mod(i);if(taintK(k)&&!isRoad(i,j)){w.due=0;break} // The crew waits until the poison has gone.
       if(!isRoad(I,J)||deadAt(I,J)&&!w.link||isHeld(i,j)&&steep[k]!==5||soars(i,j,1)){w.lost=true;break}
@@ -11304,7 +11399,7 @@ function hew(k,more,total){
 }
 // The city starts streets on marked land wherever a living road comes near it, so that a long strip is built outwards bit by bit.
 function buildStakes(m,dt){
-  const f=m.foe,z=f.stakes;if(!z.size)return;f.stakeDue=Math.min(4,(f.stakeDue||0)+dt*Math.min(TOWN.build[1],TOWN.build[0]+z.size/60)*m.weather.city);
+  const f=m.foe,z=f.stakes;if(!z.size)return;f.stakeDue=Math.min(4,(f.stakeDue||0)+dt*Math.min(TOWN.build[1],TOWN.build[0]+z.size/60)*citySky());
   if(clock>(f.sweep||0)||f.sweep>clock+5){f.sweep=clock+3;for(const k of z.keys())if(builtOn(k)&&tamed(k%TW*5+2,(k/TW|0)*5+2)>.3||z.get(k)>30)z.delete(k);f.list=[...z.keys()]}
   for(;f.stakeDue>=1&&f.list&&f.list.length;f.stakeDue--)for(let t=0;t<8;t++){
     const k=f.list[Math.random()*f.list.length|0],x=k%TW*5+2,y=(k/TW|0)*5+2;if(!z.has(k))continue;const r=roadNear(x,y);if(!r||way[r.j*NX+mod(r.i)]===9&&t<4)continue;z.set(k,z.get(k)+1);
@@ -11348,7 +11443,7 @@ function natureTurn(m,dt){
     ()=>MIND.on.nature&&playHand(m,f),
     ()=>heartBlow(m,f),
     ()=>MIND.on.nature&&storm(m,f),
-    ()=>{if(!f.bomb&&!bomb&&(m.gift||m.points>=bombPrice())&&clock>f.lob){const q=seedSpot(m);if(q){const few=fewTrees(m)||planIs('nature','rush');m.points-=bombPrice();if(m.gift)m.gift=false;else m.half=false;f.bomb={x:q[0],y:q[1],at:clock+6};f.lob=clock+(guarded(q[0],q[1])?7:DAY*rnd(...WILD.lob)*(few?.4:1));say('Nature is throwing a seed bomb '+(q[2]?'at one of your cities!':q[3]?'into the water, to earn points':MIND.on.nature&&Math.min(...big_().map(c=>gap(c,q[0],q[1])))>420?'near its mother tree':'towards your cities'),6500);return true}}},
+    ()=>{if(!f.bomb&&!bomb&&(m.gift||m.points>=bombPrice())&&clock>f.lob){const u=spellOn('fog')&&blindSpot(m),q=u?[u.x,u.y,true]:seedSpot(m);if(q){const few=fewTrees(m)||planIs('nature','rush');m.points-=bombPrice();if(m.gift)m.gift=false;else m.half=false;f.bomb={x:q[0],y:q[1],at:clock+6};f.lob=clock+(guarded(q[0],q[1])?7:DAY*rnd(...WILD.lob)*(few?.4:1));say('Nature is throwing a seed bomb '+(q[2]?'at one of your cities!':q[3]?'into the water, to earn points':MIND.on.nature&&Math.min(...big_().map(c=>gap(c,q[0],q[1])))>420?'near its mother tree':'towards your cities'),6500);return true}}},
     // It saves up for the next seed bomb between smaller moves.
     ()=>(fewTrees(m)||planIs('nature','rush'))&&m.points<bombPrice()&&(MIND.on.nature&&m.day<12||Math.random()<.8),
     ()=>{
@@ -11639,10 +11734,11 @@ const CARD_NO={
   thicket:m=>bomb||volley?'Wait until the last one has landed':slowly('thicket',()=>big_().some(c=>launchers().some(q=>gap(q,c.x,c.y)-c.r<=spanOf(q,GAME.range))))?'':'No city is close enough to your trees yet',
   surge:m=>m.surge===m.day?'Your tendrils are surging already':'',
   ripe:m=>m.half?'Your next seed bomb is half price already':'',
-  bolt:m=>slowly('bolt',()=>{const c=nearestCity(m);if(!c)return false;for(let id=1;id<blds.length;id++)if(isHome(id)&&gap(c,mod(blds[id].info[0]),blds[id].info[1])<=c.r*1.3+20)return true;return false})?'':'There are no houses to strike yet',
+  pour:()=>spellNo('pour'),fog:()=>spellNo('fog'),frost:()=>spellNo('frost'),
+  bolt:m=>spellOn('pour')?'It is too wet for a fire':slowly('bolt',()=>{const c=nearestCity(m);if(!c)return false;for(let id=1;id<blds.length;id++)if(isHome(id)&&gap(c,mod(blds[id].info[0]),blds[id].info[1])<=c.r*1.3+20)return true;return false})?'':'There are no houses to strike yet',
   crew:m=>m.foe.rush===m.day?'Your crews are on overtime already':'',
   explorer:m=>!big_().length?'You have no city to send them from':big_().length+m.explorers.length>=GAME.towns?'You have as many outposts as there can be':'',
-  burn:m=>slowly('burn',()=>{for(const l of[woodland,...pods.filter(q=>!q.dead&&q.cells).map(q=>q.cells)])for(let n=0,d=Math.max(1,l.length/500|0);n<l.length;n+=d){const k=l[n];if(fuel(k)&&!burnNo(k%TW*5+2,(k/TW|0)*5+2))return true}return false})?'':'No thick forest near your cities',
+  burn:m=>spellOn('pour')?'It is too wet to burn':slowly('burn',()=>{for(const l of[woodland,...pods.filter(q=>!q.dead&&q.cells).map(q=>q.cells)])for(let n=0,d=Math.max(1,l.length/500|0);n<l.length;n+=d){const k=l[n];if(fuel(k)&&!burnNo(k%TW*5+2,(k/TW|0)*5+2))return true}return false})?'':'No thick forest near your cities',
   spill:()=>big_().length?'':'You have no city to throw it from',
   boom:()=>big_().length?'':'You have no city'};
 const cardNo=id=>CARD_NO[id]?CARD_NO[id](match):'';

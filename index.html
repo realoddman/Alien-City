@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alien City</title>
-<!-- Home Screen version, 31 December 2026 -->
-<meta name="build" content="2026-12-30T20:42:35Z">
+<meta name="build" content="2026-12-31T04:31:48Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alien City">
@@ -7399,7 +7398,7 @@ c.onpointermove=e=>{
   else{ox+=p[0]-old[0];oy+=p[1]-old[1];draw()}
   pts.set(e.pointerId,p);
 };
-c.onpointerup=e=>{
+c.onpointerup=e=>{try{
   if(touchUp(e)){pts.delete(e.pointerId);return}
   if(pts.size===1&&moved<8&&(tapReach(at(e))||tapSign(at(e))||tapNode(at(e)))){pts.delete(e.pointerId);return}
   if(pts.size===1&&moved<8){const p=at(e),i_=Math.floor((p[0]-ox)/s),i=loops()?mod(i_):i_,j=Math.floor((p[1]-oy)/s);
@@ -7407,8 +7406,22 @@ c.onpointerup=e=>{
   if(brush){if(brush.on&&moved<8&&performance.now()-brush.since<260){brush.since=0;brush.at=performance.now()-100;brushing(performance.now())}brush.on=false;brush.from=null}
   // The sights never get lost off the screen.
   if(aim&&!aim.tree&&aim.x!==null&&pts.size===1){const u=ox+nearest(aim.x,(W/2-ox)/s)*s,v=oy+aim.y*s;if(u<20||u>W-20||v<20||v>H-70){aim.x=(W/2-ox)/s;aim.y=(H/2-oy)/s;keepIn()}}
-  pts.delete(e.pointerId)};
+  }finally{pts.delete(e.pointerId)}}; // Whatever went wrong above, this finger is gone.
 c.onpointercancel=e=>{fing=null;pts.delete(e.pointerId)};
+// A phone doesn't always say that a finger has lifted, for instance when a swipe leaves the app or a notice drops down. A finger left in pts makes one
+// finger zoom and two fingers drag, so these clear out any that can't still be there.
+function allUp(){
+  pts.clear();fing=null;if(brush){brush.on=false;brush.from=null}if(aim)aim.held=false;
+  if(fan.drag)letCardGo({pointerId:fan.drag.id});if(sling)dropSling(true);if(offer){offer.hold=null;offer.big=-1}document.body.classList.remove('dragging');
+}
+c.addEventListener('lostpointercapture',e=>{if(!pts.delete(e.pointerId))return;fing=null;if(brush){brush.on=false;brush.from=null}if(!pts.size)document.body.classList.remove('dragging')});
+addEventListener('pointerdown',e=>{if(e.isPrimary&&e.pointerType==='touch')allUp()},true); // The first finger to touch the screen: no other can be down.
+// More fingers than are really there: the ones furthest from any real touch are the ones left behind.
+addEventListener('touchstart',e=>{
+  if(pts.size<=e.touches.length)return;const real=[...e.touches].map(at),off=p=>Math.min(...real.map(q=>Math.hypot(p[0]-q[0],p[1]-q[1])));
+  for(const[id]of[...pts].sort((a,b)=>off(b[1])-off(a[1])).slice(0,pts.size-real.length))pts.delete(id);
+},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)allUp()});addEventListener('pagehide',allUp);addEventListener('blur',allUp);
 c.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.15:.87,...at(e))};
 document.getElementById('in').onclick=()=>zoom(1.5);
 document.getElementById('out').onclick=()=>zoom(1/1.5);
